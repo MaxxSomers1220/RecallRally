@@ -7,6 +7,16 @@
 <radialGradient id="lg-magic"><stop stop-color="#fff3d4"/><stop offset=".4" stop-color="#b8b5ee" stop-opacity=".8"/><stop offset="1" stop-color="#aa7adb" stop-opacity="0"/></radialGradient>
 </defs><g stroke-linejoin="round" stroke-linecap="round">
 <ellipse cx="130" cy="322" rx="77" ry="9" fill="#111b34" opacity=".45"/>
+<!-- Bookmark ribbons and a pointed velvet collar make her silhouette read at play size. -->
+<g class="lg-bookmark-ring" stroke-width="2">
+ <path class="lg-ribbon lg-ribbon-left" d="M64 118C49 111 41 89 28 85L19 93C35 97 43 118 59 123L54 115Z" fill="#bd7753" stroke="#e6be8a"/>
+ <path class="lg-ribbon lg-ribbon-left" d="M70 63C58 57 52 43 38 40L32 49C47 51 51 64 64 70L60 62Z" fill="#7963a1" stroke="#b69bd5"/>
+ <path class="lg-ribbon lg-ribbon-right" d="M191 62C204 56 209 43 223 40L232 47C216 49 209 66 195 71L201 62Z" fill="#bc8c54" stroke="#ebc78a"/>
+ <path class="lg-ribbon lg-ribbon-right" d="M199 115C219 111 223 90 238 84L246 92C231 97 224 118 205 122L211 114Z" fill="#8065ab" stroke="#c9abe9"/>
+ <path d="M22 70l2-6 2 6 6 2-6 2-2 6-2-6-6-2Z M234 67l2-5 2 5 5 2-5 2-2 5-2-5-5-2Z" fill="#e6c686" stroke="none"/>
+</g>
+<path d="M48 72Q62 106 93 104L130 153L167 104Q201 101 214 70L208 134Q190 153 161 167L130 183L99 167Q70 153 54 133Z" fill="url(#lg-velvet)" stroke="url(#lg-gold)" stroke-width="3"/>
+<path d="M59 103Q70 122 98 132M202 100Q191 121 162 132" fill="none" stroke="#c5a3ce" stroke-width="2"/>
 <!-- Silver braids, velvet mantle, a pleated skirt and individually engraved trim. -->
 <path d="M83 64Q69 33 96 23Q139 4 166 30Q197 46 174 84L177 135 81 133Z" fill="url(#lg-hair)" stroke="#758199" stroke-width="2.5"/>
 <path d="M90 138Q50 171 32 310Q130 337 228 310Q213 171 170 138Z" fill="url(#lg-velvet)" stroke="#c6b28c" stroke-width="3"/>
@@ -48,6 +58,20 @@
 <path d="M-31 1l9-2M13 1l9-2" stroke="#fff9e3" stroke-width="1.1" opacity=".7"/>
 </g>
 <g class="lg-floating-book" transform="translate(130 187)"><path d="M-37-4Q-17-13 0-4Q17-13 37-4L32 26Q15 18 0 26Q-15 18-32 26Z" fill="#d7b995" stroke="#f7e5b6" stroke-width="2"/><path d="M-34-7Q-16-15 0-6V22Q-15 14-34 23ZM0-6Q16-15 34-7V23Q15 14 0 22Z" fill="#f2e7c9" stroke="#b49b72" stroke-width="1.5"/><path d="M-27-1-6 2M-26 5-6 8M7 2 27-1M7 8l19-3" stroke="#9b8791" stroke-width="1.2"/></g>
+<g class="lg-snap-book" transform="translate(130 191)">
+ <path d="M-32 1-9-12 32-5 30 13 9 25-31 18Z" fill="#3a294e" stroke="#efcb87" stroke-width="2.4"/>
+ <path d="M-31 10 9 17 30 6 30 13 9 24-31 18Z" fill="#fff0c6" stroke="#9d764a" stroke-width="1.4"/>
+ <path d="M-24 3-8-6 23-2 7 8Z" fill="#80619b" stroke="#be9b72" stroke-width="1.3"/>
+ <path d="m-2-4 6 3 6-1-3 4-7 1-5-3Z" fill="#fbda91"/>
+ <path d="M6 16l-2 15 5-4 4 6 2-16" fill="#b86f75" stroke="#e3a68f" stroke-width="1.2"/>
+</g>
+<!-- Only the near hand meets the lid; the far hand stays out behind it. -->
+<g class="lg-snap-hand">
+ <path d="M177 153Q160 155 150 171L156 186Q175 178 185 164Z" fill="url(#lg-velvet)" stroke="#d4b78e" stroke-width="2"/>
+ <path d="M153 165 143 172 148 184 159 178Z" fill="#ddccbe" stroke="#b39481" stroke-width="1.6"/>
+ <path d="M146 172Q140 170 135 173L123 178Q118 181 122 184L135 181 128 187Q127 192 133 190L148 182Z" fill="url(#lg-skin)" stroke="#ac7775" stroke-width="1.8"/>
+</g>
+<path class="lg-snap-spark" d="M166 178l8-9m-6 14 11-1m-14 6 7 6" fill="none" stroke="#ffdf9f" stroke-width="2.8"/>
 <circle class="lg-spell-aura" cx="219" cy="155" r="30" fill="url(#lg-magic)"/>
 <path class="lg-cast-rune" d="M218 137 222 150 235 155 222 160 218 174 214 160 201 155 214 150Z" fill="#e8dcff" stroke="#a69bd3" stroke-width="1.5"/>
 <path d="M75 242l3 5 5 3-5 3-3 5-3-5-5-3 5-3Z" fill="none" stroke="#bba37d" stroke-width="1"/><path d="M177 242l3 5 5 3-5 3-3 5-3-5-5-3 5-3Z" fill="none" stroke="#bba37d" stroke-width="1"/><path d="M64 277l3 5 5 3-5 3-3 5-3-5-5-3 5-3Z" fill="none" stroke="#bba37d" stroke-width="1"/><path d="M190 277l3 5 5 3-5 3-3 5-3-5-5-3 5-3Z" fill="none" stroke="#bba37d" stroke-width="1"/></g></svg>

@@ -21,12 +21,12 @@
     },
     {
       "file": "librarian-guardian.svg",
-      "role": "Original articulated Librarian with curious, impressed, preparing, casting, frustrated and satisfied face/arm groups",
+      "role": "Original articulated Librarian with curious, impressed, preparing, casting, frustrated and satisfied face/arm groups, velvet collar, floating bookmarks and hinged-book pose",
       "width": 520,
       "height": 680,
       "transparent": true,
       "max_bytes": 16000,
-      "sha256": "4a1698b51e822269b28d7199df911d70a8c6bba3e56c0f8af9cb4c3ec059423b"
+      "sha256": "91644c5bff959730f16ae45691d47536e15b4c66e241848cfaeca11409896a73"
     },
     {
       "file": "enchanted-book.svg",
@@ -54,6 +54,17 @@
       "transparent": true,
       "max_bytes": 4000,
       "sha256": "ae02dfc50db60974d664b37cbc889e0831c8170e25ca1ddc63b9f822e1f6a397"
+    },
+    {
+      "file": "midnight-stacks.webp",
+      "role": "Midnight Stacks live backdrop; decorative, no baked-in text, characters or controls",
+      "width": 1600,
+      "height": 766,
+      "transparent": false,
+      "max_bytes": 290000,
+      "sha256": "b26f1d1aa4aaf8ce1ff655143dc9152b395fc7f6bec73fc647aa0d7949d19772",
+      "source": "source/midnight-stacks-master.webp",
+      "source_sha256": "e07808e5226cc4bf7c688311a32fdf0d3b784eebe449c76be72a2f153cf3a57a"
     }
   ],
   "provenance": {

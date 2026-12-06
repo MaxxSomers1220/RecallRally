@@ -21,6 +21,9 @@ frontend:
         - node tests/answer-recognition.test.cjs
         - node tests/home-launcher.test.cjs
         - node tests/science-lab.test.cjs
+        - node tests/workshop-math.test.cjs
+        - node tests/workshop-science.test.cjs
+        - node tests/workshop-embedding.test.cjs
         - node tests/adventure-save.test.cjs
         - node tests/bank-v29.test.cjs
         - node tests/study-guide-expansion.test.cjs
