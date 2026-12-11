@@ -83,3 +83,191 @@ body[data-hub-awake=true] #home-view .home-hub:after{animation-play-state:runnin
 
 #home-view .home-hub .hub-games-link{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:7px 8px;font-size:12px;font-weight:750;color:#f5dfa9;text-decoration:underline;text-underline-offset:3px}
 #home-view .home-hub .hub-games-link:focus-visible{outline:3px solid #78c7ee;outline-offset:2px;border-radius:5px}
+
+/* The Lantern Academy: illustrated game cover + live chapter-selection UI. */
+body[data-home-hub=true]{background:#10192a;color:#f4eddd}
+body[data-home-hub=true]>header{border-color:#aa8f553e}
+body[data-home-hub=true] :is(.brandtext,.navbtn){color:#fbebc9}
+body[data-home-hub=true] .navbtn[aria-current=true]{color:#f4d48c;border-color:#b99151}
+body[data-home-hub=true] :is(#runtime-status,.topnav .grade){color:#b9c7d8}
+body[data-home-hub=true] #audio-settings{color:#ecdfc4;background:#1b283f;border-color:#79633d}
+body[data-home-hub=true] #audio-settings>summary{color:#f4e6c8}
+#home-view .home-hub{
+  padding:clamp(20px,3.3vw,43px);column-gap:clamp(18px,6vw,85px);border:1px solid #b58c51;border-radius:24px;
+  background:linear-gradient(90deg,#0d1427 0%,#11192ddb 29%,#15203b62 53%,#1d294838 76%,#10192a80),
+    linear-gradient(0deg,#090e1dcc,transparent 64%),var(--hub-hall) center 52%/cover #17233b;
+  box-shadow:0 0 0 4px #a17d4419,inset 0 0 0 6px #e2b96917,0 20px 45px #080f2066
+}
+#home-view .home-hub::before{content:'';pointer-events:none;position:absolute;inset:10px;border:1px solid #e8bd704a;border-radius:15px}
+#home-view .home-hub::after{animation:none;background:radial-gradient(ellipse at 75% 45%,#eaac3320,transparent 55%)}
+#home-view .home-hub .home-welcome .eyebrow{color:#f3ce85;font-size:11px;letter-spacing:.22em}
+#home-view .home-hub h1{font-size:clamp(36px,5.4vw,75px);letter-spacing:-.051em;line-height:.98;text-wrap:initial;text-shadow:0 3px 13px #070d21}
+#home-view .home-hub .intro{font-size:14px;color:#f4e9d9;line-height:1.5}
+#home-view .home-hub #quest-home-card{max-width:470px;padding-top:14px;margin-top:18px}
+#home-view .home-hub #hero-name-form{justify-self:end;width:min(100%,245px);align-self:end;padding:8px 10px 12px!important;border:1px solid #e7bd785c!important;border-radius:17px;background:linear-gradient(180deg,#15213c3d,#0c1326ed)!important}
+#home-view .home-hub #avatar-preview{width:178px;height:180px}
+#home-view .home-hub #hero-name-form::before{content:'YOUR HERO';color:#ffe5a6;font-size:10px;font-weight:800;letter-spacing:.19em}
+#home-view .home-hub #hero-look-summary{color:#f1e7d1}
+#home-view .home-hub .hub-games-link{color:#fcdf9e}
+#home-view .home-hub :is(button,a,input):focus-visible{outline-color:#97d4ff}
+body[data-home-hub=true] #home-view :is(.home-games-heading h2,.home-games-heading .hint){color:#f3ebdb}
+body[data-home-hub=true] #home-view .home-games-heading .eyebrow{color:#e9c782}
+#home-view .home-games-heading h2{font-size:clamp(24px,3vw,39px);letter-spacing:-.03em}
+#home-view .home-activities{margin-top:30px}
+#home-view .home-activity-grid{gap:12px}
+#home-view .home-choice{background:linear-gradient(165deg,#fff9eb,#e9deca);border-radius:14px;border-color:#9d865d;box-shadow:0 6px 16px #080e2538}
+#home-view .home-choice-art{height:clamp(92px,11vw,150px);position:relative;border:0}
+#home-view .home-choice-art::after{content:'';position:absolute;inset:0;box-shadow:inset 0 -24px 21px -22px #080d1f}
+#home-view .home-choice :is(strong,small,.home-choice-cta){margin-inline:13px}
+#home-view .home-choice strong{font-size:clamp(16px,1.55vw,21px);color:#1f2635}
+#home-view .home-choice small{font-size:12px;color:#3e4650}
+#home-view .home-choice .home-choice-cta{color:#224c5a;font-size:12px}
+#home-view .home-choice-adventure .home-choice-cta{color:#6d4615}
+#home-view .home-choice-library .home-choice-cta{color:#533077}
+#home-view .home-choice:focus-visible{outline-color:#80c8ff}
+body[data-home-hub=true] #home-view .hub-backup{background:#1b283f;color:#f3ebdb;border-color:#786749}
+body[data-home-hub=true] #home-view .hub-backup summary{color:#f3ebdb}
+@media(max-width:700px){
+ #home-view .home-hub{grid-template-columns:minmax(0,1fr) 128px;column-gap:11px;padding:22px 15px;background-position:center,center,62% 45%}
+ #home-view .home-hub h1{font-size:clamp(27px,6.55vw,43px);letter-spacing:-.04em}
+ #home-view .home-hub .intro{font-size:13px}
+ #home-view .home-hub #hero-name-form{width:100%;padding:8px 5px!important}
+ #home-view .home-hub #avatar-preview{width:100%;height:131px}
+ #home-view .home-hub #quest-home-card{margin-top:9px}
+ #home-view .home-hub #hero-name-form>.field{display:block}
+ #home-view .home-hub #hero-name-form .hero-home-actions{gap:0}
+ #home-view .home-hub #hero-name-form .hero-home-actions button{padding-inline:5px}
+}
+@media(max-width:358px){
+ #home-view .home-hub{grid-template-columns:minmax(0,1fr) 102px;gap:8px;padding:19px 12px}
+ #home-view .home-hub #avatar-preview{height:112px}
+ #home-view .home-hub h1{font-size:25px}
+}
+body[data-home-hub=true] #home-brand{background:#1b283f;border-color:#806642}
+body[data-home-hub=true] #home-brand:is(:hover,:focus-visible){background:#25344e}
+body[data-home-hub=true] #home-brand .brand-destination{color:#c1d5e8}
+body[data-home-hub=true] :is(.grade,.notice,.footer,.footer a){color:#b9c7d8}
+body[data-home-hub=true] #help-panel{background:#1b283f;color:#eee4cf;border-color:#79633d}
+body[data-home-hub=true] #help-panel>summary{color:#fff0d1}
+body[data-home-hub=true] #help-panel .dialog-body{background:#fffaf0;color:#253247}
+body[data-home-hub=true] #audio-settings .audio-settings-body{color:#f3e6cc}
+#home-view.home-choice-open .workshop-launchers{display:none}
+body[data-home-hub=true] #audio-summary{color:#bdcad8}
+
+/* Arrival diorama: illustrated planes with progressive pointer parallax.
+   No canvas, GPU requirement, intro overlay or movement needed to play. */
+#home-view .academy-arrival{
+ display:grid;grid-template-columns:minmax(245px,.84fr) minmax(0,1.66fr);
+ grid-template-rows:auto 1fr auto;column-gap:0;row-gap:0;
+ padding:0;border:1px solid #c6a362;border-radius:24px;background:#111a31;
+ box-shadow:0 24px 54px #050a1999,0 0 0 5px #a27a3020;
+}
+#home-view .academy-arrival::before{inset:8px;z-index:2;border-color:#e0b8735c;border-radius:17px}
+#home-view .academy-arrival::after{content:none}
+#home-view .academy-arrival .home-welcome{
+ z-index:3;grid-column:1;grid-row:1;position:relative;align-self:start;
+ padding:clamp(24px,3.5vw,48px) clamp(19px,2.9vw,40px) 12px;
+}
+#home-view .academy-arrival .home-welcome .eyebrow{font-size:10px;letter-spacing:.15em;color:#fce1a3}
+#home-view .academy-arrival h1{
+ max-width:8ch;font-size:clamp(39px,6vw,88px);line-height:.93;letter-spacing:-.055em;
+ color:#fff0cf;margin:13px 0;text-shadow:0 4px 20px #050919;
+}
+#home-view .academy-arrival .intro{font-size:14px;color:#f2e9d9;max-width:27ch}
+#home-view .academy-arrival .academy-play{
+ display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:49px;min-width:130px;
+ padding:9px 22px;margin-top:16px;background:linear-gradient(#ffe2a2,#edb759);
+ border:1px solid #ffeac2;border-radius:8px;color:#151a27;text-decoration:none;font-weight:850;
+ box-shadow:0 4px 0 #956a32,0 7px 17px #07101e99;
+}
+#home-view .academy-arrival .academy-play:hover{background:#ffe5a9}
+#home-view .academy-arrival .academy-play span{font-size:12px}
+#home-view .academy-arrival #quest-home-card{
+ position:relative;z-index:3;grid-column:1;grid-row:2;align-self:start;max-width:none;
+ margin:2px clamp(19px,2.9vw,40px) 14px;padding:10px 0 0;border-color:#e1bd6d5f;
+}
+#home-view .academy-arrival #quest-home-title{font-size:19px}
+#home-view .academy-arrival #quest-home-summary{color:#e1d8cb}
+#home-view .academy-arrival #quest-home-status{max-width:29ch}
+#home-view .academy-arrival .hub-backup{max-width:28rem}
+#home-view .academy-arrival #hero-name-form{
+ grid-column:1/-1;grid-row:3;z-index:3;justify-self:stretch;align-self:end;
+ width:auto;max-width:none;display:flex!important;flex-wrap:wrap;align-items:center;justify-content:start;
+ min-height:104px;margin:0 9px 9px;padding:7px 16px!important;gap:8px 14px!important;
+ border:1px solid #c6a06459!important;border-radius:0 0 15px 15px;
+ background:linear-gradient(95deg,#171d34,#15233a 60%,#111b31)!important;
+}
+#home-view .academy-arrival #hero-name-form::before{content:'YOUR HERO';order:0;color:#f8d897;letter-spacing:.16em}
+#home-view .academy-arrival #avatar-preview{width:72px;height:75px;order:1;flex:none}
+#home-view .academy-arrival #hero-name-form>.field{order:2;display:grid;max-width:230px;min-width:130px;flex:1 1 150px}
+#home-view .academy-arrival #hero-look-summary{text-align:start}
+#home-view .academy-arrival .hero-home-actions{order:3;display:flex;align-self:center;width:auto;gap:8px}
+#home-view .academy-arrival .hero-home-actions button{display:inline-flex;align-items:center;width:auto}
+#home-view .academy-arrival #hero-status{order:4;max-width:26ch}
+#home-view .academy-diorama{
+ grid-column:2;grid-row:1/3;position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:350px;
+ background:radial-gradient(ellipse at 67% 44%,#3c5073,#15213c 58%,#10172b 83%);
+}
+.academy-diorama-sky,.academy-diorama-paint,.academy-diorama-lights{position:absolute;inset:-10px;pointer-events:none}
+.academy-diorama-sky{background:radial-gradient(circle at 19% 18%,#e1cfa9 0 1px,transparent 2px),radial-gradient(circle at 51% 14%,#b1c4e4 0 1px,transparent 2px),radial-gradient(circle at 82% 31%,#fff0bf 0 1px,transparent 2px),radial-gradient(circle at 30% 72%,#b4cefa 0 1px,transparent 2px);transform:translate(calc(-.36 * var(--scene-x, 0px)),calc(-.36 * var(--scene-y, 0px)))}
+.academy-diorama-paint{background:var(--hub-hall) center center/cover no-repeat;transform:translate(var(--scene-x,0px),var(--scene-y,0px));transition:transform .19s ease-out}
+.academy-diorama-paint::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#111a31 0%,#111a3100 20%),linear-gradient(0deg,#111a31 0%,#111a3100 23%);pointer-events:none}
+.academy-diorama-lights{background:radial-gradient(circle at 84% 67%,#eda84c42,transparent 13%),radial-gradient(circle at 69% 49%,#a4cbfa22,transparent 22%);transform:translate(calc(1.4 * var(--scene-x,0px)),calc(1.4 * var(--scene-y,0px)));mix-blend-mode:screen}
+.academy-diorama-caption{position:absolute;top:19px;right:19px;background:#101729db;border:1px solid #c29e638e;border-radius:6px;padding:5px 9px;color:#f5e3b8;font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.14em}
+.academy-diorama-caption span{color:#ffd886;margin-right:6px}
+#home-view .academy-rigby{
+ position:absolute;bottom:8%;right:22%;display:grid;justify-items:center;gap:0;
+ min-width:110px;min-height:54px;border:0;background:none;color:#fff1c8;padding:0;box-shadow:none;
+ transform:translate(var(--scene-x,0px),var(--scene-y,0px));transition:transform .19s ease-out;
+}
+.academy-rigby-art{display:block;width:clamp(68px,9vw,121px);height:auto;aspect-ratio:720/768;filter:drop-shadow(0 8px 7px #091021d9)}
+.academy-rigby-art .rigby-puppet{display:block;width:100%;height:100%;transition:none;animation:none!important}
+.academy-rigby-art .rigby-tail-joint{transform-origin:539px 399px;animation:none}
+.academy-rigby-art .rigby-head-joint{transform-origin:321px 336px;animation:none}
+.academy-rigby.is-greeting .rigby-tail-joint{animation:academy-tail-wag .32s ease-in-out 6}
+.academy-rigby.is-greeting .rigby-head-joint{animation:academy-head-tilt .95s ease-in-out}
+@keyframes academy-tail-wag{0%,100%{transform:rotate(0)}50%{transform:rotate(16deg)}}
+@keyframes academy-head-tilt{0%,100%{transform:rotate(0)}40%{transform:rotate(-8deg)}}
+.academy-rigby-tag{display:block;padding:6px 10px;background:#192039e8;border:1px solid #f2d196a4;border-radius:8px;color:#fff0c5;font-size:11px;font-weight:800;box-shadow:0 3px 9px #03071b}
+.academy-rigby.is-greeting .academy-rigby-tag,.academy-rigby:hover .academy-rigby-tag{border-color:#ffe2a6;color:#fff3d1;background:#3e2b31}
+.academy-rigby-status{position:absolute;right:8%;bottom:2%;min-height:12px;color:#fff0cf;text-shadow:0 2px 3px #101015;font-size:11px;pointer-events:none}
+#home-view .academy-room-label{margin:5px 13px -2px;color:#534228;font-size:9px;font-weight:850;letter-spacing:.11em;text-transform:uppercase}
+#home-view.home-choice-open .academy-room-label{display:none}
+#home-view .home-choice:last-child .academy-room-label{align-self:end}
+@media(max-width:700px){
+ #home-view .academy-arrival{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;border-radius:17px}
+ #home-view .academy-arrival::before{border-radius:11px}
+ #home-view .academy-arrival .home-welcome{padding:23px 19px 10px}
+ #home-view .academy-arrival h1{max-width:none;font-size:clamp(37px,10vw,65px);margin:7px 0 9px}
+ #home-view .academy-arrival .intro{max-width:35ch}
+ #home-view .academy-arrival .academy-play{margin-top:10px}
+ #home-view .academy-diorama{grid-column:1;grid-row:2;min-height:210px;height:clamp(210px,64vw,330px);margin:0 9px}
+ .academy-diorama-paint{background-position:center 56%}
+ .academy-diorama-paint::after{background:linear-gradient(180deg,#111a31 0%,#111a3100 17%,#111a3100 86%,#111a31 100%)}
+ #home-view .academy-rigby{right:14%;bottom:7%}
+ .academy-diorama-caption{top:10px;right:8px}
+ .academy-rigby-status{right:5%;bottom:1%}
+ #home-view .academy-arrival #quest-home-card{grid-column:1;grid-row:3;margin:8px 19px 12px}
+ #home-view .academy-arrival #hero-name-form{grid-column:1;grid-row:4;padding:6px 9px!important;gap:4px 9px!important}
+ #home-view .academy-arrival #hero-name-form::before{flex-basis:100%;margin-top:4px}
+ #home-view .academy-arrival #avatar-preview{width:56px;height:64px}
+ #home-view .academy-arrival #hero-name-form>.field{min-width:132px}
+ #home-view .academy-arrival .hero-home-actions{margin:0;gap:4px}
+ #home-view .home-activity-grid .home-choice:last-child{grid-template-rows:auto auto auto 1fr}
+ #home-view .home-activity-grid .home-choice:last-child .home-choice-art{grid-row:1/5}
+ #home-view .home-activity-grid .home-choice:last-child .academy-room-label{grid-column:2;margin-top:9px}
+ #home-view .home-activity-grid .home-choice:last-child strong{margin-top:1px}
+}
+@media(prefers-reduced-motion:reduce){
+ .academy-diorama-paint,.academy-diorama-sky,.academy-diorama-lights,#home-view .academy-rigby{transform:none;transition:none}
+ .academy-rigby.is-greeting :is(.rigby-tail-joint,.rigby-head-joint){animation:none}
+}
+/* Pin the live puppet to the foreground bridge in the diorama composition. */
+#home-view .academy-rigby{left:43%;right:auto;bottom:23%;
+ transform:translate(calc(-50% + var(--scene-x,0px)),var(--scene-y,0px))}
+.academy-rigby-status{right:auto;left:43%;bottom:17%;transform:translateX(-50%);white-space:nowrap}
+@media(max-width:700px){
+ #home-view .academy-rigby{left:44%;bottom:20%}
+ .academy-rigby-status{left:44%;right:auto;bottom:13%}
+}
+@media(prefers-reduced-motion:reduce){#home-view .academy-rigby{transform:translateX(-50%)}}

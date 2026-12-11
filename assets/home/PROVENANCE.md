@@ -14,3 +14,24 @@ The three generation outputs are preserved in `source/`; runtime WebPs are prepa
 Runtime artwork budget: all six WebPs together under 400 kB, before base64 embedding. Existing art and license/provenance files elsewhere in the repository remain authoritative for the reused illustrations.
 
 Licensing: the repository's existing MIT `LICENSE` remains in place for this contribution. No additional third-party asset license or external font was introduced. Reused project paintings retain their existing provenance.
+
+### Lantern Academy & Field Workshops, December 2026
+OpenAI image generation produced original decorative environment art: a moonlit
+academy cover and a four-quadrant vignette sheet (geometry desk, sea and stars,
+conservatory, microscope). High-quality WebP archival masters live in source/.
+Cropped variants are 600 × 400; the home cover is 1440 × 960. Live labels,
+character, controls and scientific diagrams remain separate; no third-party
+game assets are used. SHA-256, display dimensions and byte limits are in the manifest.
+
+### Lantern Academy arrival diorama
+OpenAI image generation created the isometric observatory and bridge painting.
+The archival WebP master is source/academy-diorama-master.webp. The browser
+composites the painting, sky and light overlays as distinct layers. Rigby is
+the existing project puppet on a separate live button; there are no baked-in
+controls, labels or characters. Dimensions, hashes and size budget are in
+manifest.json. The earlier home cover remains available in the repository.
+
+### Academy finishing details
+The engraved lantern and nine room stamps are original line drawings, stored
+as small decorative SVG data images in src/academy-finish.css. They carry no
+information or controls not already available as live text.

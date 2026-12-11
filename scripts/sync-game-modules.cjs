@@ -80,6 +80,28 @@ if(scoreData.library.uploaded)scoreData['library-storm']={...scoreData.library,i
 const credits={notice:'User-supplied recordings replace Home, the map, guardians, Science Lab and the Library; their rights remain with their respective owners and no license is inferred. Remaining original Lantern Afterglow arrangements use TimGM6mb by Tim Brechbill (2004) and David Bolton (2010). Those legacy rendered MP3s and SoundFont assets: GPL-2.0-only; editable original scores and application code: repository MIT license.',source:'https://github.com/MaxxSomers1220/RecallRally — assets/music/source and scripts/render-storybook-music.py',license:read('assets/music/LICENSE-GPL-2.txt')};
 const musicJS='/* STORYBOOK_MUSIC_START */\nconst STORYBOOK_AUDIO='+JSON.stringify(scoreData)+';\nconst STORYBOOK_AUDIO_CREDITS='+JSON.stringify(credits).replace(/</g,'\\u003c')+';\nfor(const a of Object.values(STORYBOOK_AUDIO))if(a.dataRef)a.data=STORYBOOK_AUDIO[a.dataRef].data;\n'+read('src/storybook-music.js')+'\n/* STORYBOOK_MUSIC_END */';
 if(html.includes('/* STORYBOOK_MUSIC_START */'))html=html.replace(/\/\* STORYBOOK_MUSIC_START \*\/[\s\S]*?\/\* STORYBOOK_MUSIC_END \*\//,()=>musicJS);else html=html.replace('/* QUEST_SAVES_END */','/* QUEST_SAVES_END */\n'+musicJS);
+// Keep the optional field workshops editable and embed them in both builds.
+const workshopScripts=['math','routes','plant','cell','launchers'].map(name=>read('src/workshop-'+name+'.js'));
+const workshopStyle=read('src/workshops.css');
+if(workshopScripts.some(source=>/<\/script/i.test(source))||/<\/style/i.test(workshopStyle))throw Error('Unsafe field workshop embed');
+const workshopScript='/* FIELD_WORKSHOPS_START */\n'+workshopScripts.join('\n')+'\n/* FIELD_WORKSHOPS_END */';
+if(html.includes('/* FIELD_WORKSHOPS_START */'))html=html.replace(/\/\* FIELD_WORKSHOPS_START \*\/[\s\S]*?\/\* FIELD_WORKSHOPS_END \*\//,()=>workshopScript);
+else html=html.replace('/* SCIENCE_LAB_END */',()=> '/* SCIENCE_LAB_END */\n'+workshopScript);
+const workshopCSS='<style id="field-workshop-styles">\n'+workshopStyle+'\n</style>';
+if(html.includes('<style id="field-workshop-styles">'))html=html.replace(/<style id="field-workshop-styles">[\s\S]*?<\/style>/,()=>workshopCSS);
+else html=html.replace('</head>',()=>workshopCSS+'\n</head>');
+// Presentation layers decorate the existing live controls after core initialization.
+const academyStyles=['rescue','playrooms','field','finish','layout-review','quick-start'].map(key=>'src/academy-'+key+'.css')
+ .filter(name=>fs.existsSync(path.join(root,name))).map(read).join('\n');
+const academyScripts=['rescue','playrooms','quick-start'].map(key=>read('src/academy-'+key+'.js')).join('\n');
+if(/<\/style/i.test(academyStyles)||/<\/script/i.test(academyScripts))throw Error('Unsafe academy art embed');
+const academyCSS='<style id="academy-world-styles">\n'+academyStyles+'\n</style>';
+if(html.includes('<style id="academy-world-styles">'))html=html.replace(/<style id="academy-world-styles">[\s\S]*?<\/style>/,()=>academyCSS);
+else html=html.replace('</head>',()=>academyCSS+'\n</head>');
+const academyJS='/* ACADEMY_WORLD_START */\n'+academyScripts+'\n/* ACADEMY_WORLD_END */';
+if(html.includes('/* ACADEMY_WORLD_START */'))html=html.replace(/\/\* ACADEMY_WORLD_START \*\/[\s\S]*?\/\* ACADEMY_WORLD_END \*\//,()=>academyJS);
+else if(html.includes('window.RallyStartup?.coreReady();'))html=html.replace('window.RallyStartup?.coreReady();',()=>academyJS+'\nwindow.RallyStartup?.coreReady();');
+else throw Error('Academy art embed location missing');
 // A lab-only rebuild preserves reviewed inline changes in unrelated game modes.
 if(process.argv.includes('--science-lab-only')){
  const lab=html.match(/\/\* SCIENCE_LAB_START \*\/[\s\S]*?\/\* SCIENCE_LAB_END \*\//)[0];

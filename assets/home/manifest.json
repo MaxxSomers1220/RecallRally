@@ -1,19 +1,19 @@
 {
   "version": 1,
   "license": "Original project artwork. No third-party stock or commercial game assets.",
-  "generated": "2026-11-01; OpenAI image_gen",
+  "generated": "2026-11-01 and 2026-12-05; OpenAI image_gen",
   "assets": [
     {
       "key": "hall",
-      "file": "hall.webp",
+      "file": "academy-diorama.webp",
       "width": 1440,
       "height": 960,
-      "bytes": 151774,
+      "bytes": 175358,
       "max_bytes": 220000,
-      "sha256": "4a33af1bdbd9e488b93925b22e7aebaaf3fd5befcafe6fc57a0674adeb0376fa",
-      "source": "assets/home/source/study-hall.png",
-      "source_sha256": "a0dfdb5bd43b322bede563077ad4034a8c76cdd0d72353a2449e32f07da99476",
-      "role": "quiet painted hero background; decorative"
+      "sha256": "cf6a51b8ac3c939574edf4031a1bb7b78cbfd6423718a4b0953154be1a98ca42",
+      "source": "assets/home/source/academy-diorama-master.webp",
+      "source_sha256": "78db15404396673a923b0c9708694d2e994f43941ac2de3e77f859a8e9861e1d",
+      "role": "Lantern Academy arrival diorama; decorative"
     },
     {
       "key": "quick",
@@ -74,6 +74,54 @@
       "source": "assets/adventure/mosswood.webp",
       "source_sha256": "b278032dd4e5ae228e1965665292d540dc322b7ab323e4e570e9d323fee8587d",
       "role": "approved Mosswood world thumbnail; decorative"
+    },
+    {
+      "key": "workshop-math",
+      "file": "field-math.webp",
+      "width": 600,
+      "height": 400,
+      "bytes": 45836,
+      "max_bytes": 80000,
+      "sha256": "18591fd098a118eb6f24bb281d960d2ad25dd1b2d2bbb2f9181a988718534026",
+      "source": "assets/home/source/field-workshop-master.webp",
+      "source_sha256": "03d6942f587e338a79608ae2cd2f1a0684904ed1ea79cf20f72088dfcc0d4081",
+      "role": "Lantern workshop chapter art; decorative"
+    },
+    {
+      "key": "workshop-routes",
+      "file": "field-routes.webp",
+      "width": 600,
+      "height": 400,
+      "bytes": 40618,
+      "max_bytes": 80000,
+      "sha256": "7388a55173c805c269bd6494c273e4ce67d47d49ade535f54d5874ec360e07f3",
+      "source": "assets/home/source/field-workshop-master.webp",
+      "source_sha256": "03d6942f587e338a79608ae2cd2f1a0684904ed1ea79cf20f72088dfcc0d4081",
+      "role": "Moonlit voyage chapter art; decorative"
+    },
+    {
+      "key": "workshop-plant",
+      "file": "field-plant.webp",
+      "width": 600,
+      "height": 400,
+      "bytes": 74272,
+      "max_bytes": 80000,
+      "sha256": "c87ca2cab60f87cfda248a17bf46f03c3060471e4f709e296986904f5f8a9ee1",
+      "source": "assets/home/source/field-workshop-master.webp",
+      "source_sha256": "03d6942f587e338a79608ae2cd2f1a0684904ed1ea79cf20f72088dfcc0d4081",
+      "role": "Academy conservatory chapter art; decorative"
+    },
+    {
+      "key": "workshop-cell",
+      "file": "field-cell.webp",
+      "width": 600,
+      "height": 400,
+      "bytes": 36792,
+      "max_bytes": 80000,
+      "sha256": "e91cf583a8f7f1ed8dfaaad241023989fa474739efef21b7a1f3c7f91bb3e26c",
+      "source": "assets/home/source/field-workshop-master.webp",
+      "source_sha256": "03d6942f587e338a79608ae2cd2f1a0684904ed1ea79cf20f72088dfcc0d4081",
+      "role": "Microscope vignette chapter art; decorative"
     }
   ]
 }

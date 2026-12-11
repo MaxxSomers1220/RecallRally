@@ -41,3 +41,12 @@ Branch-level JS syntax and mocked runtime state-transition tests were executed d
 3. Add authored danger patterns, book clusters, longer encounters and boss phases only after testing timing with fifth graders.
 4. Tie successful practice and missed explanations into the central Learning Journal instead of only the separate arcade record key.
 5. Improve source review of book-specific study material; the current keyword-based selector is not official content verification.
+
+### Midnight Stacks art pass (December 2026)
+The live backdrop is a new original OpenAI image generation painting from
+source/midnight-stacks-master.webp, prepared by scripts/prepare-midnight-stacks.py.
+The prior room painting remains the home launcher poster source. The new room
+has separate light, shelf, balcony and ground layers, with the same live hero
+and guardian, collision floor and canvas. A brighter top-corner dodge label
+and cyan/amber shelf markers read the pre-existing high/low warning state.
+The book sprites, scene and timer mechanics are unchanged.

@@ -1,0 +1,185 @@
+/* Lantern Academy: hand-inked field atlas and matching guardian crests. */
+#quest-world[data-academy-atlas] {
+  border:1px solid #987440;
+  border-radius:clamp(9px,2vw,19px);
+  background:#192944;
+  box-shadow:0 16px 27px #1c26393f,0 0 0 3px #b4935b38;
+}
+#quest-world[data-academy-atlas]::after {
+  content:"";position:absolute;inset:5px;border:1px solid #ffe3a87d;border-radius:inherit;pointer-events:none;z-index:1;
+  box-shadow:inset 0 0 clamp(10px,2.8vw,30px) #071a36ad;
+}
+.academy-realm-crest { display:block;width:100%;height:100%;overflow:visible;pointer-events:none }
+.academy-realm-crest .crest-shape { fill:var(--realm-shade,#638396);stroke:var(--realm-light,#ead19b);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round }
+.academy-realm-crest .crest-light { fill:var(--realm-light,#ffe0a1);stroke:none }
+.academy-realm-crest .crest-line { fill:none;stroke:var(--realm-light,#ffe0a1);stroke-width:1.25 }
+#quest-world .world-stop[data-academy-seal] {
+  --crest-base:#1a2e43;
+  display:grid;place-items:center;width:clamp(44px,5.1vw,62px);height:clamp(44px,5.1vw,62px);
+  color:#fff1ce;border:1.5px solid #ebd5a4;
+  background:radial-gradient(ellipse at 42% 23%,#38536a,var(--crest-base) 72%);
+  box-shadow:inset 0 0 0 3px #17293e,inset 0 0 0 4px #f2cf8270,0 4px 7px #051329a1;
+  padding:0;opacity:1;filter:none;isolation:isolate;animation:none
+}
+#quest-world .world-stop[data-academy-seal]>span { width:79%;height:76%;display:block }
+#quest-world .world-stop[data-academy-seal] small {
+  width:17px;height:17px;top:-4px;right:-5px;box-shadow:0 1px 3px #122035;
+  background:#172b43;color:#fff0ca;border:1px solid #efd6a3;font-size:9px;
+}
+#quest-world .world-stop .academy-stop-status {
+  position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);
+  border-radius:50%;width:16px;height:16px;display:grid;place-items:center;
+  background:#22334a;color:#fff0c9;border:1px solid #eccb90;font:850 10px/1 system-ui,sans-serif;
+}
+#quest-world .world-stop[data-academy-seal="locked"] {
+  --crest-base:#1b293e;border-color:#a7b5c3;box-shadow:inset 0 0 0 3px #17293e,inset 0 0 0 4px #a9b9c44d,0 4px 7px #051329a1;
+}
+#quest-world .world-stop[data-academy-seal="locked"] .academy-realm-crest {opacity:.85}
+#quest-world .world-stop[data-academy-seal="next"] {
+  border-color:#ffefa9;box-shadow:inset 0 0 0 3px #182a43,inset 0 0 0 4px #f9dc87,0 0 0 4px #ecd79569,0 5px 9px #061229a4;
+}
+#quest-world .world-stop[data-academy-seal="earned"] {
+  border-color:#fff5bd;
+  background:radial-gradient(ellipse at 49% 35%,var(--realm-light),var(--realm-shade) 62%,#16283e);
+  box-shadow:inset 0 0 0 3px #203851,inset 0 0 0 4px #ffefb1,0 0 15px #fff28ec9,0 4px 8px #071329b0;
+}
+#quest-world .world-stop[data-academy-seal="earned"] .crest-shape { fill:#214257;stroke:#ffefc1;stroke-width:1.35 }
+#quest-world .world-stop[data-academy-seal="earned"] .crest-light { fill:#fff4c9;stroke:none }
+#quest-world .world-stop[data-academy-seal="earned"] .crest-line { fill:none;stroke:#fff4c9 }
+#quest-world .world-stop[data-academy-seal="earned"] .academy-stop-status {color:#122a38;background:#fff1aa;border-color:#fff3c1}
+#quest-world .world-stop:focus-visible { outline:3px solid #9ee5fd;outline-offset:4px }
+#quest-world .world-stop.hero-here em { top:calc(100% + 5px);padding:1px 5px }
+#quest-world .academy-lit-trail {
+  fill:none;stroke:#ffeb9e;stroke-width:7;stroke-linecap:round;opacity:.96;
+  filter:drop-shadow(0 0 4px #ffe287);pointer-events:none;
+}
+#quest-world .academy-lit-trail.fresh-trail {animation:academy-trail-ignite .85s ease-out both}
+#quest-world .academy-seal-new,.journey-steps .academy-seal-new { animation:academy-seal-ignite 1.15s cubic-bezier(.2,.75,.3,1) both!important }
+@keyframes academy-trail-ignite {from{stroke-opacity:.2}60%{stroke-opacity:1;stroke-width:13}to{stroke-opacity:1;stroke-width:7}}
+@keyframes academy-seal-ignite {from{filter:brightness(.72)}45%{filter:brightness(1.6)}to{filter:brightness(1)}}
+.journey-objective[data-academy-realm] {
+  background:radial-gradient(ellipse at top right,#264354,#182840 62%);
+  border-color:#9b8355;border-left-color:var(--realm-light);color:#f4ead4;
+}
+.journey-objective[data-academy-realm] :is(h3,p,small){color:#f2ebdb}
+.journey-objective[data-academy-realm] .objective-kicker{color:#f4d995}
+.journey-objective[data-academy-realm] .journey-steps>span {
+  background:#24344b;border-color:#8195a7;padding:2px;min-width:0;
+}
+.journey-objective[data-academy-realm] .journey-steps>.step-locked .academy-realm-crest{opacity:.7}
+.journey-objective[data-academy-realm] .journey-steps>.step-complete {background:#264553;border-color:#ffe7a1;box-shadow:0 0 9px #f9db716c}
+.journey-objective[data-academy-realm] .journey-steps>.step-current {background:#3b5262;border-color:#ffe6a6;box-shadow:0 0 0 2px #ffe99852}
+.duel-board[data-academy-realm] .duel-header { border-bottom-color:#9d8863 }
+.duel-board[data-academy-realm] .duel-location-icon {
+  display:grid;place-items:center;width:40px;height:40px;padding:4px;border-radius:12px;
+  background:radial-gradient(ellipse at 40% 24%,#375669,#1c2e49 72%);
+  border:1px solid #b99a62;box-shadow:inset 0 0 0 2px #ffe7ae22;
+}
+.duel-board[data-academy-realm] .duel-location-icon .academy-realm-crest {width:100%;height:100%}
+.duel-board[data-academy-realm] .spell-scene {
+  outline:1px solid var(--realm-shade);outline-offset:-1px;
+}
+.duel-board[data-academy-realm] .world-restoration {
+  background:linear-gradient(140deg,#192b43,#243e50);border-top-color:var(--realm-shade);
+}
+.duel-board[data-academy-awarded] .duel-reward {
+  background:#fff1c4;box-shadow:0 0 11px #d6a94d66;border-color:#ae8944;
+}
+.duel-board[data-academy-awarded] .duel-result-panel .guardian-icon {
+  margin-inline:auto;display:grid;place-items:center;width:clamp(56px,8vw,90px);height:clamp(56px,8vw,90px);padding:9px;
+  margin-block:0 10px;background:radial-gradient(ellipse at 45% 25%,#6d765d,#243b53 64%);
+  border:2px solid #e6bf6d;border-radius:50%;box-shadow:0 0 16px #a87b4b54,inset 0 0 0 3px #1b2e45,inset 0 0 0 4px #f1cd80;
+  animation:academy-seal-ignite .95s ease-out both;
+}
+@media(max-width:600px){
+  #quest-world .world-stop[data-academy-seal]{width:44px;height:44px}
+  #quest-world .world-stop .academy-stop-status{width:14px;height:14px;font-size:9px}
+  #quest-world .world-stop[data-academy-seal] small{width:14px;height:14px;font-size:8px}
+  .duel-board[data-academy-realm] .duel-location-icon{width:30px;height:30px;padding:2px;border-radius:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  #quest-world .academy-seal-new,#quest-world .academy-lit-trail,.journey-steps .academy-seal-new,
+  .duel-board[data-academy-awarded] .duel-result-panel .guardian-icon{animation:none!important}
+}
+/* Inactive ink is muted so the gold oath-line is unmistakable after a win. */
+#quest-world[data-academy-atlas] #quest-route {stroke:#c9b184}
+#quest-world[data-academy-atlas] .world-stop.hero-here em {
+  top:auto;bottom:calc(100% - 3px);left:auto;right:80%;transform:none
+}
+.duel-board[data-academy-realm] .duel-header {
+  background:linear-gradient(105deg,#192b45 8%,#263d55 69%,#23374c);
+  border:1px solid #897044;border-radius:11px;padding:6px 8px;
+}
+.duel-board[data-academy-realm] .duel-location h2 {color:#ffefd3}
+.duel-board[data-academy-realm] .duel-header-meta {color:#d4e0e4}
+.duel-board[data-academy-realm] .duel-header .smallbtn {
+  color:#fff0d5;background:#1c314a;border-color:#a99062;box-shadow:0 1px 0 #0a182858;
+}
+.duel-board[data-academy-realm] .duel-header .smallbtn:hover {background:#39546b}
+.duel-board[data-academy-realm] .duel-header .smallbtn:focus-visible {outline-color:#afebff}
+.duel-board[data-academy-realm] .duel-arena-panel {border-color:var(--realm-shade)}
+
+/* The award is a true two-sided CSS 3D coin with sixteen tangent rim facets.
+   It occupies the existing victory emblem, so Continue never waits for it. */
+.duel-board[data-academy-awarded] .duel-result-panel .guardian-icon[data-academy-medallion] {
+  --seal-radius:clamp(32px,5vw,48px);
+  --seal-half-depth:4px;
+  width:calc(2 * var(--seal-radius));height:calc(2 * var(--seal-radius));
+  perspective:420px;perspective-origin:50% 47%;
+  padding:0;border:0;box-shadow:none;background:none;animation:none;
+}
+.academy-seal-medallion{
+  position:relative;width:100%;height:100%;display:block;transform-style:preserve-3d;
+  transform:rotateX(8deg) rotateY(0deg);
+}
+.academy-seal-medallion.medallion-reveal{
+  animation:academy-medallion-turn .95s cubic-bezier(.27,.66,.36,1) both;
+}
+@keyframes academy-medallion-turn {
+  from{transform:rotateX(8deg) rotateY(0deg) scale(.94)}
+  55%{transform:rotateX(17deg) rotateY(204deg) scale(1.06)}
+  to{transform:rotateX(8deg) rotateY(360deg) scale(1)}
+}
+.seal-medallion-front,.seal-medallion-back{
+  position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;border:2px solid #b88337;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  box-shadow:inset 0 0 0 1px #ffedba,inset 0 0 0 5px #bd8a43,inset 0 0 0 6px #fff1bd66,
+    inset 0 -5px 12px #171b3288;
+}
+.seal-medallion-front{
+  transform:translateZ(var(--seal-half-depth));
+  background:radial-gradient(ellipse at 39% 19%,var(--realm-shade,#667b5e),#263f56 69%,#142b45);
+}
+.seal-medallion-front .academy-realm-crest{width:72%;height:72%;filter:drop-shadow(0 1px 1px #132238)}
+.seal-medallion-front .crest-shape{fill:#233f53;stroke:#ffe6a2;stroke-width:1.4}
+.seal-medallion-front :is(.crest-light,.crest-line){color:#ffe6a2;stroke:#ffe6a2}
+.seal-medallion-front .crest-light{fill:#ffe6a2;stroke:none}
+.seal-medallion-back{
+  transform:rotateY(180deg) translateZ(var(--seal-half-depth));
+  color:#ffdf90;background:radial-gradient(ellipse at 39% 22%,#a27547,#53434e 65%,#293b51 92%);
+}
+.seal-medallion-back svg{display:block;width:75%;height:75%}
+.seal-medallion-band{
+  position:absolute;left:50%;top:50%;width:calc(.398 * var(--seal-radius));height:calc(2 * var(--seal-half-depth));display:block;
+  transform:translate(-50%,-50%) rotateZ(var(--seal-angle)) translateY(calc(-.979 * var(--seal-radius))) rotateX(90deg);
+  background:repeating-linear-gradient(90deg,#88542e 0 1px,transparent 1px 2.5px),
+    linear-gradient(#c99b57,#f5c975 24%,#ab723b 75%,#d7a361);backface-visibility:hidden;-webkit-backface-visibility:hidden;
+}
+.seal-medallion-band:nth-of-type(3n){background-color:#af7433}
+@media(prefers-reduced-motion:reduce) {
+  .academy-seal-medallion.medallion-reveal{animation:none!important}
+}
+
+/* The old eastern arch joins the painted map and arena. Only the existing
+   awarded key lights this glass; the bronze lantern itself is always visible. */
+.mosswood-arch-landmark{pointer-events:none;--moss-lantern-glass:#3b4d54}
+.mosswood-arch-landmark[data-mosswood-lantern="lit"]{--moss-lantern-glass:#ffe19a}
+.mosswood-lantern-halo{opacity:0}
+.mosswood-arch-landmark[data-mosswood-lantern="lit"] .mosswood-lantern-halo{opacity:1}
+.mosswood-arch-landmark.mosswood-arch-awakened .mosswood-lantern-halo{
+  animation:mosswood-light-arrives .8s ease-out both
+}
+@keyframes mosswood-light-arrives{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  .mosswood-arch-landmark.mosswood-arch-awakened .mosswood-lantern-halo{animation:none}
+}
