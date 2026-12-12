@@ -13,7 +13,10 @@ const root=path.join(__dirname,'..'),stage=fs.mkdtempSync(path.join(os.tmpdir(),
  const publicRoot=path.join(stage,'dist');server=http.createServer((req,res)=>{const file=path.join(publicRoot,req.url==='/'?'index.html':req.url.split('?')[0]);if(!file.startsWith(publicRoot+path.sep)){res.writeHead(403).end();return}fs.readFile(file,(err,data)=>{if(err){res.writeHead(404).end();return}res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html');res.end(data)})});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
  const page=await browser.newPage({viewport:{width:1366,height:768},reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});assert(await page.locator('#lib-launch').isVisible());await page.locator('#open-science-lab').click();await page.locator('[data-sl-station="circuit"]').click();await page.locator('#sl-open-model').click();
+ await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});
+ const library=page.locator('.court-door.door-book');
+ await library.waitFor({state:'visible'});
+ await page.locator('.court-door.door-flask').click();await page.locator('[data-sl-station="circuit"]').click();await page.locator('#sl-open-model').click();
  for(const condition of [0,1]){await page.locator('[data-sl-condition="'+condition+'"]').click();await page.keyboard.press(String(condition+1));await page.locator('#sl-observe').click()}
  await page.locator('#sl-model-back').click();for(let i=0;i<5;i++){const k=await page.evaluate(()=>{const id=$('science-lab').querySelector('.sl-question').dataset.questionId,q=SAMPLES.find(q=>q.id===id);return [...$('science-lab').querySelectorAll('[data-sl-choice]>span')].findIndex(e=>e.textContent===q.answer)});await page.locator('[data-sl-choice="'+k+'"]').click();await page.locator('#sl-next').click()}
  assert.equal(await page.locator('.sl-stage .cc-machine').getAttribute('data-circuit-level'),'5');assert.equal(await page.locator('.sl-stage .cc-machine').getAttribute('data-circuit-closed'),'true');assert.equal(await page.locator('.sl-stage .cc-filament.is-lit').count(),1);
@@ -38,7 +41,7 @@ const root=path.join(__dirname,'..'),stage=fs.mkdtempSync(path.join(os.tmpdir(),
  assert.equal(await page.locator('.sl-stage .so-machine').getAttribute('data-observatory-level'),'5');assert.equal(await page.locator('[data-observatory-celebration="true"]').count(),1);assert.match(await page.locator('.sl-complete').innerText(),/4 \/ 5 correct/);
  assert.equal(await page.evaluate(()=>RallyLearning.snapshot().attempts.filter(a=>a.mode==='science-lab').length),25);
  // Play the real staged Librarian assets, not just its launch button.
- await page.locator('#sl-close').click();await page.locator('#lib-launch').click();
+ await page.locator('#sl-close').click();await library.click();
  const background=await page.locator('.lib-art-room').evaluate(e=>getComputedStyle(e).backgroundImage);
  assert(/assets\/image\.[a-f0-9]{64}\.webp/.test(background),'Hosted Librarian art uses the existing content-addressed static asset');
  assert((await page.request.get(new URL(background.match(/url\(["']?([^"')]+)/)[1],page.url()).href)).ok(),'Hosted background loads');

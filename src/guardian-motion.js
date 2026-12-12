@@ -48,7 +48,7 @@ const GuardianMotion=(()=>{
   const px=CHARACTER_META[d.land].width/2+(point[0]-CHARACTER_META[d.land].width/2)*(1+rib*.3),py=pivot+(point[1]-pivot)*(1+rib);const f={x:(d.land===9?585:588)+(px-CHARACTER_META[d.land].width/2)*.325,y:-25+py*.325};if(c.focus)c.focus.setAttribute('transform','translate('+f.x.toFixed(3)+' '+f.y.toFixed(3)+')');
  }
  function blend(a,b,t){const v={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))v[k]=mix(a[k]||0,b[k]||0,t);return v;}
- function detach(){if(raf)cancelAnimationFrame(raf);raf=0;if(media)media.removeEventListener?.('change',mediaChange);document.removeEventListener('visibilitychange',visibility);media=null;current=null;}
+ function detach(){if(raf)cancelAnimationFrame(raf);raf=0;if(media){media.removeEventListener?.('change',mediaChange);document.removeEventListener('visibilitychange',visibility)}media=null;current=null;}
  function tick(now){raf=0;const c=current;if(!c)return;if(!c.node.isConnected||duel!==c.duel||mode!=='adventure'){cache=duel===c.duel?c:null;detach();return}if(document.hidden||c.duel.paused){c.last=0;return}pose(c,now);frames++;if(!c.reduced)raf=requestAnimationFrame(tick);}
  function mediaChange(){if(!current)return;current.reduced=media.matches;current.last=0;pose(current,performance.now());if(raf)cancelAnimationFrame(raf);raf=current.reduced?0:requestAnimationFrame(tick);}
  function visibility(){if(!current)return;if(document.hidden){current.hiddenAt=performance.now();if(raf)cancelAnimationFrame(raf);raf=0;current.last=0}else{current.start+=performance.now()-(current.hiddenAt||performance.now());current.last=0;if(!current.reduced)raf=requestAnimationFrame(tick)}}

@@ -26,8 +26,8 @@ async function check(touch) {
       }
     });
     const press = selector => touch ? page.locator(selector).tap() : page.locator(selector).click();
-    const landmark = index => '.quest-landscape button[data-landmark="' + index + '"]';
-    const map = page.locator('.quest-landscape').filter({has:page.locator('button[data-landmark]')});
+    const landmark = index => '.quest-realm-view button[data-landmark="' + index + '"]';
+    const map = page.locator('.quest-realm-view').filter({has:page.locator('button[data-landmark]')});
     const hero = touch ? 'Sky Scout' : 'River Scout';
 
     async function checkMap(seals) {

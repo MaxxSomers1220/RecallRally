@@ -24,7 +24,7 @@ function mountQuestLandscape() {
     const abort=new AbortController();
     const listen=(el,ev,fn,options={})=>el.addEventListener(ev,fn,{...options,signal:abort.signal});
     const layer=document.createElement('section');
-    layer.className='quest-landscape';
+    layer.className='quest-realm-view';
     layer.dataset.earned=earned;
     layer.setAttribute('aria-label','Rescue Rigby adventure map');
     const button=(cls,label,name)=>'<button class="'+cls+'" type="button" title="'+label+'" aria-label="'+label+'">'+icon(name)+'</button>';
