@@ -149,7 +149,9 @@ async function check(width,height,touch) {
     await press('#hero-model-panther');
     await page.locator('#creator-hero-name').fill('River Scout');
     await press('#hero-done');
+    await press('.explorer-open');
     await page.locator('#quest-speed').selectOption('0');
+    await press('.explorer-journal .land-close');
     await press('#world-next');
     await press('#quest-begin');
     for (let i=0; i<4; i++) {
@@ -171,7 +173,7 @@ async function check(width,height,touch) {
     }));
     assert.deepEqual(saved,{name:'River Scout',look:'panther',actor:'panther',progress:1});
     await enter('Rescue Rigby','#world-next');
-    assert.match(await page.locator('#objective-title').innerText(),/Firefly Forest/);
+    assert.match(await page.locator('#world-next').innerText(),/Firefly Forest/);
     await home();
     console.log('PASS saved hero, first seal and resume');
     assert.deepEqual(errors,[]);

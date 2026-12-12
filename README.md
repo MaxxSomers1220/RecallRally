@@ -25,6 +25,30 @@ the geometry and routes. With Playwright and Chromium installed, run
 `node tests/academy-courtyard-browser.test.cjs` for the hosted desktop and
 offline phone journeys. Set `CHROMIUM_PATH` if needed.
 
+## Explore Rescue Rigby
+
+Choose **Rescue Rigby** at the academy. Follow the glowing pawprints, tap
+a stretch of open road to walk there, or choose a building to meet its
+guardian. Each new seal clears the mist and raises the next bridge. Select
+Rigby’s portrait for a glimpse of the rescue or tap the distant castle in
+the moonstone to bring it into view. The journal holds the route list,
+rematches, practice record, question bank, pace, audio and instructions.
+
+Drag or use the arrow keys to pan. Use Q and E to rotate, pinch or scroll
+to zoom, or use the on-screen controls. The compass or Home key restores
+the whole map. The crosshair finds your hero. The classic menu still
+offers the chapter maps with the same saves and progression.
+
+The landscape uses a local bundle of Three.js r180 under the MIT license
+in `src/vendor/three.LICENSE.txt`. See `scripts/bundle-quest-engine.cjs`
+for regeneration. Neither build needs a package install. A software
+renderer draws the same terrain on devices without accelerated WebGL 2.
+
+Run `node tests/quest-landscape.test.cjs` for the geometry and routes.
+With Playwright and Chromium installed, serve `dist` on port 3000 and run
+`node tests/quest-landscape-browser.test.cjs` to play through the rescue.
+Set `QUEST_URL` to test another local server.
+
 ## The Alchemist's Science Lab
 
 See [the three-out-of-five outcome review](docs/science-lab-outcomes/REVIEW.md)

@@ -106,8 +106,10 @@ if(html.includes('<style id="field-workshop-styles">'))html=html.replace(/<style
 else html=html.replace('</head>',()=>workshopCSS+'\n</head>');
 // Presentation layers decorate the existing live controls after core initialization.
 const academyStyles=['rescue','playrooms','field','finish','layout-review','quick-start'].map(key=>'src/academy-'+key+'.css')
- .filter(name=>fs.existsSync(path.join(root,name))).map(read).join('\n');
-const academyScripts=['rescue','playrooms','quick-start'].map(key=>read('src/academy-'+key+'.js')).join('\n');
+ .filter(name=>fs.existsSync(path.join(root,name))).concat('src/quest-landscape.css').map(read).join('\n');
+const academyScripts=['rescue','playrooms','quick-start'].map(key=>read('src/academy-'+key+'.js'))
+ .concat(read('src/vendor/quest-three.min.js'),['geography','groves','landmarks','realm','raster','atmosphere','camera','landscape']
+   .map(key=>read('src/quest-'+key+'.js'))).join('\n');
 if(/<\/style/i.test(academyStyles)||/<\/script/i.test(academyScripts))throw Error('Unsafe academy art embed');
 const academyCSS='<style id="academy-world-styles">\n'+academyStyles+'\n</style>';
 if(html.includes('<style id="academy-world-styles">'))html=html.replace(/<style id="academy-world-styles">[\s\S]*?<\/style>/,()=>academyCSS);

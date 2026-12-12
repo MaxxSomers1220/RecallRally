@@ -18,7 +18,7 @@ const HeroMotion=(()=>{
  function blend(a,b,t){const r={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))r[k]=mix(a[k]||0,b[k]||0,t);return r;}
  function intent(c){const n=c.node,lib=n.closest('.lib-hero-sprite'),scene=n.closest('.spell-scene');let key,state='listening';
   if(lib){state=lib.dataset.motionAction||(lib.className.match(/lib-v4-([\w-]+)/)||[])[1]||'idle';if(lib.closest('#lib-overlay')?.dataset.scene==='complete')state='victory';state={idle:'listening',recovering:'hit',defeated:'defeat',cast:'casting',ward:'shield'}[state]||state;key='lib:'+state;}
-  else if(n.closest('.court-actor')){state=n.closest('.court-actor').classList.contains('walking')?'run':'listening';key='courtyard:'+state;}
+  else if(n.closest('.court-actor,.land-hero')){state=n.closest('.court-actor,.land-hero').classList.contains('walking')?'run':'listening';key='courtyard:'+state;}
   else if(n.closest('#ellery-avatar')&&typeof questWalking!=='undefined'){state=questWalking?'run':'listening';key='map:'+state;}
   else if(scene&&typeof duel!=='undefined'&&duel){const d=duel;key='duel:'+d.land+':'+d.index+':'+d.phase+':'+d.correct+':'+Boolean(d.fxActive)+':'+Boolean(d.signaturePending)+':'+Boolean(d.signatureThisAnswer);state=d.phase==='won'?'victory':d.phase==='lost'?'defeat':d.phase==='result'?(d.correct?(d.fxActive&&!d.signaturePending?'spell':'reaction'):(d.fxActive?(d.tacticOutcome==='block'?'shield':d.tacticOutcome==='guard'?'reaction':'incoming'):'reaction')):'listening';}
   else if(n.closest('.preview-casting')){key='preview:cast';state='spell';}
