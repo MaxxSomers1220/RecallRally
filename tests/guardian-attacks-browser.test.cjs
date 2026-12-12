@@ -56,7 +56,14 @@ const root=path.join(__dirname,'..'),folder=process.env.GUARDIAN_RECORDINGS;
    await page.emulateMedia({reducedMotion:'no-preference'});
    console.log('PASS '+device+' guardian '+land+': both stances attack on misses, protection/scoring, busy frames, replay, Next gate, reduced motion'+(device==='desktop'?', wrong/timeout × none/Ward/seal':''));
   }
-  await page.evaluate(()=>leaveDuel());assert.equal(await page.evaluate(()=>GuardianMotion.inspect().scheduled),false);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await page.close();if(folder)await page.video().saveAs(path.join(folder,device+'-attacks.webm'));await context.close();
+  // The map button leaves the duel and unmounts its presentation. Calling
+  // leaveDuel alone skips the view change and races the next animation frame.
+  await page.locator('#quest-map-back').click();
+  assert(await page.locator('#quest-world').isVisible());
+  assert.equal(await page.evaluate(()=>duel===null),true);
+  assert.equal(await page.evaluate(()=>GuardianMotion.inspect().active),false);
+  assert.equal(await page.evaluate(()=>GuardianMotion.inspect().scheduled),false);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await page.close();if(folder)await page.video().saveAs(path.join(folder,device+'-attacks.webm'));await context.close();
  }
  assert.deepEqual(errors,[]);
 }finally{await browser?.close();if(server)await new Promise(r=>server.close(r))}})().catch(e=>{console.error(e);process.exitCode=1});
