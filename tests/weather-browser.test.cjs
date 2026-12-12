@@ -8,7 +8,7 @@ const root=path.join(__dirname,'..'),screens=process.env.WEATHER_SCREENSHOTS;let
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});if(screens)fs.mkdirSync(screens,{recursive:true});const errors=[];
  for(const [name,width,height] of [['desktop',1366,768],['tablet-landscape',1024,768],['tablet-portrait',820,1180],['phone',390,844]]){
   const page=await browser.newPage({viewport:{width,height},hasTouch:name!=='desktop',reducedMotion:'no-preference'});page.on('pageerror',e=>errors.push(name+': '+e.message));page.setDefaultTimeout(12000);
-  await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});
+  await page.goto('http://127.0.0.1:'+server.address().port+'/#classic',{waitUntil:'domcontentloaded'});
   await page.evaluate(()=>{soundOn=false;avatarLook=normalizePantherLook({...avatarLook,skin:'deep',hairStyle:'locs',outfit:'scholar',outfitColor:'forest'});savePantherPreferences()});
   const before=await page.evaluate(()=>({hero:JSON.stringify(avatarLook),progress:questProgress,keys:JSON.stringify(questKeys),profile:RallyLearning.activeProfile().id}));
   await page.locator('#open-science-lab').click();await page.locator('[data-sl-station="weather"]').click();
@@ -38,7 +38,7 @@ const root=path.join(__dirname,'..'),screens=process.env.WEATHER_SCREENSHOTS;let
   await page.locator('#sl-close').click();assert.deepEqual(await page.evaluate(()=>({hero:JSON.stringify(avatarLook),progress:questProgress,keys:JSON.stringify(questKeys),profile:RallyLearning.activeProfile().id})),before);
   const saved=await page.evaluate(()=>QuestSaves.readSideQuest('science-lab',ScienceLab.validate).data);assert(saved.completed.includes('weather'));assert(saved.notes.includes('weather'));assert.equal(saved.records.weather.lastCorrect,4);
   // A genuinely disconnected standalone replay, including a final-step error.
-  await page.goto('http://127.0.0.1:'+server.address().port+'/Ellery_Recall_Rally_Librarian_v4.html',{waitUntil:'domcontentloaded'});await page.context().setOffline(true);await page.locator('#open-science-lab').click();assert.equal(await page.locator('[data-sl-station="weather"].is-discovered').count(),1);await page.locator('[data-sl-station="weather"]').click();await state(0);
+  await page.goto('http://127.0.0.1:'+server.address().port+'/Ellery_Recall_Rally_Librarian_v4.html#classic',{waitUntil:'domcontentloaded'});await page.context().setOffline(true);await page.locator('#open-science-lab').click();assert.equal(await page.locator('[data-sl-station="weather"].is-discovered').count(),1);await page.locator('[data-sl-station="weather"]').click();await state(0);
   for(let i=0;i<5;i++){
    const id=await page.locator('.sl-question').getAttribute('data-question-id'),q=await page.evaluate(id=>SAMPLES.find(q=>q.id===id),id),opts=await page.locator('[data-sl-choice]>span').allTextContents(),k=opts.findIndex(a=>i===4?a!==q.answer:a===q.answer);
    await page.locator('[data-sl-choice="'+k+'"]').click();if(i===4){await state(4);assert.equal(await art.locator('.wm-rainbow').count(),0);await capture('final-mistake-offline')}await page.locator('#sl-next').click();
@@ -53,7 +53,7 @@ const root=path.join(__dirname,'..'),screens=process.env.WEATHER_SCREENSHOTS;let
  }
  // A clean 5/5 run also works in the disconnected standalone document.
  const offline=await browser.newPage({viewport:{width:1366,height:768},reducedMotion:'reduce'});offline.on('pageerror',e=>errors.push(e.message));
- await offline.goto('http://127.0.0.1:'+server.address().port+'/Ellery_Recall_Rally_Librarian_v4.html');await offline.context().setOffline(true);
+ await offline.goto('http://127.0.0.1:'+server.address().port+'/Ellery_Recall_Rally_Librarian_v4.html#classic');await offline.context().setOffline(true);
  await offline.locator('#open-science-lab').click();await offline.locator('[data-sl-station="weather"]').click();
  for(let i=0;i<5;i++){const k=await offline.evaluate(()=>{const q=SAMPLES.find(q=>q.id===document.querySelector('.sl-question').dataset.questionId);return [...document.querySelectorAll('[data-sl-choice]>span')].findIndex(e=>e.textContent===q.answer)});await offline.keyboard.press(String(k+1));await offline.locator('#sl-next').click()}
  assert.match(await offline.locator('.sl-complete').innerText(),/5 \/ 5 correct/);assert.equal(await offline.locator('.wm-machine').getAttribute('data-weather-level'),'5');assert.equal(await offline.evaluate(()=>RallyLearning.snapshot().attempts.length),5);

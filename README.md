@@ -3,6 +3,28 @@
 A self-contained academic-team practice game with Quick Recall, Written warm-up,
 the Rescue Rigby adventure, customizable heroes, and a local learning journal.
 
+## Explore Panther Academy
+
+Tap a building or its sign to enter. Tap a path to walk, or hold the arrow
+keys or WASD. Release to stop. The compass opens Quick travel for all nine
+activities. Field workshops leads to the second courtyard. Try the star over
+the water in each courtyard.
+
+Select your portrait to customize your hero. The book opens My learning.
+Settings contains sound, adventure backups, instructions and the classic menu.
+You can also bookmark `#classic` to start in that menu. Both views use the
+same active player, progress and game controls.
+
+The camera follows the hero over a textured WebGL diorama with a small orbit.
+The entrances and paths still work without WebGL. Reduced motion disables the
+camera movement and ambient animation and makes tap travel immediate.
+
+Run `node scripts/build-standalone.cjs` and `node scripts/build-hosted.cjs`
+to regenerate both versions. Run `node tests/academy-courtyard.test.cjs` for
+the geometry and routes. With Playwright and Chromium installed, run
+`node tests/academy-courtyard-browser.test.cjs` for the hosted desktop and
+offline phone journeys. Set `CHROMIUM_PATH` if needed.
+
 ## The Alchemist's Science Lab
 
 See [the three-out-of-five outcome review](docs/science-lab-outcomes/REVIEW.md)
@@ -18,7 +40,7 @@ backups remain supported; the optional `notes` and `prismLit` fields default saf
 See [the four-pass review and validation report](docs/science-lab-review/REVIEW.md)
 for exact checks, screenshots, limitations and fifth-grade playtesting questions.
 
-Choose **Visit the Science Lab** on the home screen, or **Enter the Science Lab**
+Choose the gold-domed **Science Lab** in the courtyard or **Enter the Science Lab**
 on the adventure map. Professor Fizzwick and your existing customized hero guide
 five playable experiments in an illustrated laboratory:
 

@@ -36,8 +36,13 @@ The engraved lantern and nine room stamps are original line drawings, stored
 as small decorative SVG data images in src/academy-finish.css. They carry no
 information or controls not already available as live text.
 
-Panther Academy courtyard (courtyard.webp) is original OpenAI-generated artwork
-created for this game. The 1536 × 1024 scene supplies the fallback painting
-and the texture for the projected courtyard architecture.
-The adjoining workshop-court.webp is an original 1536 × 1024 OpenAI-generated
-painting of the drafting studio, observatory, greenhouse and lens workshop.
+## Playable Panther Academy
+
+Original OpenAI-generated environment paintings for Recall Rally. The academy
+gate, bell hall, open book, magical library and domed laboratory appear in
+courtyard.webp (1672 × 941). The adjoining workshops use workshop-court.webp
+(1536 × 1024). Separate portrait compositions, courtyard-portrait.webp and
+workshop-portrait.webp (941 × 1672), use their respective landscape paintings
+as references. Each opaque texture fills the viewport, under 800 KiB per image.
+The original mesh geometry, paths, lights and effects use these compositions
+as their coordinate references. The hero comes from the saved character rig.

@@ -64,7 +64,21 @@ const homeArt={};
 for(const row of JSON.parse(read('assets/home/manifest.json')).assets)homeArt[row.key]='data:image/webp;base64,'+fs.readFileSync(path.join(root,'assets/home',row.file)).toString('base64');
 const homeCSS='<style id="home-hub-styles">\n'+read('src/home-hub.css')+'\n'+read('src/courtyard.css')+'\n</style>';
 if(html.includes('<style id="home-hub-styles">'))html=html.replace(/<style id="home-hub-styles">[\s\S]*?<\/style>/,()=>homeCSS);else html=html.replace('</head>',homeCSS+'\n</head>');
-const homeJS='/* HOME_HUB_START */\nconst HOME_HUB_ART='+JSON.stringify(homeArt).replace(/</g,'\\u003c')+';\n'+'const COURTYARD_PAINT='+JSON.stringify('data:image/webp;base64,'+fs.readFileSync(path.join(root,'assets/home/courtyard.webp')).toString('base64'))+';\nconst WORKSHOP_COURT_PAINT='+JSON.stringify('data:image/webp;base64,'+fs.readFileSync(path.join(root,'assets/home/workshop-court.webp')).toString('base64'))+';\n'+read('src/courtyard.js')+'\n'+read('src/home-hub.js')+'\n/* HOME_HUB_END */';
+const courtArt={};
+for(const [key,file] of Object.entries({
+  court:'courtyard',courtPortrait:'courtyard-portrait',
+  workshop:'workshop-court',workshopPortrait:'workshop-portrait'
+})){
+  courtArt[key]='data:image/webp;base64,'+fs.readFileSync(path.join(root,'assets/home',file+'.webp')).toString('base64');
+}
+const homeJS=[
+  '/* HOME_HUB_START */',
+  'const HOME_HUB_ART='+JSON.stringify(homeArt)+';',
+  'const ACADEMY_PAINT='+JSON.stringify(courtArt)+';',
+  read('src/academy-model.js'),read('src/courtyard-effects.js'),read('src/courtyard-paths.js'),
+  read('src/courtyard.js'),read('src/home-hub.js'),
+  '/* HOME_HUB_END */'
+].join('\n');
 if(html.includes('/* HOME_HUB_START */'))html=html.replace(/\/\* HOME_HUB_START \*\/[\s\S]*?\/\* HOME_HUB_END \*\//,()=>homeJS);else html=html.replace('/* QUEST_SAVES_END */','/* QUEST_SAVES_END */\n'+homeJS);
 const scoreData={};
 for(const cue of JSON.parse(read('assets/music/manifest.json')).assets)scoreData[cue.id]={title:cue.title,loopSeconds:cue.loopSeconds,loopFrames:cue.loopFrames,loopBars:cue.loopBars,channels:cue.channels,sampleRate:cue.sampleRate,mp3:cue.mp3,bpm:cue.bpm,data:fs.readFileSync(path.join(root,cue.file)).toString('base64')};

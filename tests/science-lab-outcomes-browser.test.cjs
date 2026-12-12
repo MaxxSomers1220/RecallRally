@@ -42,7 +42,7 @@ async function experiment(id,correctCount){
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/';
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
  page=await browser.newPage({viewport:{width:1366,height:768},reducedMotion:'reduce'});page.setDefaultTimeout(10000);page.on('pageerror',e=>errors.push(e.message));
- await page.goto(url,{waitUntil:'domcontentloaded'});const originalMain=await main(),firstProfile=await page.evaluate(()=>RallyLearning.activeProfile().id);await page.locator('#open-science-lab').click();
+ await page.goto(url+'#classic',{waitUntil:'domcontentloaded'});const originalMain=await main(),firstProfile=await page.evaluate(()=>RallyLearning.activeProfile().id);await page.locator('#open-science-lab').click();
  assert.match(await page.locator('.sl-hub').innerText(),/3\s*(?:of|\/)\s*5/i,'goal visible before choosing station');
  if(screens)fs.mkdirSync(screens,{recursive:true});
  for(const id of stations){

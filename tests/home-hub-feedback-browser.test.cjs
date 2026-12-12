@@ -19,7 +19,7 @@ let browser,server;
  const results=[],errors=[];
  for(const [name,width,height]of views){
   const touch=name!=='laptop',context=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForFunction(()=>HomeHub.inspect().initialized);await page.waitForFunction(()=>!document.getElementById('lib-launch').disabled);
+  await page.goto('http://127.0.0.1:'+server.address().port+'#classic');await page.waitForFunction(()=>HomeHub.inspect().initialized);await page.waitForFunction(()=>!document.getElementById('lib-launch').disabled);
   const rowErrors=errors.length,row={name,engine,contrasts:await page.locator('.home-choice').evaluateAll(contrasts)};
   assert.equal(row.contrasts.length,5);for(const c of row.contrasts)if(c.ratio<4.5)errors.push(name+': '+c.id+' contrast '+c.ratio+' < 4.5');
   if(touch){

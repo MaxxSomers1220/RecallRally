@@ -14,7 +14,7 @@ const root=path.join(__dirname,'..');
   for(const file of ['index.html','Ellery_Recall_Rally_Librarian_v4.html']){
    const context=await browser.newContext({viewport:{width:1024,height:768},reducedMotion:'reduce'});
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.goto('http://127.0.0.1:'+server.address().port+'/'+file,{waitUntil:'load'});
+   await page.goto('http://127.0.0.1:'+server.address().port+'/'+file+'#classic',{waitUntil:'load'});
    await context.setOffline(true);
    assert(await page.locator('#runtime-status').isVisible());
    assert.equal(await page.evaluate(()=>SAMPLES.length),3050);

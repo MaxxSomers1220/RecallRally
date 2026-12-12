@@ -6,7 +6,7 @@ const root=path.join(__dirname,'..'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'
 let server,context,page,url;const errors=[],screens=process.env.SCIENCE_LAB_SCREENSHOTS;
 async function openBrowser(){
  context=await chromium.launchPersistentContext(path.join(temp,'profile'),{executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage'],viewport:{width:1366,height:768},reducedMotion:'reduce',acceptDownloads:true});
- page=await context.newPage();page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));await page.goto(url,{waitUntil:'domcontentloaded'});assert(await page.locator('#runtime-status').isVisible());
+ page=await context.newPage();page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));await page.goto(url+'#classic',{waitUntil:'domcontentloaded'});assert(await page.locator('#runtime-status').isVisible());
 }
 const main=()=>page.evaluate(()=>({progress:questProgress,keys:[...questKeys],completed:[...questCompleted],location:questLocation,stats:{...questRunStats},hero:heroName,look:{...avatarLook},style:heroStyle}));
 const labSave=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('recall-rally-sidequest-science-lab-v1:'+RallyLearning.activeProfile().id)));
@@ -81,7 +81,7 @@ async function switchPlayer(id){await page.locator('#open-learning').click();awa
   console.log('PASS Prism inventory after close, reopen, Escape, reload and browser restart; five badges, journal and main adventure retained');
   console.log('PASS all five machines progress to completion; badges restore, incomplete experiment restarts, Prism enters inventory, Rigby keeps three seals and hero');
   // A normal deployment at the same browser origin retains lab and main saves.
-  await page.goto(url+'Ellery_Recall_Rally_Librarian_v4.html',{waitUntil:'domcontentloaded'});assert(await page.locator('#lib-launch').isVisible());await page.locator('#quest-home-continue').click();assert.deepEqual(await main(),original);await page.locator('#quest-science-lab').click();assert.equal((await labSave()).data.completed.length,5);assert.equal((await attempts()).length,26);
+  await page.goto(url+'Ellery_Recall_Rally_Librarian_v4.html#classic',{waitUntil:'domcontentloaded'});assert(await page.locator('#lib-launch').isVisible());await page.locator('#quest-home-continue').click();assert.deepEqual(await main(),original);await page.locator('#quest-science-lab').click();assert.equal((await labSave()).data.completed.length,5);assert.equal((await attempts()).length,26);
   assert.equal(await page.evaluate(()=>RallyLearning.validateState(JSON.parse(localStorage.getItem('recall-rally-learning-v1'))).attempts.filter(a=>a.mode==='science-lab').length),26);
   await page.locator('#sl-close').click();await expectPrismInventory();
   console.log('PASS complete standalone HTML, Librarian v4, same-origin deployment and learning-journal import validation');
@@ -122,7 +122,7 @@ async function switchPlayer(id){await page.locator('#open-learning').click();awa
   await page.locator('#sl-hub').click();await page.locator('#sl-sound').click();assert.equal(await page.evaluate(()=>soundOn),false);assert.equal(await page.locator('#sl-sound').getAttribute('aria-pressed'),'false');await page.locator('#sl-close').click();assert.deepEqual((await main()).keys,original.keys);
   // Separate touch context exercises actual tap events; it has its own profile.
   const touch=await context.browser().newContext({viewport:{width:1024,height:768},hasTouch:true,isMobile:true,reducedMotion:'reduce'}),touchPage=await touch.newPage();touchPage.on('pageerror',e=>errors.push(e.message));
-  await touchPage.goto(url,{waitUntil:'domcontentloaded'});await touchPage.locator('#open-science-lab').tap();assert((await touchPage.locator('#sl-approach').boundingBox()).height>=44);await touchPage.locator('[data-sl-station="circuit"]').tap();await touchPage.locator('[data-sl-choice="0"]').tap();assert(await touchPage.locator('.sl-feedback').isVisible());
+  await touchPage.goto(url+'#classic',{waitUntil:'domcontentloaded'});await touchPage.locator('#open-science-lab').tap();assert((await touchPage.locator('#sl-approach').boundingBox()).height>=44);await touchPage.locator('[data-sl-station="circuit"]').tap();await touchPage.locator('[data-sl-choice="0"]').tap();assert(await touchPage.locator('.sl-feedback').isVisible());
   for(const el of await touchPage.locator('[data-sl-choice],#sl-close,#sl-sound,#sl-hub,#sl-open-model').all()){const box=await el.boundingBox();assert(box.height>=44&&box.width>=44,'44px touch targets')}
   await touchPage.locator('#sl-next').tap();assert.match(await touchPage.locator('.sl-question-meta').innerText(),/Question 2 of 5/);await touch.close();
   console.log('PASS reduced-motion rendering, active equipment animation, shared sound preference and tablet touch input');

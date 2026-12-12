@@ -14,6 +14,12 @@ function verify(dir){
  assert(html.includes('<script id="rally-game-script" src="'+manifest.routes.game+'"></script>'),'Main retains classic parser execution before DOMContentLoaded');
  assert(html.indexOf(manifest.routes.game)<html.indexOf(manifest.routes.librarian.script),'Classic game runs before deferred Librarian');
  assert(html.includes('as="image" href="'+manifest.routes.homePreload+'"'),'Home painting is preloaded');
+ if(game.includes('const ACADEMY_PAINT=')){
+  const art=JSON.parse(game.match(/\bconst ACADEMY_PAINT=([^\r\n]*);/)[1]);
+  assert.equal(manifest.routes.homePreload,art.court);
+  assert.equal(manifest.routes.homePortraitPreload,art.courtPortrait);
+  assert(html.includes('as="image" href="'+art.courtPortrait+'"'),'Portrait court preload');
+ }
  assert(!/as="(?:audio|fetch)"/.test(html),'Audio is not preloaded by the document');
  assert(html.includes('href="'+manifest.routes.librarian.stylesheet+'"')&&html.includes('src="'+manifest.routes.librarian.script+'"'),'Both Librarian routes are injected');
  assert.equal(Object.keys(files).length,Object.keys(manifest.files).length+1,'No source trees or untracked build files are shipped');

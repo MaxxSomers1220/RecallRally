@@ -9,7 +9,7 @@ const root=path.join(__dirname,'..');
   for(const file of ['index.html','Ellery_Recall_Rally_Librarian_v4.html'])for(const mobile of [false,true]){
    const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1366,height:768},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce',acceptDownloads:true});
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.goto('http://127.0.0.1:'+server.address().port+'/'+file,{waitUntil:'load'});
+   await page.goto('http://127.0.0.1:'+server.address().port+'/'+file+'#classic',{waitUntil:'load'});
    assert.equal(await page.locator('header #open-pack').count(),0);
    assert.equal(await page.locator('#home-view #storage-message').count(),0);
    assert(!(await page.locator('#home-view .support-grid').innerText()).includes('Study pack'));

@@ -11,7 +11,7 @@ let browser,server;
  if(screens)fs.mkdirSync(screens,{recursive:true});const errors=[];
  for(const [name,width,height] of [['desktop',1366,768],['tablet-landscape',1024,768],['tablet-portrait',820,1180],['phone',390,844]]){
   const page=await browser.newPage({viewport:{width,height},reducedMotion:'no-preference',hasTouch:name!=='desktop'});page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(name+': '+e.message));
-  await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});
+  await page.goto('http://127.0.0.1:'+server.address().port+'/#classic',{waitUntil:'domcontentloaded'});
   await page.evaluate(()=>{soundOn=false;avatarLook=normalizePantherLook({...avatarLook,skin:'deep',hairStyle:'locs',outfit:'scholar',outfitColor:'forest'});savePantherPreferences()});
   const before=await page.evaluate(()=>({hero:JSON.stringify(avatarLook),progress:questProgress,keys:JSON.stringify(questKeys),profile:RallyLearning.activeProfile().id}));
   await page.locator('#open-science-lab').click();await page.locator('[data-sl-station="potion"]').click();
@@ -55,7 +55,7 @@ let browser,server;
   assert.deepEqual(await page.evaluate(()=>({hero:JSON.stringify(avatarLook),progress:questProgress,keys:JSON.stringify(questKeys),profile:RallyLearning.activeProfile().id})),before);
   const stored=await page.evaluate(()=>QuestSaves.readSideQuest('science-lab',ScienceLab.validate).data);assert(stored.completed.includes('potion'));assert.equal(stored.records.potion.lastCorrect,4);
   // Same origin + complete offline package: badges, history and hero carry over.
-  await page.goto('http://127.0.0.1:'+server.address().port+'/Ellery_Recall_Rally_Librarian_v4.html',{waitUntil:'domcontentloaded'});
+  await page.goto('http://127.0.0.1:'+server.address().port+'/Ellery_Recall_Rally_Librarian_v4.html#classic',{waitUntil:'domcontentloaded'});
   await page.context().setOffline(true);
   await page.locator('#open-science-lab').click();assert(await page.locator('[data-sl-station="potion"].is-discovered').count());await page.locator('[data-sl-station="potion"]').click();assert.equal(await art.getAttribute('data-potion-level'),'0');assert.equal((await records()).length,5);
   if(name==='desktop'){
