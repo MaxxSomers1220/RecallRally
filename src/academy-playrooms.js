@@ -1,4 +1,4 @@
-/* Lantern Academy presentation only: no input, clock, scoring, or storage hooks. */
+/* Panther Academy presentation only: no input, clock, scoring, or storage hooks. */
 (function academyPracticeRooms() {
   function install() {
     const view = document.getElementById('game-view');
@@ -12,7 +12,7 @@
     crest.innerHTML = '<svg viewBox="0 0 48 48" fill="none" focusable="false"><path d="M24 3 41 11v12c0 9-5 15-17 22C12 38 7 32 7 23V11L24 3Z" stroke="currentColor" stroke-width="1.5"/><g class="academy-crest-spark" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m24 10 2.7 8.2 8.3 2.7-8.3 2.7-2.7 8.3-2.7-8.3-8.3-2.7 8.3-2.7 2.7-8.2Z"/><path d="M17 35h14M14 15l-2-2m22 2 2-2"/></g><g class="academy-crest-book" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 17c-4-3.8-8-4.5-13-2.3v16c5-2.2 9-1.5 13 2.3 4-3.8 8-4.5 13-2.3v-16c-5-2.2-9-1.5-13 2.3Zm0 0v16"/><path d="M14 20c2-.5 4-.3 6 1m-6 3c2-.5 4-.3 6 1m14-5c-2-.5-4-.3-6 1m6 3c-2-.5-4-.3-6 1"/></g></svg>';
     const plaque = document.createElement('p');
     plaque.className = 'academy-room-plaque';
-    plaque.textContent = 'Lantern Academy';
+    plaque.textContent = 'Panther Academy';
     const header = modeLabel.parentElement;
     header.classList.add('academy-practice-title');
     header.prepend(plaque);
@@ -23,7 +23,7 @@
       if (room) {
         view.dataset.academyRoom = room;
         document.body.dataset.academyPractice = room;
-        const label = room === 'quick' ? 'Lantern Academy · Tournament Hall' : 'Lantern Academy · The Journal Room';
+        const label = room === 'quick' ? 'Panther Academy · Tournament Hall' : 'Panther Academy · The Journal Room';
         if (plaque.textContent !== label) plaque.textContent = label;
       } else {
         delete view.dataset.academyRoom;

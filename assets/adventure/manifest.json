@@ -133,17 +133,17 @@
       "sha256": "bbab0fe3ebf5cc2411140e4599689f6a9a51a1f98216b9d2b7a5b814bda40721"
     },
     {
-      "file": "rescue.webp",
+      "file": "rescue-moonstone.webp",
       "key": "rescue",
-      "role": "painted rescue scene",
+      "role": "Moonstone Gate rescue progress background; live dog, ward and seals drawn separately",
       "width": 1440,
-      "height": 630,
-      "bytes": 219280,
+      "height": 840,
+      "bytes": 92526,
       "max_bytes": 350000,
-      "source": "Original OpenAI image_gen asset for this change",
-      "source_path": "/workspace/generated_images/exec-38eefe7e-0680-4fd0-a76f-f6424bce9031.png",
-      "source_sha256": "5e13cc737585a2a4fddfe7808b273f9e3f5fb62d6a465262166ec3162d8a365a",
-      "sha256": "3d586fa582f474ca6a81136eb2b85fb52ac62ef0f04644757055649658f29601"
+      "source": "Original OpenAI image generation, 2026-12-11; prior game screenshot used only for layout reference",
+      "source_path": "assets/adventure/source/moonstone-gate-master.webp",
+      "source_sha256": "0f2e10e4f62e5c62e87d789cc85e13baa10355fa2b6db35223ea0ff1aaf1957d",
+      "sha256": "a12b10cb900f16fa7bdc25f51ee0a08c197f4e89224bb49ae6767320e2f07408"
     },
     {
       "file": "map-sunlit.webp",
@@ -280,6 +280,19 @@
       "max_bytes": 12000,
       "source": "Original vector paths drawn in scripts/draw-adventure-guardians.py",
       "sha256": "674fb228a63537a3af9d49674da4fac244b37476cb70df3f961941f7b3e82850"
+    },
+    {
+      "file": "moonstone-keeper.webp",
+      "key": "keeper",
+      "role": "transparent Moonstone Keeper character sprite",
+      "width": 600,
+      "height": 900,
+      "bytes": 80442,
+      "max_bytes": 180000,
+      "source": "Original OpenAI image generation, 2026-12-11; character silhouette, floating keys and animated layers integrated in code",
+      "source_path": "assets/adventure/source/moonstone-keeper-master.webp",
+      "source_sha256": "928c24a0537e06d303f6f8dc0c341337db9b2965511ad224c061337c16ba2d3a",
+      "sha256": "95abc8dd78b430417bacd6536cbdbe13a7ff4a0d2c79f44ea545cbe576d6fe89"
     }
   ],
   "rigby_character": {

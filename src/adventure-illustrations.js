@@ -37,7 +37,16 @@ function illustratedArenaEnvironment(d,l){
  const victory=h===4?'<g class="env-beacon"><path d="M360 4V166" stroke="'+c+'" stroke-width="6" opacity=".7"/><path d="M350 4V166M370 4V166" stroke="'+c+'" stroke-width="1" opacity=".5"/><text x="360" y="18" text-anchor="middle" fill="#fff3cc" stroke="#13253b" stroke-width="3" paint-order="stroke" font-size="10">SEAL LIGHT TO RIGBY</text></g>':'';
  return '<g class="arena-environment illustrated-world '+(d.land>=5?'expanded-world ':'')+'world-'+d.land+'" data-world-name="'+esc(l.land)+'" data-arena-progress="'+h+'" data-arena-phase="'+(phase?2:1)+'"><defs><linearGradient id="'+id+'-shade" x2="0" y2="1"><stop stop-color="#0b1a32" stop-opacity=".08"/><stop offset=".55" stop-color="#0b1a32" stop-opacity=".08"/><stop offset="1" stop-color="#0b1a32" stop-opacity=".65"/></linearGradient></defs><image class="world-painted-depth" href="'+ADVENTURE_ART[v.key]+'" width="720" height="300" preserveAspectRatio="xMidYMid slice"/><rect width="720" height="300" fill="url(#'+id+'-shade)"/>'+framework+mechanism+progress+'<path class="env-impact-route" d="M552 193Q440 40 360 80" fill="none" stroke="'+c+'" stroke-width="4"/><circle class="env-signature-wave" cx="360" cy="100" r="48" fill="none" stroke="'+c+'" stroke-width="4"/>'+victory+'</g>';
 }
-function illustratedGuardian(d,l,glyph){return paintedGuardianArt(d,l,glyph)}
+function illustratedGuardian(d,l,glyph){
+ if(d.land!==9)return paintedGuardianArt(d,l,glyph);
+ // Only the original final guardian's visible art changes. The shared motion
+ // state, charge point and all encounter rules remain at guardian index 9.
+ const f=guardianReleaseFocus(d.land);
+ const mood=d.phase==='result'?(d.correct?'impressed':'casting'):d.phase==='won'?'delighted':'curious';
+ return '<g class="spell-fighter guardian-fighter"><g class="illustrated-guardian painted-guardian guardian-rig keeper-duelist" data-guardian="9" data-mood="'+mood+'" data-character-pose="0" data-motion-state="listening">'+
+    moonstoneKeeperSprite('duel-keeper',{x:511,y:12,w:147,h:202,keys:d.phase==='won'?2:3})+
+    '</g><g class="guardian-motion-focus" transform="translate('+f.x+' '+f.y+')" fill="'+l.magicColor+'"><circle r="9" fill="'+l.magicColor+'"/><g class="guardian-charge">'+glyph+'</g></g></g>';
+}
 
 function illustratedWorldProgress(d){
  const v=ADVENTURE_VISUALS[d.land],h=Math.min(4,d.scores[0]);
@@ -48,11 +57,31 @@ function rigbyPuppet(stage,id){
  const img='<image href="'+src+'" width="720" height="768"/>';
  return '<svg class="rigby-puppet" data-rigby-expression="'+(stage===10?'joyful':stage>=7?'eager':stage>=3?'hopeful':'watchful')+'" viewBox="0 0 720 768" aria-hidden="true"><defs><clipPath id="'+id+'-head"><path d="'+head+'"/></clipPath><clipPath id="'+id+'-tail"><path d="'+tail+'"/></clipPath><clipPath id="'+id+'-body"><path clip-rule="evenodd" d="M0 0H720V768H0Z '+head+' '+tail+'"/></clipPath></defs><g clip-path="url(#'+id+'-body)">'+img+'</g><g class="rigby-tail-joint"><g clip-path="url(#'+id+'-tail)">'+img+'</g></g><g class="rigby-head-joint"><g clip-path="url(#'+id+'-head)">'+img+'</g></g></svg>';
 }
+function keeperKeyMark(){
+ return '<path d="M-6-3a4 4 0 1 1 7.5 2.2L8 6 6 8 4 6 2.5 7.5.7 5.7 2 4.4-1.1 1.4A4 4 0 0 1-6-3Z" fill="#f4d595" stroke="#725331" stroke-width="1.05"/><circle cx="-2.1" cy="-3.3" r="1.5" fill="#24334f"/>';
+}
+function moonstoneKeeperSprite(id,{x=0,y=0,w=120,h=165,flip=false,keys=3}={}){
+ const art='<image id="'+id+'-paint" href="'+ADVENTURE_ART.keeper+'" width="120" height="165" preserveAspectRatio="xMidYMax meet"/>';
+ const pose=flip?' transform="translate(120 0) scale(-1 1)"':'';
+ const keySpots=[[12,31,-20],[99,30,18],[110,73,-10]];
+ return '<svg class="moonstone-keeper-sprite" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="0 0 120 165" overflow="visible" aria-hidden="true"><defs>'+art+
+ '<clipPath id="'+id+'-solid"><path d="M0 0H120V97Q90 104 74 110L69 165H0Z"/></clipPath><clipPath id="'+id+'-hem"><path d="M69 165L74 110Q90 104 120 97V165Z"/></clipPath></defs>'+
+ '<g'+pose+'><use href="#'+id+'-paint" clip-path="url(#'+id+'-solid)"/><g class="keeper-cloak" clip-path="url(#'+id+'-hem)"><use href="#'+id+'-paint"/></g></g>'+
+ keySpots.slice(0,keys).map(([kx,ky,angle],i)=>'<g transform="translate('+kx+' '+ky+') rotate('+angle+')" class="keeper-key-anchor"><g class="keeper-floating-key" style="--keeper-delay:'+(-i*1.35)+'s">'+keeperKeyMark()+'</g></g>').join('')+'</svg>';
+}
+function moonstoneKeeperCameo(stage,id) {
+ const revealed=stage>=7,freed=stage===10;
+ const chapter=freed?'release':revealed?'revealed':stage>=3?'watching':'shadow';
+ const pose=freed?{x:133,y:149,w:105,h:151,flip:true,keys:2}:revealed?{x:126,y:147,w:108,h:153,flip:true,keys:3}:{x:119,y:68,w:84,h:116,flip:true,keys:stage>=3?2:0};
+ return '<g class="keeper-cameo" data-keeper-chapter="'+chapter+'">'+moonstoneKeeperSprite(id+'-keeper',pose)+'</g>'+
+ (freed?'<g transform="translate(430 269)"><g class="keeper-stolen-key">'+keeperKeyMark()+'</g></g>':'');
+}
 function rigbyIllustratedScene(stage,live){
  const n=rigbyStage(stage),freed=n===10,beat=rigbyBeat(n),id='rescue-'+n+'-'+(live?'live':'still');
+ const story=freed?'Rigby pockets the Keeper’s last key. Together at last.':n===0?'Someone is watching from above the gate.':n<3?'The Keeper watches as the first seals light up.':n<7?'A silver cloak stirs in the moonlight.':n<9?'The Moonstone Keeper steps into the light.':'The Keeper is waiting. One last seal opens the gate.';
  const seals=Array.from({length:10},(_,i)=>{const a=Math.PI+i*Math.PI/9,x=360+146*Math.cos(a),y=249+146*Math.sin(a);return '<g class="rescue-sigil '+(i<n?'rune-earned ':'')+(live&&i===n-1?'rune-new':'')+'" transform="translate('+x+' '+y+')"><circle r="13" fill="'+(i<n?'#edcb80':'#263d5d')+'" stroke="'+(i<n?'#fff0bd':'#a7a9ca')+'" stroke-width="2"/><path d="'+(i<n?'m-5 0 4 4 7-8':'M0-6 5 0 0 6-5 0Z')+'" fill="none" stroke="'+(i<n?'#57462d':'#c3c4e1')+'" stroke-width="2"/></g>'}).join('');
  const hero=freed?'<g class="rescue-custom-hero" transform="translate(240 365) scale(2.5)">'+avatarEllery({idPrefix:id+'-hero',pose:'victory'}).replace(/<text[\s\S]*?<\/text>/,'')+'</g>':'';
- return '<div class="rigby-story-stage illustrated-rescue '+(live?'story-live':'story-static')+' '+(freed?'rescue-reunion':'')+'" data-rescue-stage="'+n+'" style="--rescue-hope:'+n/10+'" role="img" aria-label="'+esc(beat.mapLine)+'"><svg class="rigby-illustrated-scene" viewBox="0 0 720 420" aria-hidden="true"><defs><linearGradient id="'+id+'-night" x2="1" y2="1"><stop stop-color="#101d4b" stop-opacity="'+(.7-n*.06)+'"/><stop offset="1" stop-color="#f5cd87" stop-opacity="'+(.02+n*.022)+'"/></linearGradient></defs><image href="'+ADVENTURE_ART.rescue+'" width="720" height="420" preserveAspectRatio="xMidYMid slice"/><rect width="720" height="420" fill="url(#'+id+'-night)"/><g class="rescue-clouds" fill="#192c4b" opacity="'+(.6-n*.06)+'"><path d="M0 52Q70-20 145 37Q200-18 258 44Q317-7 373 38L400 0H0Z"/><path d="M449 0Q482 48 528 19Q578 56 620 22Q668 44 720 20V0Z"/></g><path class="rescue-path-light" d="M360 253 270 420H510L383 253" fill="#ffdf9144" opacity="'+n/10+'"/>'+seals+'<g class="rescue-ward" fill="#6579bd22" stroke="#c4b2ef" stroke-width="3" opacity="'+(freed?0:.9-n*.075)+'"><path d="M267 300V196Q360 82 453 196V300"/><path d="M297 160V299M329 139V299M360 132V299M391 139V299M423 160V299" stroke-width="2"/></g>'+hero+'<g class="rescue-dog-position" transform="translate('+(freed?'402 195':'294 162')+')"><svg width="'+(freed?155:137)+'" height="'+(freed?166:146)+'" viewBox="0 0 720 768">'+rigbyPuppet(n,id)+'</svg></g></svg><span class="rigby-scene-index">'+(freed?'HOME AT LAST':n+' / 10 SEALS · '+(10-n)+' TO GO')+'</span><span class="rescue-story-detail">'+(freed?'The ward is open. Together at last.':n===0?'Rigby is waiting. Your first seal brings hope.':n<5?'A little more light reaches his doorway.':n<9?'The storm retreats. Rigby hears you coming.':'One final seal opens the gate.')+'</span></div>';
+ return '<div class="rigby-story-stage illustrated-rescue '+(live?'story-live':'story-static')+' '+(freed?'rescue-reunion':'')+'" data-rescue-stage="'+n+'" style="--rescue-hope:'+n/10+'" role="img" aria-label="'+esc(beat.mapLine+' '+story)+'"><svg class="rigby-illustrated-scene" viewBox="0 0 720 420" aria-hidden="true"><defs><linearGradient id="'+id+'-night" x2="1" y2="1"><stop stop-color="#101d4b" stop-opacity="'+(.7-n*.06)+'"/><stop offset="1" stop-color="#c6dfff" stop-opacity="'+(.02+n*.022)+'"/></linearGradient></defs><image href="'+ADVENTURE_ART.rescue+'" width="720" height="420" preserveAspectRatio="xMidYMid slice"/><rect width="720" height="420" fill="url(#'+id+'-night)"/><g class="rescue-clouds" fill="#192c4b" opacity="'+(.6-n*.06)+'"><path d="M0 52Q70-20 145 37Q200-18 258 44Q317-7 373 38L400 0H0Z"/><path d="M449 0Q482 48 528 19Q578 56 620 22Q668 44 720 20V0Z"/></g><path class="rescue-path-light" d="M360 253 270 420H510L383 253" fill="#ffdf9144" opacity="'+n/10+'"/>'+moonstoneKeeperCameo(n,id)+seals+'<g class="rescue-ward" fill="#729cff20" stroke="#c1ceff" stroke-width="2.3" opacity="'+(freed?0:.9-n*.075)+'"><path d="M267 300V196Q360 82 453 196V300Z"/><path d="M284 289V201Q360 104 436 201V289Z" fill="none" stroke="#9aaeff" stroke-opacity=".62" stroke-width="1" stroke-dasharray="4 6"/><path d="M269 296h18m147 0h18M354 139l6-6 6 6-6 6Z" fill="none" stroke="#d8e5ff"/></g>'+hero+'<g class="rescue-dog-position" transform="translate('+(freed?'402 195':'294 162')+')"><svg width="'+(freed?155:137)+'" height="'+(freed?166:146)+'" viewBox="0 0 720 768">'+rigbyPuppet(n,id)+'</svg></g></svg><span class="rigby-scene-index">'+(freed?'HOME AT LAST':n+' / 10 SEALS · '+(10-n)+' TO GO')+'</span><span class="rescue-story-detail">'+esc(story)+'</span></div>';
 }
 function illustratedWorldMap(chapter){
  const names=LANDS.slice(chapter*5,chapter*5+5),route='M55 340Q105 350 145 270T310 165Q375 165 399 236L466 272 485 275Q570 310 600 230T650 145Q720 130 748 202T815 235';

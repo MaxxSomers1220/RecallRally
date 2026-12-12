@@ -33,3 +33,26 @@ for(const flag of ['data-ce-view="flat"','data-ce-view="cutaway"','data-ce3d-pee
   assert(cell3d.includes(flag),'Cell cutaway has '+flag);
 }
 console.log('Optional Apollo 8 and cell views preserve their flat study paths');
+
+const seaGeometry=routes3d.replace('  const allSea =','  return {geoVector,seaProject,sampleSeaLeg,seaTracks,shipModel,seaColors};\n  const allSea =');
+const mockRouteRoot={querySelector(){return {};}};
+const geo=vm.runInNewContext(seaGeometry+'\nworkshopRoutes(root)',{root:mockRouteRoot,matchMedia:()=>({matches:false})});
+const near=(got,want)=>assert.ok(Math.abs(got-want)<.000001,'expected '+got+' ≈ '+want);
+const center=geo.seaProject(geo.geoVector(-30,22),-30,22);
+near(center[0],0);near(center[1],0);near(center[2],1);
+const far=geo.seaProject(geo.geoVector(150,-22),-30,22);
+near(far[2],-1);
+const seam=geo.sampleSeaLeg([[179,0],[-179,0]]);
+assert.ok(seam.length<5,'dateline uses short wrapped arc, not the long way around');
+for(const p of seam){near(Math.hypot(...p),1);assert.ok(p[2]<-.999);}
+assert(geo.sampleSeaLeg([[178,0],null,[-178,0]]).includes(null),'author-specified path breaks are kept');
+assert.equal(new Set(geo.seaColors).size,8);
+assert.equal(geo.seaTracks.length,8);
+geo.seaTracks.forEach((legs,index)=>{
+  assert.equal(legs.length,sea[index].stops.length-1);
+  legs.forEach(leg=>assert(leg.filter(Boolean).every(p=>p.every(Number.isFinite))));
+});
+for(const hook of ['data-sea-view="globe"','data-sea-view="flat"','data-sea-voyage','data-sea-turn="reset"','choices = {sea:-1']){
+  assert(routes3d.includes(hook),hook);
+}
+console.log('Sea globe: orthographic coordinates, horizon, dateline, all eight unique route tracks and controls verified.');

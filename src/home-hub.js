@@ -18,10 +18,10 @@ const HomeHub=(()=>{
  }
  function init(){if(initialized||!byId('home-view'))return;initialized=true;
   const home=byId('home-view'),welcome=home.querySelector('.home-welcome'),hero=byId('hero-name-form'),quest=byId('quest-home-card'),hub=document.createElement('section');
-  hub.className='home-hub academy-arrival';hub.setAttribute('aria-label','Lantern Academy arrival');
+  hub.className='home-hub academy-arrival';hub.setAttribute('aria-label','Panther Academy arrival');
   home.insertBefore(hub,welcome);hub.append(welcome,quest,hero);
   welcome.querySelector('.eyebrow').textContent='RECALL RALLY • ADVENTURE & PRACTICE';
-  welcome.querySelector('h1').textContent='Lantern Academy';
+  welcome.querySelector('h1').textContent='Panther Academy';
   const modesHeading=byId('home-games-title');modesHeading.tabIndex=-1;modesHeading.textContent='Choose where to play';
   const academyPlay=document.createElement('a');
   academyPlay.className='academy-play';academyPlay.href='#home-games-title';
@@ -53,7 +53,7 @@ const HomeHub=(()=>{
   const roomNames={quick:'Tournament Hall',written:'Scribe’s Desk',adventure:'Beyond the Academy',library:'Midnight Stacks',science:'Inventors’ Wing'};
   const descriptions={quick:'Buzz in, then recall your answer.',written:'Four choices. Learn why an answer fits.',adventure:'Win seals across ten magical worlds.',library:'Answer questions. Dodge flying books.',science:'Five experiments with Professor Fizzwick.'};
   for(const [key,id]of Object.entries({quick:'mode-quick',written:'mode-written',adventure:'mode-adventure',library:'lib-launch',science:'open-science-lab'})){
-   const button=byId(id),art=document.createElement('span'),img=document.createElement('img');art.className='home-choice-art';art.setAttribute('aria-hidden','true');img.loading='lazy';img.src=HOME_HUB_ART[key];img.alt='';img.width=480;img.height=260;img.decoding='async';art.append(img);button.querySelector('.home-choice-icon').replaceWith(art);button.querySelector('small').textContent=descriptions[key];const location=document.createElement('span');location.className='academy-room-label';location.setAttribute('aria-hidden','true');location.textContent=roomNames[key];button.querySelector('strong').before(location);
+   const button=byId(id),art=document.createElement('span'),img=document.createElement('img');art.className='home-choice-art';art.setAttribute('aria-hidden','true');img.loading='lazy';img.src=HOME_HUB_ART[key];img.alt='';img.width=640;img.height=426;img.decoding='async';art.append(img);button.querySelector('.home-choice-icon').replaceWith(art);button.querySelector('small').textContent=descriptions[key];const location=document.createElement('span');location.className='academy-room-label';location.setAttribute('aria-hidden','true');location.textContent=roomNames[key];button.querySelector('strong').before(location);
   }
   for(const id of ['mode-quick','mode-written'])byId(id).addEventListener('click',()=>{const panel=byId('setup-panel');panel.tabIndex=-1;panel.focus({preventScroll:true});panel.scrollIntoView({block:'start',behavior:'instant'})});
   const observer=new MutationObserver(refresh);observer.observe(home,{attributes:true,attributeFilter:['hidden','class']});observer.observe(byId('quest-home-continue'),{attributes:true,attributeFilter:['hidden']});observer.observe(byId('quest-home-summary'),{childList:true,characterData:true,subtree:true});observer.observe(byId('home-hero'),{childList:true});observer.observe(document.body,{childList:true});for(const dialog of document.querySelectorAll('dialog'))observer.observe(dialog,{attributes:true,attributeFilter:['open']});

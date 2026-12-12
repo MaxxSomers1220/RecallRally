@@ -2,10 +2,10 @@
 const HeroMotion=(()=>{
  const ns='http://www.w3.org/2000/svg',cache=new Map();let rigs=[],raf=0,dirty=true,media,observer,frames=0,scans=0,hiddenAt=0;
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*ease(t),deg=x=>x*180/Math.PI;
- function target(state){const a={head:-2,torso:0,'left-shoulder':-12,'left-elbow':-24,'left-wrist':4,'right-shoulder':8,'right-elbow':-12,'right-wrist':0,drop:0,shift:0};
-  if(state==='anticipation')Object.assign(a,{head:-4,'left-shoulder':-19,'left-elbow':-16,'right-shoulder':12,'right-elbow':-5});
-  if(state==='casting'||state==='shield')Object.assign(a,{head:-1,'left-shoulder':32,'left-elbow':14,'left-wrist':-8,'right-shoulder':0,'right-elbow':0});
-  if(state==='follow-through')Object.assign(a,{head:1,'left-shoulder':24,'left-elbow':20,'left-wrist':-2,'right-shoulder':-2,'right-elbow':3});
+ function target(state){const a={head:-2,torso:0,'left-shoulder':-18,'left-elbow':-28,'left-wrist':5,'right-shoulder':7,'right-elbow':-12,'right-wrist':0,drop:2,shift:-3};
+  if(state==='anticipation')Object.assign(a,{head:-4,torso:-3,shift:-6,drop:5,'left-shoulder':-19,'left-elbow':-16,'right-shoulder':12,'right-elbow':-5});
+  if(state==='casting'||state==='shield')Object.assign(a,{head:-3,torso:3,shift:4,drop:4,'left-shoulder':32,'left-elbow':14,'left-wrist':-8,'right-shoulder':0,'right-elbow':0});
+  if(state==='follow-through')Object.assign(a,{head:-1,torso:2,shift:2,drop:3,'left-shoulder':24,'left-elbow':20,'left-wrist':-2,'right-shoulder':-2,'right-elbow':3});
   if(state==='reaction')Object.assign(a,{head:4,'left-shoulder':-26,'left-elbow':-80,'left-wrist':8,'right-shoulder':4,'right-elbow':-9});
   if(state==='hit')Object.assign(a,{head:7,torso:-3,'left-shoulder':-20,'left-elbow':-45,'right-shoulder':7,'right-elbow':12,drop:4});
   if(state==='victory'||state==='reunion')Object.assign(a,{head:-5,'left-shoulder':45,'left-elbow':30,'left-wrist':-6,'right-shoulder':-10,'right-elbow':7});
@@ -72,5 +72,7 @@ const HeroMotion=(()=>{
  function visibility(){if(document.hidden){hiddenAt=performance.now();if(raf)cancelAnimationFrame(raf);raf=0;}else{const now=performance.now();for(const c of cache.values()){c.start+=now-hiddenAt;c.last=now;}wake();}}
  function init(){if(observer)return;media=matchMedia('(prefers-reduced-motion: reduce)');media.addEventListener('change',wake);observer=new MutationObserver(records=>{if(records.some(r=>r.type==='childList'||r.oldValue!==r.target.getAttribute(r.attributeName)))wake()});observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeOldValue:true,attributeFilter:['class','hidden','open','inert','data-motion-action']});document.addEventListener('visibilitychange',visibility);window.addEventListener('scroll',wake,{passive:true,capture:true});window.addEventListener('resize',wake,{passive:true});wake();}
  if(typeof document!=='undefined'&&typeof requestAnimationFrame==='function'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();}
- return{refresh:wake,replay:()=>{const c=cache.get('battle-panther');if(c)c.event='';wake()},preview:()=>{const c=cache.get('hero-live');if(c)c.event='';wake()},inspect:()=>({scheduled:!!raf,frames,scans,count:rigs.length,rigs:rigs.map(c=>({id:c.node.dataset.heroRigId,state:c.state,values:{...c.values}}))})};
+ return{refresh:wake,replay:()=>{const c=cache.get('battle-panther');if(c)c.event='';wake()},preview:()=>{const c=cache.get('hero-live');if(c)c.event='';
+  // A reduced-motion preview is an immediate pose, not a frame-dependent animation.
+  if(media?.matches&&!document.hidden){if(raf)cancelAnimationFrame(raf);dirty=true;tick(performance.now());}else wake()},inspect:()=>({scheduled:!!raf,frames,scans,count:rigs.length,rigs:rigs.map(c=>({id:c.node.dataset.heroRigId,state:c.state,values:{...c.values}}))})};
 })();

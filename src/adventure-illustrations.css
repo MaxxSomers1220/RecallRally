@@ -71,3 +71,64 @@
 body.adventure-duel-active #home-view>.home-welcome,body.adventure-duel-active #quest-home-card{display:none!important}
 .illustrated-rescue .rescue-sigil{opacity:1}
 .illustrated-rescue .rescue-sigil.rune-new{animation:rescue-seal-light .9s ease-out both}
+
+/* Moonstone Gate refresh. Captions and earned seals stay live, not baked into art. */
+.rigby-mission:has(.illustrated-rescue) {
+  overflow:hidden;border:1px solid #b4c1d1;border-radius:17px;
+  background:#eef2f7;color:#22364e;box-shadow:0 6px 18px #182e4830;
+}
+.rigby-mission-art:has(.illustrated-rescue){background:#111c35}
+.rigby-mission-art .illustrated-rescue{aspect-ratio:12/7;height:auto;min-height:0;border-radius:0}
+.rigby-mission-art .rigby-art-badge{display:none}
+.illustrated-rescue .rigby-scene-index,
+.rigby-mission-art .rigby-story-stage .rigby-scene-index {
+  top:10px;right:10px;border-color:#8daacf;background:#101d37ed;
+  color:#eff5fd;padding:6px 9px;font-size:clamp(8px,1.12vw,11px);letter-spacing:.07em;
+}
+.illustrated-rescue .rescue-story-detail {
+  border:0;background:linear-gradient(0deg,#0a1428ed,#0a142800);
+  padding:22px 10px 10px;color:#f3f7ff;font-weight:750;line-height:1.24;
+  text-shadow:0 1px 3px #050a18;font-size:clamp(9px,1.35vw,14px);
+}
+.rigby-mission:has(.illustrated-rescue) .rigby-mission-copy {
+  min-width:0;padding:clamp(13px,2vw,25px);
+  background:linear-gradient(145deg,#f5f7fb,#e9eef5);
+}
+.rigby-mission:has(.illustrated-rescue) .rigby-mission-copy h3 {
+  color:#1a3652;letter-spacing:-.015em;
+}
+.rigby-mission:has(.illustrated-rescue) :is(.rigby-chapter,.rigby-mission-copy>p,.rigby-mission-note){color:#39556a}
+.rigby-mission:has(.illustrated-rescue) .rigby-key-row {
+  display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;max-width:410px;
+}
+.rigby-mission:has(.illustrated-rescue) .rigby-key {
+  min-width:0;width:auto;height:auto;aspect-ratio:1;background:#e0e7f1;
+  border-color:#a9b8cc;color:#536881;border-radius:7px;font-size:clamp(11px,1.5vw,19px);
+}
+.rigby-mission:has(.illustrated-rescue) .rigby-key.earned {
+  background:linear-gradient(150deg,#ffe7aa,#f0ca74);border-color:#ad8b42;color:#503c20;
+}
+.illustrated-rescue .rescue-ward {filter:drop-shadow(0 0 4px #7f9df4)}
+@media(max-width:760px) {
+ .rigby-mission:has(.illustrated-rescue){grid-template-columns:1fr}
+ .rigby-mission:has(.illustrated-rescue) .rigby-key-row{grid-template-columns:repeat(10,minmax(0,1fr));max-width:430px}
+}
+
+/* The Moonstone Keeper uses just two restrained, independently moving layers. */
+.moonstone-keeper-sprite{pointer-events:none}
+.keeper-cameo[data-keeper-chapter=shadow]{
+ opacity:.63;filter:brightness(.18) saturate(.48) drop-shadow(0 0 2px #b0c9f880);
+}
+.keeper-cameo[data-keeper-chapter=watching]{opacity:.82;filter:brightness(.61) saturate(.78)}
+.keeper-cameo[data-keeper-chapter=revealed],
+.keeper-cameo[data-keeper-chapter=release]{filter:drop-shadow(0 4px 4px #091631ba)}
+.keeper-duelist .moonstone-keeper-sprite{filter:drop-shadow(0 4px 4px #091631ba)}
+.keeper-cloak{transform-origin:77px 99px;animation:keeper-cloak-lift 7s ease-in-out infinite}
+.keeper-floating-key{transform-origin:center;animation:keeper-key-drift 4.8s var(--keeper-delay,0s) ease-in-out infinite}
+.keeper-stolen-key{filter:drop-shadow(0 0 3px #ffda7390)}
+.illustrated-rescue.story-live .keeper-stolen-key{animation:keeper-nabs-key 1.55s .25s ease-out both}
+.keeper-duelist[data-motion-state=casting] .keeper-floating-key{filter:drop-shadow(0 0 4px #d4c1ff)}
+@keyframes keeper-cloak-lift{0%,100%{transform:rotate(.1deg)}50%{transform:rotate(1.8deg)}}
+@keyframes keeper-key-drift{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(4deg)}}
+@keyframes keeper-nabs-key{from{transform:translate(-232px,-29px);opacity:.3}to{transform:translate(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.keeper-cloak,.keeper-floating-key,.keeper-stolen-key{animation:none!important}}

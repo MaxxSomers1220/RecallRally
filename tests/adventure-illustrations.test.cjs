@@ -14,4 +14,9 @@ for(const row of manifest.assets){const raw=fs.readFileSync('assets/adventure/'+
 const js=fs.readFileSync('src/adventure-illustrations.js','utf8').trim(),css=fs.readFileSync('src/adventure-illustrations.css','utf8').trim();assert(html.includes(js)&&offline.includes(js)&&html.includes(css)&&offline.includes(css));
 assert(!/fetch\(|localStorage|setTimeout|requestAnimationFrame|addEventListener/.test(js),'Presentation module has no persistence or independent loops');
 assert.equal((js.match(/goal:'/g)||[]).length,10);assert(js.includes('n===10'));assert(css.includes('prefers-reduced-motion'));assert(css.includes('rescue-sigil'));
-console.log('PASS 22 original gameplay/hero functions, unchanged save module, all 23 embedded assets, ten visual objectives, one-file offline synchronization');
+assert(manifest.assets.some(a=>a.key==='keeper'&&a.file==='moonstone-keeper.webp'));
+assert(html.includes("name:'The Moonstone Keeper'")&&html.includes('Your dog is perfectly safe. I’ve locked every door.'));
+assert(js.includes('moonstoneKeeperCameo(n,id)')&&js.includes('keeper-stolen-key'));
+assert(js.includes('if(d.land!==9)return paintedGuardianArt')&&js.includes('keeper-duelist')&&js.includes('guardian-motion-focus'));
+assert(css.includes('keeper-cloak-lift')&&css.includes('keeper-key-drift')&&css.includes('prefers-reduced-motion:reduce'));
+console.log('PASS 22 original gameplay/hero functions, unchanged save module, all 24 embedded assets, ten visual objectives, one-file offline synchronization');

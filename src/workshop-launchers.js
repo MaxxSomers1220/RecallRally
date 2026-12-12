@@ -36,7 +36,7 @@ function bindWorkshopButtons(container) {
     dialog.style.setProperty('--chapter-art', 'url("' + HOME_HUB_ART['workshop-' + opener.dataset.workshop] + '")');
     supportFieldDialog(dialog);
     dialog.setAttribute('aria-labelledby', 'workshop-title');
-    dialog.innerHTML = '<header class="workshop-head"><div><span class="workshop-kicker">Lantern Academy · Field workshop</span><h2 id="workshop-title" tabindex="-1"></h2></div><button type="button" class="secondary">Close</button></header><div class="workshop-page"></div>';
+    dialog.innerHTML = '<header class="workshop-head"><div><span class="workshop-kicker">Panther Academy · Field workshop</span><h2 id="workshop-title" tabindex="-1"></h2></div><button type="button" class="secondary">Close</button></header><div class="workshop-page"></div>';
     const heading = dialog.querySelector('h2');
     heading.textContent = title;
     dialog.querySelector('button').onclick = () => dialog.close();

@@ -1,23 +1,23 @@
-.workshop-launchers{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-block:1rem;padding:1rem;border:1px solid #bf9d63;border-radius:14px;background:#fff5dc;color:#302246}
+.workshop-launchers{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-block:1rem;padding:1rem;border:1px solid #9ea0a3;border-radius:14px;background:#f3f5f8;color:#302246}
 .workshop-launchers h3{font:700 1.2rem Georgia,serif;margin:0 auto 0 0}
 .workshop-launchers button,.rally-workshop button,.rally-workshop select{min-height:44px}
-dialog.rally-workshop{box-sizing:border-box;width:min(1120px,96vw);max-width:96vw;max-height:94dvh;padding:0;border:2px solid #a88549;border-radius:16px;background:#fcf5e5;color:#28213b;overflow:auto;overscroll-behavior:contain}
+dialog.rally-workshop{box-sizing:border-box;width:min(1120px,96vw);max-width:96vw;max-height:94dvh;padding:0;border:2px solid #86888b;border-radius:16px;background:#f3f5f8;color:#28213b;overflow:auto;overscroll-behavior:contain}
 .rally-workshop::backdrop{background:#19152bc9}
 .workshop-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.75rem clamp(.75rem,3vw,2rem);background:#27203c;color:#fff5d9}
 .workshop-head h2{font:700 clamp(1.3rem,3vw,2rem) Georgia,serif;margin:0;color:inherit}
 .workshop-page{padding:clamp(.5rem,2vw,1.5rem)}
 .rally-workshop :focus-visible,.workshop-launchers :focus-visible{outline:3px solid #1178a9;outline-offset:3px}
-.workshop-head button.secondary,.workshop-launchers button.secondary{background:#fff5dc;color:#332445;border:1px solid #aa8954}
+.workshop-head button.secondary,.workshop-launchers button.secondary{background:#f3f5f8;color:#332445;border:1px solid #8a8c8f}
 
 .field-dialog-fallback:not([open]){display:none!important}
 .field-dialog-fallback[open]{display:block;position:fixed;inset:0;margin:auto;z-index:10000;height:fit-content;max-height:94vh;box-shadow:0 0 0 100vmax rgba(20,18,31,.75);overflow:auto}
 .rally-workshop.field-dialog-fallback[open]{z-index:10001}
 
 /* Illustrated chapter cards and workshop frames; no overlays over study controls. */
-.workshop-launchers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px;border-color:#9a835c;background:#152139;color:#fff1d4}
+.workshop-launchers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px;border-color:#838588;background:#152139;color:#fff1d4}
 #home-view .workshop-launchers{margin-top:22px}
 .workshop-launchers h3{grid-column:1/-1;font-size:clamp(22px,3vw,32px);line-height:1.1}
-.workshop-launchers button[data-workshop]{--chapter:#10253f;position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:end;align-items:start;min-width:0;min-height:126px;padding:13px;border:1px solid #e7c08575;border-radius:12px;overflow:hidden;text-align:left;white-space:normal;background:var(--chapter);color:#fff1dc;box-shadow:0 3px 10px #0004}
+.workshop-launchers button[data-workshop]{--chapter:#10253f;position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:end;align-items:start;min-width:0;min-height:126px;padding:13px;border:1px solid #c2c4c775;border-radius:12px;overflow:hidden;text-align:left;white-space:normal;background:var(--chapter);color:#fff1dc;box-shadow:0 3px 10px #0004}
 .workshop-launchers button[data-workshop=routes]{--chapter:#103343}
 .workshop-launchers button[data-workshop=plant]{--chapter:#153d32}
 .workshop-launchers button[data-workshop=cell]{--chapter:#35254c}
@@ -30,15 +30,15 @@ dialog.rally-workshop{box-sizing:border-box;width:min(1120px,96vw);max-width:96v
 @media(hover:hover) and (pointer:fine){.workshop-launchers button[data-workshop]:hover{border-color:#ffe0a2;box-shadow:0 0 0 1px #ffe0a2,0 6px 16px #0006}}
 @media(min-width:820px){#home-view .workshop-launchers{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:490px){.workshop-launchers{padding:10px;gap:8px}.workshop-launchers button[data-workshop]{padding:9px;min-height:126px}}
-dialog.rally-workshop{--chapter-dark:#191a36;--chapter-edge:#ad874d;border:1px solid var(--chapter-edge);border-radius:19px;box-shadow:0 14px 65px #060818aa;background:#faf2e0}
+dialog.rally-workshop{--chapter-dark:#191a36;--chapter-edge:#898b8e;border:1px solid var(--chapter-edge);border-radius:19px;box-shadow:0 14px 65px #060818aa;background:#f0f2f5}
 dialog.rally-workshop[data-chapter=routes]{--chapter-dark:#10283b;--chapter-edge:#5e8692}
 dialog.rally-workshop[data-chapter=plant]{--chapter-dark:#102e2d;--chapter-edge:#79986c}
 dialog.rally-workshop[data-chapter=cell]{--chapter-dark:#252043;--chapter-edge:#ab85c0}
 .rally-workshop .workshop-head{min-height:102px;border-bottom:1px solid var(--chapter-edge);background:linear-gradient(90deg,var(--chapter-dark) 0%,var(--chapter-dark) 26%,#17192a77 64%,#111526ba 100%),var(--chapter-art) 72% 51%/cover var(--chapter-dark)}
 .workshop-kicker{color:#ffe1a3;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;display:block;margin-bottom:5px}
 .rally-workshop .workshop-head h2{font-size:clamp(23px,4vw,39px);line-height:1.06;letter-spacing:-.025em;text-shadow:0 2px 8px #09121c}
-.rally-workshop .workshop-head button{flex:none;border-color:#ebd09a;border-radius:9px}
+.rally-workshop .workshop-head button{flex:none;border-color:#d0d2d5;border-radius:9px}
 .rally-workshop .workshop-head h2:focus-visible{outline-offset:3px;outline-color:#9ed5ff}
-.rally-workshop .workshop-page{background:linear-gradient(175deg,#eee6d3,#fff8e8 6.4rem,#faf2e0)}
+.rally-workshop .workshop-page{background:linear-gradient(175deg,#e4e6e9,#f6f8fb 6.4rem,#f0f2f5)}
 .rally-workshop.field-dialog-fallback[open]{box-shadow:0 0 0 100vmax rgba(20,18,31,.75)}
 .rally-workshop[data-chapter=cell] .ce>h3,.rally-workshop[data-chapter=plant] .plant-station>h3{display:none}
