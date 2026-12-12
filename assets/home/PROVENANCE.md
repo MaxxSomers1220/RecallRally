@@ -35,3 +35,9 @@ manifest.json. The earlier home cover remains available in the repository.
 The engraved lantern and nine room stamps are original line drawings, stored
 as small decorative SVG data images in src/academy-finish.css. They carry no
 information or controls not already available as live text.
+
+Panther Academy courtyard (courtyard.webp) is original OpenAI-generated artwork
+created for this game. The 1536 × 1024 scene supplies the fallback painting
+and the texture for the projected courtyard architecture.
+The adjoining workshop-court.webp is an original 1536 × 1024 OpenAI-generated
+painting of the drafting studio, observatory, greenhouse and lens workshop.
