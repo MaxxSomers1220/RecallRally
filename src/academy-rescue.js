@@ -1,4 +1,4 @@
-// Lantern Academy field atlas. Presentation only: the game still owns every
+// Panther Academy field atlas. Presentation only: the game still owns every
 // departure, encounter, answer point, seal and save.
 const AcademyRescue = (() => {
   // These hand-drawn landmark silhouettes identify the same rooms on the

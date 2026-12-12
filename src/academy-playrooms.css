@@ -4,11 +4,11 @@ body[data-academy-practice="quick"] {
   color:#faecd3;
 }
 body[data-academy-practice="written"]{
-  background:radial-gradient(ellipse at 49% -8%,#eee4cd 0%,#e0dcca 38%,#d0d4bf 86%);
+  background:radial-gradient(ellipse at 49% -8%,#e2e4e7 0%,#dadcdf 38%,#d0d4bf 86%);
   color:#283b35;
 }
 body[data-academy-practice="quick"] #home-brand {
-  background:#202d44;border-color:#b0976e;color:#f6e8cb;
+  background:#202d44;border-color:#97999c;color:#f6e8cb;
 }
 body[data-academy-practice="quick"] :is(#home-brand .brand-destination,.topnav .navbtn,.topnav .grade,#runtime-status,#game-note,.footer,.footer a){color:#e3d5c0}
 body[data-academy-practice="quick"] #home-brand:focus-visible{outline:2px solid #a9e3fb}
@@ -34,8 +34,8 @@ body[data-academy-practice="quick"] #home-brand:focus-visible{outline:2px solid 
 }
 #game-view[data-academy-room] > .toolbar{
   padding:clamp(10px,1.6vw,18px) clamp(12px,2vw,24px);
-  border:1px solid #b99a6d;border-radius:18px 18px 10px 10px;
-  color:#fff2d6;box-shadow:inset 0 0 0 4px #ccaa7130,0 8px 18px #13172e22;
+  border:1px solid #9b9da0;border-radius:18px 18px 10px 10px;
+  color:#fff2d6;box-shadow:inset 0 0 0 4px #abadb030,0 8px 18px #13172e22;
 }
 #game-view[data-academy-room="quick"] > .toolbar{
   background:radial-gradient(ellipse at 42% -15%,#70465f88,transparent 66%),
@@ -67,12 +67,12 @@ body[data-academy-practice="quick"] #home-brand:focus-visible{outline:2px solid 
 #game-view[data-academy-room="written"] .academy-crest-spark,#game-view[data-academy-room="quick"] .academy-crest-book{display:none}
 #game-view[data-academy-room] .toolbar-buttons{gap:6px}
 #game-view[data-academy-room] .toolbar-buttons button{
-  border:1px solid #d3ba8b70;background:#101b2b8c;color:#fff1d3;border-radius:8px;font-weight:700;min-height:44px
+  border:1px solid #babcbf70;background:#101b2b8c;color:#fff1d3;border-radius:8px;font-weight:700;min-height:44px
 }
 #game-view[data-academy-room] .toolbar-buttons button:hover:not(:disabled){background:#435065}
 #game-view[data-academy-room] .toolbar-buttons button:focus-visible{outline:2px solid #b1eafa;outline-offset:2px}
 #game-view[data-academy-room] #scoreboard {
-  border:1px solid #ba9b68;border-radius:12px;
+  border:1px solid #9c9ea1;border-radius:12px;
   font-variant-numeric:tabular-nums;
 }
 #game-view[data-academy-room="quick"] #scoreboard{
@@ -87,14 +87,14 @@ body[data-academy-practice="quick"] #home-brand:focus-visible{outline:2px solid 
 #game-view[data-academy-room="quick"] #scoreboard .team-dot.gold{box-shadow:0 0 0 3px #eac67b49,0 0 9px #ffcc618a;background:#ffe08d}
 #game-view[data-academy-room="quick"] #scoreboard .track{background:#374b67;box-shadow:inset 0 1px 3px #070d1c}
 #game-view[data-academy-room="quick"] #scoreboard .track > span{background:linear-gradient(90deg,#d69d66,#ffe0a3)}
-#game-view[data-academy-room="written"] #scoreboard{background:#ece0c4;color:#354637;box-shadow:inset 0 0 0 4px #a78b5e29}
+#game-view[data-academy-room="written"] #scoreboard{background:#dfe1e4;color:#354637;box-shadow:inset 0 0 0 4px #8c8e9129}
 #game-view[data-academy-room="written"] #scoreboard :is(.progress-label,.score-label){color:#49594a}
 #game-view[data-academy-room="written"] #scoreboard .score-value{font-family:Georgia,serif;color:#314733}
-#game-view[data-academy-room="written"] #scoreboard .track {background:#c6c6a7}
+#game-view[data-academy-room="written"] #scoreboard .track {background:#c2c4c7}
 #game-view[data-academy-room="written"] #scoreboard .track > span{background:#55795e}
 #game-view[data-academy-room] .game-card{
   background:linear-gradient(155deg,var(--round-card),var(--round-paper));color:var(--round-ink);
-  border:1px solid var(--round-line);border-radius:17px;box-shadow:inset 0 0 0 4px #c09a6029,0 12px 24px #1a223642;
+  border:1px solid var(--round-line);border-radius:17px;box-shadow:inset 0 0 0 4px #9c9ea129,0 12px 24px #1a223642;
 }
 #game-view[data-academy-room] .question{
   color:var(--round-ink);font-family:Georgia,serif;
@@ -104,12 +104,12 @@ body[data-academy-practice="quick"] #home-brand:focus-visible{outline:2px solid 
   background:
     linear-gradient(90deg,transparent 0 24px,#aa4e4336 24px 25px,transparent 25px 28px,#aa4e4320 28px 29px,transparent 29px),
     repeating-linear-gradient(0deg,transparent 0 26px,#62664a16 26px 27px),
-    linear-gradient(145deg,#fff7e6,#eee4c9);
+    linear-gradient(145deg,#f5f7fa,#e2e4e7);
   padding-inline-start:clamp(35px,4vw,56px);border-radius:7px 18px 18px 7px;
-  box-shadow:inset 8px 0 9px -9px #513b29,0 7px 0 -3px #f2dfbb,0 8px 0 -2px #8c765a,0 15px 22px #29382d31;
+  box-shadow:inset 8px 0 9px -9px #3c3e41,0 7px 0 -3px #f2dfbb,0 8px 0 -2px #77797c,0 15px 22px #29382d31;
 }
 #game-view[data-academy-room="written"] :is(.choice,.choice:hover:not(:disabled)){
-  color:#263a2d;background:#fffbec;border-radius:10px;border:1px solid #8f9c80;
+  color:#263a2d;background:#f9fbfe;border-radius:10px;border:1px solid #8f9c80;
   min-height:48px;box-shadow:0 2px 0 #868e6933;
 }
 #game-view[data-academy-room="written"] .choice:not(:disabled):hover{background:#e8f0da;border-color:#6b8661}
@@ -139,8 +139,8 @@ body[data-academy-practice="quick"] #home-brand:focus-visible{outline:2px solid 
   box-shadow:inset 0 0 0 3px #93caec65,0 4px 0 #1a3d61,0 8px 12px #233c5a33;
 }
 #game-view[data-academy-room="quick"] #interaction .buzzer.gold {
-  background:linear-gradient(155deg,#705024,#5a3b1e 75%);border-color:#75572e;
-  box-shadow:inset 0 0 0 3px #e7c48485,0 4px 0 #543a22,0 8px 12px #45322233;
+  background:linear-gradient(155deg,#705024,#5a3b1e 75%);border-color:#585a5d;
+  box-shadow:inset 0 0 0 3px #e7c48485,0 4px 0 #3c3e41,0 8px 12px #33353833;
 }
 #game-view[data-academy-room="quick"] #interaction .buzzer:active:not(:disabled){transform:translateY(3px)}
 #game-view[data-academy-room="quick"] #interaction .buzzer:focus-visible{outline:3px solid #165b7d;outline-offset:4px}
@@ -149,7 +149,7 @@ body[data-academy-practice="quick"] #home-brand:focus-visible{outline:2px solid 
  #game-view[data-academy-room] > .toolbar{padding:9px 11px}
  #game-view[data-academy-room] .toolbar-buttons button{padding:5px 7px;min-width:44px;font-size:.69rem}
  #game-view[data-academy-room="written"] .game-card{
-   background:repeating-linear-gradient(0deg,transparent 0 26px,#62664a15 26px 27px),linear-gradient(145deg,#fff7e6,#eee4c9);
+   background:repeating-linear-gradient(0deg,transparent 0 26px,#62664a15 26px 27px),linear-gradient(145deg,#f5f7fa,#e2e4e7);
    padding-inline-start:clamp(12px,4vw,22px); }
 }
 @media(prefers-reduced-motion:reduce){
@@ -176,7 +176,7 @@ body[data-academy-practice="quick"] #home-brand:focus-visible{outline:2px solid 
   filter:brightness(1.27) saturate(1.18);transition:filter .22s ease-out;
 }
 @keyframes academy-shelf-climb{0%{opacity:.24}100%{opacity:.86}}
-.lib-game .lib-card{box-shadow:inset 0 0 0 3px #b9905e2e,0 12px 38px #010617bb}
+.lib-game .lib-card{box-shadow:inset 0 0 0 3px #9395982e,0 12px 38px #010617bb}
 .lib-game .lib-hud{background:linear-gradient(94deg,#22233f,#33294c 43%,#47325d 82%,#30203d)}
 .lib-game .lib-kicker{color:#dec5ae;letter-spacing:.12em}
 .lib-game button:focus-visible{outline:3px solid #beeafa;outline-offset:2px}
@@ -184,17 +184,17 @@ body[data-academy-practice="quick"] #home-brand:focus-visible{outline:2px solid 
 /* Science: five decorative brass lamps show correct discoveries only. A
    correct answer lights the workbench, never implying current in an open loop. */
 #science-lab .sl-workspace .sl-question {
-  box-shadow:inset 0 0 0 4px #c8ad7627,0 9px 18px #0e192a5c;
+  box-shadow:inset 0 0 0 4px #adafb227,0 9px 18px #0e192a5c;
 }
 #science-lab .sl-workspace .sl-question .sl-next:focus-visible{outline:3px solid #176351;outline-offset:2px}
 #science-lab .sl-stage .academy-lab-charge{
   position:absolute;top:8px;left:9px;z-index:4;pointer-events:none;
-  padding:4px 7px;border:1px solid #bca17590;border-radius:7px;
-  color:#f5dfb8;background:#182c38f2;box-shadow:inset 0 0 0 2px #bca1751f,0 3px 8px #1225368c;
+  padding:4px 7px;border:1px solid #a2a4a790;border-radius:7px;
+  color:#f5dfb8;background:#182c38f2;box-shadow:inset 0 0 0 2px #a2a4a71f,0 3px 8px #1225368c;
   font:800 8px/1.1 system-ui,sans-serif;letter-spacing:.085em;text-transform:uppercase;
 }
 #science-lab .academy-lab-lamps{display:flex;gap:4px;margin-top:4px}
-#science-lab .academy-lab-lamps i{width:8px;height:6px;border:1px solid #c49c63;border-radius:2px;background:#4d4542}
+#science-lab .academy-lab-lamps i{width:8px;height:6px;border:1px solid #9ea0a3;border-radius:2px;background:#4d4542}
 #science-lab .academy-lab-lamps .is-lit{background:#ffda8c;box-shadow:0 0 8px #ffd68d91;border-color:#fff0c8}
 #science-lab .sl-stage[data-academy-powered="true"] .academy-lab-lamps .is-lit + :not(.is-lit){border-color:#e5ad6c}
 #science-lab .sl-stage[data-academy-powered="true"]::after{
@@ -207,7 +207,7 @@ body[data-academy-practice="quick"] #home-brand:focus-visible{outline:2px solid 
   animation:academy-lab-plaque .7s ease-out both;
 }
 @keyframes academy-lab-charge{from{opacity:.92}to{opacity:.35}}
-@keyframes academy-lab-plaque{0%,100%{box-shadow:inset 0 0 0 2px #bca1751f,0 3px 8px #1225368c}30%{box-shadow:inset 0 0 0 2px #d7b28147,0 0 15px #f6c26f9c}}
+@keyframes academy-lab-plaque{0%,100%{box-shadow:inset 0 0 0 2px #a2a4a71f,0 3px 8px #1225368c}30%{box-shadow:inset 0 0 0 2px #d7b28147,0 0 15px #f6c26f9c}}
 @media(prefers-reduced-motion:reduce){
  .lib-game .lib-art-shelves,.lib-game .lib-shelf-wake{animation:none!important;transition:none!important}
  #science-lab .sl-stage[data-academy-powered="true"]::after{opacity:.45}
@@ -217,7 +217,7 @@ body[data-academy-practice="quick"] #home-brand:focus-visible{outline:2px solid 
    pinning text height or truncating longer questions. */
 body[data-academy-practice] > header{padding-block:10px}
 body[data-academy-practice="quick"] #audio-settings{
- background:#22324a;color:#fff1d7;border-color:#a98d61;
+ background:#22324a;color:#fff1d7;border-color:#8e9093;
 }
 body[data-academy-practice="quick"] #audio-settings :is(summary,summary span,.audio-check,.audio-slider){color:#fff0d6}
 #game-view[data-academy-room] .question{min-height:clamp(95px,15vmin,155px);padding-block:clamp(15px,2.75vmin,24px)}
@@ -279,7 +279,7 @@ body[data-academy-practice="quick"] #audio-settings :is(summary,summary span,.au
 #game-view[data-academy-room="written"] .game-card::before{
   top:-1px;bottom:-1px;left:-1px;width:clamp(13px,2vw,23px);
   border-radius:7px 1px 1px 7px;
-  background:#594231 var(--journal-stitch) center 5px / 100% auto repeat-y;
+  background:#444649 var(--journal-stitch) center 5px / 100% auto repeat-y;
   box-shadow:1px 0 0 #f3dbb3,3px 0 6px #422d2352,inset 0 0 2px #301f18;
 }
 #game-view[data-academy-room="written"] .game-card::after{

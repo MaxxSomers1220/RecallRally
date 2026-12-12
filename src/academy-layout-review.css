@@ -46,7 +46,7 @@ body:is([data-academy-practice=quick],[data-academy-practice=written]) #runtime-
  padding:0!important;margin:0!important;
 }
 body[data-academy-practice=quick] #audio-settings{
- background:#19263e;color:#ecdfc4;border-color:#79633d;
+ background:#19263e;color:#ecdfc4;border-color:#636568;
 }
 body[data-academy-practice=quick] #audio-settings>summary{color:#f4e6c8}
 body[data-academy-practice=quick] #audio-summary{color:#bdcad8}

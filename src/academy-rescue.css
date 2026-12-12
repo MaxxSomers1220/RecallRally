@@ -1,9 +1,9 @@
-/* Lantern Academy: hand-inked field atlas and matching guardian crests. */
+/* Panther Academy: hand-inked field atlas and matching guardian crests. */
 #quest-world[data-academy-atlas] {
-  border:1px solid #987440;
+  border:1px solid #76787b;
   border-radius:clamp(9px,2vw,19px);
   background:#192944;
-  box-shadow:0 16px 27px #1c26393f,0 0 0 3px #b4935b38;
+  box-shadow:0 16px 27px #1c26393f,0 0 0 3px #94969938;
 }
 #quest-world[data-academy-atlas]::after {
   content:"";position:absolute;inset:5px;border:1px solid #ffe3a87d;border-radius:inherit;pointer-events:none;z-index:1;
@@ -16,7 +16,7 @@
 #quest-world .world-stop[data-academy-seal] {
   --crest-base:#1a2e43;
   display:grid;place-items:center;width:clamp(44px,5.1vw,62px);height:clamp(44px,5.1vw,62px);
-  color:#fff1ce;border:1.5px solid #ebd5a4;
+  color:#fff1ce;border:1.5px solid #d4d6d9;
   background:radial-gradient(ellipse at 42% 23%,#38536a,var(--crest-base) 72%);
   box-shadow:inset 0 0 0 3px #17293e,inset 0 0 0 4px #f2cf8270,0 4px 7px #051329a1;
   padding:0;opacity:1;filter:none;isolation:isolate;animation:none
@@ -24,12 +24,12 @@
 #quest-world .world-stop[data-academy-seal]>span { width:79%;height:76%;display:block }
 #quest-world .world-stop[data-academy-seal] small {
   width:17px;height:17px;top:-4px;right:-5px;box-shadow:0 1px 3px #122035;
-  background:#172b43;color:#fff0ca;border:1px solid #efd6a3;font-size:9px;
+  background:#172b43;color:#fff0ca;border:1px solid #d6d8db;font-size:9px;
 }
 #quest-world .world-stop .academy-stop-status {
   position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);
   border-radius:50%;width:16px;height:16px;display:grid;place-items:center;
-  background:#22334a;color:#fff0c9;border:1px solid #eccb90;font:850 10px/1 system-ui,sans-serif;
+  background:#22334a;color:#fff0c9;border:1px solid #ccced1;font:850 10px/1 system-ui,sans-serif;
 }
 #quest-world .world-stop[data-academy-seal="locked"] {
   --crest-base:#1b293e;border-color:#a7b5c3;box-shadow:inset 0 0 0 3px #17293e,inset 0 0 0 4px #a9b9c44d,0 4px 7px #051329a1;
@@ -59,7 +59,7 @@
 @keyframes academy-seal-ignite {from{filter:brightness(.72)}45%{filter:brightness(1.6)}to{filter:brightness(1)}}
 .journey-objective[data-academy-realm] {
   background:radial-gradient(ellipse at top right,#264354,#182840 62%);
-  border-color:#9b8355;border-left-color:var(--realm-light);color:#f4ead4;
+  border-color:#838588;border-left-color:var(--realm-light);color:#f4ead4;
 }
 .journey-objective[data-academy-realm] :is(h3,p,small){color:#f2ebdb}
 .journey-objective[data-academy-realm] .objective-kicker{color:#f4d995}
@@ -69,11 +69,11 @@
 .journey-objective[data-academy-realm] .journey-steps>.step-locked .academy-realm-crest{opacity:.7}
 .journey-objective[data-academy-realm] .journey-steps>.step-complete {background:#264553;border-color:#ffe7a1;box-shadow:0 0 9px #f9db716c}
 .journey-objective[data-academy-realm] .journey-steps>.step-current {background:#3b5262;border-color:#ffe6a6;box-shadow:0 0 0 2px #ffe99852}
-.duel-board[data-academy-realm] .duel-header { border-bottom-color:#9d8863 }
+.duel-board[data-academy-realm] .duel-header { border-bottom-color:#888a8d }
 .duel-board[data-academy-realm] .duel-location-icon {
   display:grid;place-items:center;width:40px;height:40px;padding:4px;border-radius:12px;
   background:radial-gradient(ellipse at 40% 24%,#375669,#1c2e49 72%);
-  border:1px solid #b99a62;box-shadow:inset 0 0 0 2px #ffe7ae22;
+  border:1px solid #9b9da0;box-shadow:inset 0 0 0 2px #ffe7ae22;
 }
 .duel-board[data-academy-realm] .duel-location-icon .academy-realm-crest {width:100%;height:100%}
 .duel-board[data-academy-realm] .spell-scene {
@@ -83,12 +83,12 @@
   background:linear-gradient(140deg,#192b43,#243e50);border-top-color:var(--realm-shade);
 }
 .duel-board[data-academy-awarded] .duel-reward {
-  background:#fff1c4;box-shadow:0 0 11px #d6a94d66;border-color:#ae8944;
+  background:#eff1f4;box-shadow:0 0 11px #aaacaf66;border-color:#8a8c8f;
 }
 .duel-board[data-academy-awarded] .duel-result-panel .guardian-icon {
   margin-inline:auto;display:grid;place-items:center;width:clamp(56px,8vw,90px);height:clamp(56px,8vw,90px);padding:9px;
   margin-block:0 10px;background:radial-gradient(ellipse at 45% 25%,#6d765d,#243b53 64%);
-  border:2px solid #e6bf6d;border-radius:50%;box-shadow:0 0 16px #a87b4b54,inset 0 0 0 3px #1b2e45,inset 0 0 0 4px #f1cd80;
+  border:2px solid #e6bf6d;border-radius:50%;box-shadow:0 0 16px #7f818454,inset 0 0 0 3px #1b2e45,inset 0 0 0 4px #f1cd80;
   animation:academy-seal-ignite .95s ease-out both;
 }
 @media(max-width:600px){
@@ -108,12 +108,12 @@
 }
 .duel-board[data-academy-realm] .duel-header {
   background:linear-gradient(105deg,#192b45 8%,#263d55 69%,#23374c);
-  border:1px solid #897044;border-radius:11px;padding:6px 8px;
+  border:1px solid #707275;border-radius:11px;padding:6px 8px;
 }
 .duel-board[data-academy-realm] .duel-location h2 {color:#ffefd3}
 .duel-board[data-academy-realm] .duel-header-meta {color:#d4e0e4}
 .duel-board[data-academy-realm] .duel-header .smallbtn {
-  color:#fff0d5;background:#1c314a;border-color:#a99062;box-shadow:0 1px 0 #0a182858;
+  color:#fff0d5;background:#1c314a;border-color:#909295;box-shadow:0 1px 0 #0a182858;
 }
 .duel-board[data-academy-realm] .duel-header .smallbtn:hover {background:#39546b}
 .duel-board[data-academy-realm] .duel-header .smallbtn:focus-visible {outline-color:#afebff}
@@ -143,7 +143,7 @@
 .seal-medallion-front,.seal-medallion-back{
   position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;border:2px solid #b88337;
   backface-visibility:hidden;-webkit-backface-visibility:hidden;
-  box-shadow:inset 0 0 0 1px #ffedba,inset 0 0 0 5px #bd8a43,inset 0 0 0 6px #fff1bd66,
+  box-shadow:inset 0 0 0 1px #ffedba,inset 0 0 0 5px #8e9093,inset 0 0 0 6px #fff1bd66,
     inset 0 -5px 12px #171b3288;
 }
 .seal-medallion-front{

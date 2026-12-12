@@ -13,7 +13,7 @@
 .guardian-painted-frame{image-rendering:auto}
 .illustrated-guardian.painted-guardian[data-mood="impressed"]{filter:drop-shadow(0 2px 1px #0a152b88)}
 .spell-scene .hero-body-art:has(.storybook-hero){filter:drop-shadow(0 1px 1px #0b193a66)}
-#hero-creator .hero-full-preview:has(.storybook-hero){background:radial-gradient(ellipse at 50% 65%,#eee6d8,transparent 70%),linear-gradient(145deg,#f4efdf,#dfd9e7)}
+#hero-creator .hero-full-preview:has(.storybook-hero){background:radial-gradient(ellipse at 50% 51%,#f7f9fc,transparent 69%),linear-gradient(145deg,#e7edf5,#cbd6e1)}
 #hero-creator .hero-full-preview svg{overflow:visible}
 @keyframes atelier-open-palm{0%{transform:rotate(0)}42%,78%{transform:rotate(48deg)}100%{transform:rotate(35deg)}}
 @keyframes atelier-cape{from{transform:rotate(-1deg)}to{transform:rotate(1.2deg)}}

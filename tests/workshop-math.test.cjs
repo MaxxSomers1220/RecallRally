@@ -40,7 +40,7 @@ problems.forEach((p,i)=>{
 });
 // A small in-memory DOM harness verifies navigation, content and the live worked-example controls.
 class El {
- constructor(){ this.options=[];this.attrs={};}
+ constructor(){ this.options=[];this.attrs={};this.classList={toggle(){}};}
  add(x){this.options.push(x);}
  setAttribute(k,v){this.attrs[k]=v;}
  getAttribute(k){return this.attrs[k];}
@@ -49,7 +49,9 @@ class El {
 }
 const nodes=new Map();
 const root={querySelector(s){if(!nodes.has(s))nodes.set(s,new El());return nodes.get(s);}};
-const env={root,clearInterval,setInterval,window:{matchMedia(){return{matches:true};}},Option:class{constructor(text,value){this.text=text;this.value=value;}},document:{createElementNS(){return new El();}}};
+let tick=null,starts=0;
+const env={root,clearInterval(){tick=null;},setInterval(fn){tick=fn;starts++;return 1;},Option:class{constructor(text,value){this.text=text;this.value=value;}},
+ document:{createElementNS(){return new El();},createElement(){return new El();}}};
 const stop=vm.runInNewContext(source+'\nworkshopMath(root)',env);
 const q=sel=>root.querySelector(sel),b=id=>q('[data-mw="'+id+'"]'),topic=q('.mw-topic'),picker=q('.mw-problem'),note=q('textarea');
 assert.equal(topic.options.length,5);
@@ -65,6 +67,8 @@ for(let t=0;t<topic.options.length;t++){
   b('show').onclick();
   assert.equal(q('.mw-work').hidden,true);
   assert.ok(!q('.mw-guide').hidden);
+  assert.equal(tick,null,'Steps wait for the player');
+  assert.equal(q('.mw-step-rail').children[0].getAttribute('aria-current'),'step');
   const steps=problems[Number(picker.value)].steps;
   for(let k=0;k<steps.length;k++){
    assert.equal(q('.mw-guide [role=status]').textContent,'Step '+(k+1)+' of '+steps.length+' · '+steps[k][0]);
@@ -72,6 +76,7 @@ for(let t=0;t<topic.options.length;t++){
    if(k<steps.length-1)b('next').onclick();
   }
   assert.ok(b('next').disabled);
+  assert.equal(q('.mw-step-rail').children.at(-1).getAttribute('aria-current'),'step');
   b('back').onclick();
   assert.ok(!q('.mw-work').hidden);
  }
@@ -79,5 +84,14 @@ for(let t=0;t<topic.options.length;t++){
 assert.ok(b('problem-next').disabled);
 topic.value='0';topic.onchange();
 assert.equal(note.value,'my work');
+assert.equal(starts,0);
+b('show').onclick();b('play').onclick();
+assert.equal(starts,1);tick();assert.match(q('.mw-guide [role=status]').textContent,/^Step 2 of/);
+q('.mw-step-rail').children[0].onclick();assert.equal(tick,null);
+assert.match(q('.mw-guide [role=status]').textContent,/^Step 1 of/);
+b('play').onclick();tick();tick();assert.equal(tick,null,'Optional playback stops at the answer');
+b('play').onclick();assert.match(q('.mw-guide [role=status]').textContent,/^Step 1 of/);
+b('back').onclick();assert.equal(tick,null);assert.equal(note.value,'my work');
+b('grid').setAttribute('aria-pressed','true');b('grid').onclick();assert.equal(b('grid').getAttribute('aria-pressed'),'false');
 stop();
 console.log('50 questions, 5 topics, all worked steps and answer fixtures, navigation and typed-work restoration passed');

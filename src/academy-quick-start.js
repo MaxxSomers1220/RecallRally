@@ -8,7 +8,7 @@
   const controls=Array.from(panel.children).filter(child=>child!==bottom);
   const top=document.createElement('div');
   top.className='quick-start-card';top.hidden=true;
-  top.innerHTML='<div class="quick-start-intro"><p class="quick-start-kicker">Lantern Academy · Tournament Hall</p><h2>Quick Recall</h2><p class="quick-start-summary"></p><p class="quick-start-issue" hidden></p></div>';
+  top.innerHTML='<div class="quick-start-intro"><p class="quick-start-kicker">Panther Academy · Tournament Hall</p><h2>Quick Recall</h2><p class="quick-start-summary"></p><p class="quick-start-issue" hidden></p></div>';
   const summary=top.querySelector('.quick-start-summary'),issue=top.querySelector('.quick-start-issue');
   const settings=document.createElement('details');
   settings.className='quick-start-settings';settings.hidden=true;

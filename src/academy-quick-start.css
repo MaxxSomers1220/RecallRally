@@ -1,7 +1,7 @@
 /* Place the action and current settings above the optional configuration. */
 .quick-start-card{
  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
- padding:clamp(13px,2.5vw,22px);border:1px solid #9e8252;border-radius:14px;
+ padding:clamp(13px,2.5vw,22px);border:1px solid #828487;border-radius:14px;
  background:linear-gradient(115deg,#223451,#141d35 74%);color:#faedd1;
  box-shadow:inset 0 0 0 3px #e6bc7826,0 3px 9px #1827452a;
 }
@@ -13,12 +13,12 @@
 .quick-start-issue{margin-top:6px;color:#ffe0ab}
 .quick-start-card #start{
  min-height:48px;flex:0 0 auto;color:#1e2430;background:linear-gradient(#ffdfa0,#edbb65);
- border:1px solid #fce4b4;border-radius:9px;box-shadow:0 3px 0 #9b7843;
+ border:1px solid #fce4b4;border-radius:9px;box-shadow:0 3px 0 #7a7c7f;
 }
 .quick-start-card #start:focus-visible{outline-color:#a8e6fb}
-.quick-start-settings{border:1px solid #beaf95;border-radius:11px;padding:0 12px;margin-top:12px;background:#faf2dc}
+.quick-start-settings{border:1px solid #aeb0b3;border-radius:11px;padding:0 12px;margin-top:12px;background:#f0f2f5}
 .quick-start-settings summary{min-height:44px;padding:10px 3px;color:#27414b;font-weight:800;cursor:pointer}
-.quick-start-settings[open]>summary{border-bottom:1px solid #c9b690;margin-bottom:10px}
+.quick-start-settings[open]>summary{border-bottom:1px solid #b5b7ba;margin-bottom:10px}
 .quick-start-settings .setup-bottom{margin-top:12px}
 .quick-start-settings .setup-bottom .hint{width:100%}
 @media(max-width:550px){

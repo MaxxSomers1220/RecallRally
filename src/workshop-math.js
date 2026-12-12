@@ -5,7 +5,7 @@ function workshopMath(root) {
  const problems = [
   {name:'Rectangle perimeter', prompt:'A rectangle has a perimeter of 184 units. One long side is 90 units. How long are its other three sides?', hint:'Perimeter is the distance all the way around.',
    steps:[
-    ['Sketch the rectangle. Mark the known long side.',line('M65 80H325V150H65Z')+label(175,69,'90')],
+    ['Sketch the rectangle and label the known long side. This sketch is not to scale.',line('M65 80H325V150H65Z')+label(175,69,'90')],
     ['Opposite sides are equal. The other long side is also 90 units.',label(175,178,'90')+label(90,210,'90 + 90 = 180')],
     ['Take both long sides away from the perimeter.',label(90,238,'184 − 180 = 4')],
     ['Share 4 units equally between the two short sides. The other sides measure 90, 2 and 2 units.',label(42,124,'2')+label(336,124,'2')+label(90,266,'4 ÷ 2 = 2')]
@@ -20,7 +20,7 @@ function workshopMath(root) {
    steps:[
     ['Start with the group inside the parentheses.',label(55,72,'3 × (4 + 2)')+line('M105 84h70')],
     ['Four plus two makes six in each group.',label(55,122,'3 × 6')],
-    ['Add three groups of six to get eighteen.',line('M55 150h60 M133 150h60 M211 150h60')+label(55,195,'6 + 6 + 6 = 18')]
+    ['Count the three groups of six. Multiplication gives the same total as adding 6 three times.',line('M52 146h62v47H52Z M130 146h62v47H130Z M208 146h62v47H208Z')+Array.from({length:18},(_,i)=>'<circle class="mw-dot" cx="'+(65+78*Math.floor(i/6)+18*(i%3))+'" cy="'+(160+19*Math.floor(i%6/3))+'" r="4"/>').join('')+label(55,229,'6 + 6 + 6 = 18')]
    ]},
   {name:'Parallel lines',prompt:'Sketch two parallel lines. If you extend them in both directions on this page, will they meet?',hint:'Think about the space between the lines.',
    steps:[
@@ -274,7 +274,7 @@ function workshopMath(root) {
  const deck=topicDecks.flat();
  const work = problems.map(()=>({strokes:[],note:''}));
  let current=0, step=0, timer=null, active=null;
- const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const stepNames = steps => steps.length === 4 ? ['Set up','Find a match','Work it out','Answer'] : ['Set up','Work it out','Answer'];
  // The engraved workshop ruler is an ornament, not a scale for the drawing.
  const brassRuler = `<div class="mw-brass-ruler" aria-hidden="true"><svg viewBox="0 0 380 24" preserveAspectRatio="none" focusable="false">
  <path class="mw-ruler-rims" d="M4 2.5H376 M4 22H376"/>
@@ -283,14 +283,14 @@ function workshopMath(root) {
  <path class="mw-ruler-wear" d="M24 18.5l9-2m63 4 7-1.5m42-5 5-1m52 6.5 12-2m44 .5 6-1m56 3 6-1m20-3 10-2"/>
  </svg></div>`;
  root.innerHTML = `<style>
- .mw-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:1rem;align-items:start}
- .mw-sheet{color:#31271d;background:#fff4d5;border:2px solid #bd985b;border-radius:16px;padding:clamp(10px,2vw,20px);box-shadow:inset 0 0 18px #d1ab5933;text-align:left;min-width:0}
+ .mw-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:1rem;align-items:start}
+ .mw-sheet{color:#31271d;background:#f2f4f7;border:2px solid #999b9e;border-radius:16px;padding:clamp(10px,2vw,20px);box-shadow:inset 0 0 18px #abadb033;text-align:left;min-width:0}
  .mw-sheet h3{color:#49321e;margin:.55em 0}.mw-sheet p{color:#403122;line-height:1.45}
- .mw-sheet select,.mw-sheet textarea{width:100%;box-sizing:border-box;background:#fffdf1;color:#30271f;font:inherit;border:1px solid #846b43;padding:.5em;border-radius:7px}
+ .mw-sheet select,.mw-sheet textarea{width:100%;box-sizing:border-box;background:#fbfdff;color:#30271f;font:inherit;border:1px solid #6b6d70;padding:.5em;border-radius:7px}
  .mw-sheet select,.mw-tools button{min-height:44px}.mw-tools{display:flex;gap:.45rem;flex-wrap:wrap;margin:.6rem 0}
  .mw-tools button{font:inherit;color:#fff9de;background:#234f53;border:1px solid #305356;border-radius:8px;padding:.5rem .75rem}.mw-tools button:disabled{opacity:.55}
  .mw-layout :focus-visible{outline:3px solid #4162b7;outline-offset:2px}
- .mw-paper{display:block;width:100%;height:auto;border:1px solid #ab936c;border-radius:7px;background:repeating-linear-gradient(#fffff3 0 23px,#d4e0d6 23px 24px)}
+ .mw-paper{display:block;width:100%;height:auto;border:1px solid #939598;border-radius:7px;background:repeating-linear-gradient(#fcfeff 0 23px,#d4e0d6 23px 24px)}
  .mw-ink{touch-action:none;cursor:crosshair}.mw-line,.mw-ink path{fill:none;stroke:#185d64;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
  .mw-paper text{fill:#392d22;font:bold 22px Georgia,serif}.mw-paper .mw-model-text{font:bold 17px Georgia,serif}
  .mw-block{fill:#fff8df;stroke:#746049;stroke-width:1.7}.mw-fill{fill:#8fc8bc;stroke:#185d64;stroke-width:1.2}.mw-dot{fill:#185d64;stroke:#fff8df;stroke-width:1.4}
@@ -298,18 +298,18 @@ function workshopMath(root) {
  @keyframes mwSketch{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
  @media(prefers-reduced-motion:reduce){.mw-new .mw-line{animation:none}}
  @media(max-width:620px){.mw-layout{grid-template-columns:minmax(0,1fr)}}
- /* Lantern Academy's draughting desk: readable paper in a warm, brass-edged work area. */
- .mw-desk{position:relative;padding:clamp(10px,2.25vw,22px);border:1px solid #b88752;border-radius:16px;background:radial-gradient(ellipse at 12% 0%,#ad704a60,transparent 58%),repeating-linear-gradient(4deg,#38291f18 0 1px,transparent 1px 8px,#381f181c 8px 10px),linear-gradient(155deg,#4f3929,#292126);box-shadow:inset 0 0 0 3px #322522,0 5px 14px #2a1b2038;text-align:left}
+ /* Panther Academy's draughting desk: readable paper in a warm, brass-edged work area. */
+ .mw-desk{position:relative;padding:clamp(10px,2.25vw,22px);border:1px solid #8c8e91;border-radius:16px;background:radial-gradient(ellipse at 12% 0%,#396e824d,transparent 58%),repeating-linear-gradient(4deg,#84acc00a 0 1px,transparent 1px 8px),linear-gradient(155deg,#223e50,#142334);box-shadow:inset 0 0 0 3px #152534,0 5px 14px #2a1b2038;text-align:left}
  .mw-layout{gap:clamp(10px,2vw,20px)}
  .mw-desk>.mw-sign{display:flex;align-items:center;gap:10px;margin:0 0 10px;color:#f9e8bb;letter-spacing:.14em;text-transform:uppercase;font-size:.71rem;font-weight:850}
  .mw-desk>.mw-sign svg{width:23px;height:23px;color:#f1c485;flex:0 0 auto}
- .mw-desk .mw-sheet{position:relative;border:1px solid #c8a76f;border-radius:12px;box-shadow:0 6px 13px #20171986,inset 0 0 0 3px #f0dbaa99}
- .mw-desk .mw-sheet.mw-assignment{background:radial-gradient(ellipse at top left,#fffbec,#fff0cf)}
- .mw-desk .mw-sheet.mw-draughting{background:linear-gradient(145deg,#e3d7b2,#fff4d3 19%,#fff9e9)}
- .mw-desk .mw-sheet.mw-draughting::before,.mw-desk .mw-sheet.mw-draughting::after{content:'';position:absolute;top:8px;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 38% 28%,#f6d8a0,#835b3d);box-shadow:inset 0 0 0 1px #75472f60;pointer-events:none}
+ .mw-desk .mw-sheet{position:relative;border:1px solid #a8aaad;border-radius:12px;box-shadow:0 6px 13px #20171986,inset 0 0 0 3px #f0dbaa99}
+ .mw-desk .mw-sheet.mw-assignment{background:radial-gradient(ellipse at top left,#f9fbfe,#eff1f4)}
+ .mw-desk .mw-sheet.mw-draughting{background:linear-gradient(145deg,#d5d7da,#f2f4f7 19%,#f7f9fc)}
+ .mw-desk .mw-sheet.mw-draughting::before,.mw-desk .mw-sheet.mw-draughting::after{content:'';position:absolute;top:8px;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 38% 28%,#f6d8a0,#5f6164);box-shadow:inset 0 0 0 1px #75472f60;pointer-events:none}
  .mw-desk .mw-sheet.mw-draughting::before{left:8px}.mw-desk .mw-sheet.mw-draughting::after{right:8px}
- .mw-desk .mw-paper{background-color:#fffbeb;background-image:linear-gradient(#7f9ea327 1px,transparent 1px),linear-gradient(90deg,#7f9ea327 1px,transparent 1px);background-size:24px 24px;box-shadow:inset 0 0 14px #b9a57b3b;font-variant-numeric:tabular-nums}
- .mw-brass-ruler{width:100%;min-width:0;height:clamp(18px,2.45vw,25px);margin:.3rem 0 .15rem;border:1px solid #80542e;border-radius:4px;overflow:hidden;pointer-events:none;user-select:none;background:radial-gradient(ellipse at 11% 92%,#78553076,transparent 26%),radial-gradient(ellipse at 82% 76%,#725e3475,transparent 36%),repeating-linear-gradient(171deg,#4a2d2010 0 1px,transparent 1px 5px,#fff4b828 5px 6px,transparent 6px 11px),linear-gradient(180deg,#f3d08a,#c29857 34%,#d8b376 68%,#ad7a3f);box-shadow:inset 0 1px 0 #fff2b5a0,inset 0 -1px 1px #5e391f88,0 1px 2px #53361e54}
+ .mw-desk .mw-paper{background-color:#f9fbfe;background-image:linear-gradient(#7f9ea327 1px,transparent 1px),linear-gradient(90deg,#7f9ea327 1px,transparent 1px);background-size:24px 24px;box-shadow:inset 0 0 14px #a4a6a93b;font-variant-numeric:tabular-nums}
+ .mw-brass-ruler{width:100%;min-width:0;height:clamp(18px,2.45vw,25px);margin:.3rem 0 .15rem;border:1px solid #595b5e;border-radius:4px;overflow:hidden;pointer-events:none;user-select:none;background:radial-gradient(ellipse at 11% 92%,#585a5d76,transparent 26%),radial-gradient(ellipse at 82% 76%,#5d5f6275,transparent 36%),repeating-linear-gradient(171deg,#4a2d2010 0 1px,transparent 1px 5px,#fff4b828 5px 6px,transparent 6px 11px),linear-gradient(180deg,#f3d08a,#c29857 34%,#d8b376 68%,#ad7a3f);box-shadow:inset 0 1px 0 #fff2b5a0,inset 0 -1px 1px #3d3f4288,0 1px 2px #383a3d54}
  .mw-brass-ruler svg{display:block;width:100%;height:100%;overflow:hidden}
  .mw-ruler-rims,.mw-ruler-ticks,.mw-ruler-wear{fill:none;vector-effect:non-scaling-stroke}
  .mw-ruler-rims{stroke:#674829;stroke-width:.5;opacity:.52}
@@ -317,14 +317,70 @@ function workshopMath(root) {
  .mw-ruler-wear{stroke:#fff0bd;stroke-width:.65;stroke-linecap:round;opacity:.48}
  .mw-brass-ruler text{fill:#442d1c;font:700 7.7px Georgia,serif;text-anchor:middle}
  .mw-desk .mw-draughting h3{font-family:Georgia,serif;font-size:clamp(1.25rem,3vw,1.62rem);margin:.3em 0 .55em}
- .mw-desk .mw-assignment .mw-question{font-family:Georgia,serif;font-size:clamp(1.14rem,2.4vw,1.47rem);line-height:1.3}
- .mw-desk .mw-counter{display:inline-block;padding:.24em .55em;border:1px solid #cbb684;border-radius:4px;background:#f6e1b5;font-size:.8rem;font-weight:800}
+ .mw-desk .mw-assignment .mw-question{font-family:Georgia,serif;font-size:clamp(1.13rem,2.25vw,1.48rem);line-height:1.34;margin:.5rem 0 .7rem;overflow-wrap:anywhere}
+ .mw-desk .mw-sheet{padding:clamp(10px,1.6vw,17px)}
+ .mw-desk .mw-sheet [hidden]{display:none!important}
+ .mw-assignment,.mw-draughting{min-width:0}
+ .mw-problem-name,.mw-work-label{display:block;color:#245c68;font-size:.69rem;font-weight:850;letter-spacing:.09em;text-transform:uppercase;margin:0}
+ .mw-assignment .mw-tools{margin:.5rem 0}
+ .mw-tools [data-mw=show]{width:100%}
+ .mw-navigation,.mw-hint-drawer{border-top:1px solid #a8aaad}
+ .mw-hint-drawer{margin-top:.65rem}
+ .mw-layout button,.mw-layout summary{touch-action:manipulation}
+ .mw-layout summary{min-height:44px;padding:.65em 0;color:#275563;font-size:.9rem;font-weight:800;cursor:pointer;box-sizing:border-box}
+ .mw-hint-drawer[open] .mw-hint{margin:0 0 .6rem;font-size:.93rem}
+ .mw-nav-row{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:5px;align-items:center;margin:.65rem 0 .35rem}
+ .mw-nav-row .mw-counter{text-align:center}
+ .mw-nav-row button{font-size:1.05rem!important;padding:.25rem!important}
+ .mw-draughting .mw-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:.35rem}
+ .mw-desk .mw-draughting h3{margin:.18em 0;line-height:1.13}
+ .mw-work-label{padding-inline:7px}
+ .mw-draughting .mw-paper,.mw-draughting .mw-brass-ruler{box-sizing:border-box;width:min(100%,77.33dvh,640px);margin-inline:auto}.mw-draughting .mw-paper{background-size:21px 21px}
+ .mw-draughting .mw-ink{pointer-events:auto}
+ .mw-draughting .mw-ink.mw-blank{background-image:none}
+ .mw-ink path{vector-effect:non-scaling-stroke;stroke-width:2.8}
+ .mw-note{margin-top:.35rem}.mw-note p{margin:.2rem 0 .55rem;font-size:.83rem}
+ .mw-note textarea{display:block;min-height:68px}
+ .mw-step-rail{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.48rem}
+ .mw-step-rail button{flex:1 1 2rem;min-width:44px;min-height:44px;border:1px solid #779195;border-radius:7px;background:#edf5ef;color:#244d53;font-weight:800;cursor:pointer}
+ .mw-step-rail button[aria-current=step]{background:#214f60;color:#fff;border-color:#214f60;box-shadow:0 2px 0 #153846}
+ .mw-step-rail button:disabled{opacity:.48;cursor:default}
+ .mw-step-copy{display:grid;gap:3px;margin:0 0 .55rem;padding:.48rem .7rem;border:1px solid #98b1ac;border-inline-start:4px solid #317786;border-radius:7px;background:#eef5ef}
+ .mw-step-copy.mw-final{border-color:#8b8d90;background:#f0f2f5}
+ .mw-step-copy strong{color:#214f60;font-size:.78rem;letter-spacing:.045em;text-transform:uppercase}
+ .mw-step-copy p{margin:0;font-size:.93rem}
+ .mw-guide .mw-paper{background-color:#fbfdff;width:min(100%,55dvh,550px)}
+ .mw-guide .mw-new text{fill:#12586c}.mw-guide .mw-new .mw-line{stroke:#18758b}
+ .mw-guide .mw-new .mw-mark{fill:#e8f2ee;stroke:#76a39c}
+ .mw-guide .mw-new .mw-mark.mw-answer-mark{fill:#fff0c0;stroke:#bb9859}
+ .mw-desk .mw-guide [data-mw=back],.mw-desk .mw-work [data-mw=grid]{background:#eff1f4;color:#254e54;border-color:#819697;box-shadow:none}
+ .mw-guide-actions .mw-tools{margin:.35rem 0}
+ .mw-guide-actions .mw-tools:first-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mw-guide-actions .mw-tools:last-child{justify-content:space-between}
+ @media(min-width:820px){.mw-guide-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:.4rem}.mw-guide-actions .mw-tools:first-child,.mw-guide-actions .mw-tools:last-child{display:contents}.mw-guide-actions button{padding:.45rem .2rem;font-size:.84rem}}
+ @media(max-width:620px){.mw-desk .mw-guide .mw-paper{width:100%}.mw-desk .mw-heading{scroll-margin-top:72px}}
+ @media(max-width:620px){.mw-desk .mw-paper,.mw-desk .mw-brass-ruler{width:100%}.mw-layout{gap:8px}.mw-desk{padding:7px}.mw-desk .mw-sign{margin:0 0 5px}.mw-desk .mw-sheet{padding:10px}.mw-desk .mw-assignment .mw-question{margin-top:.3rem}.mw-nav-row{margin-top:.35rem}}
+ dialog.rally-workshop[data-chapter=math] .workshop-head{min-height:0;padding:.54rem clamp(.65rem,2vw,1.25rem);position:sticky;top:0;z-index:2}
+ dialog.rally-workshop[data-chapter=math] .workshop-head h2{font-size:clamp(22px,3.6vw,33px)}
+ dialog.rally-workshop[data-chapter=math] .workshop-page{padding:clamp(6px,1.3vw,14px)}
+ dialog.rally-workshop[data-chapter=math] .workshop-head button{min-width:65px}
+ .mw-desk .mw-counter{display:inline-block;padding:.24em .55em;border:1px solid #b5b7ba;border-radius:4px;background:#e0e2e5;font-size:.8rem;font-weight:800}
  .mw-desk .mw-tools button{min-width:44px;background:linear-gradient(#36666a,#22494e);border-color:#254e51;color:#fff7e2;box-shadow:0 2px 0 #25484e}
- .mw-desk [data-mw=show],.mw-desk [data-mw=next]:not(:disabled){background:linear-gradient(#ffe0a4,#ecc16e);color:#322920;border-color:#a57a42;box-shadow:0 2px 0 #8b6238;font-weight:800}
+ .mw-desk .mw-tools [data-mw=show]:not(:disabled),.mw-desk .mw-tools [data-mw=next]:not(:disabled){background:linear-gradient(#ffe0a4,#ecc16e);color:#322920;border-color:#7d7f82;box-shadow:0 2px 0 #66686b;font-weight:800}
  @media(max-width:450px){.mw-desk .mw-sheet{padding:10px}.mw-desk .mw-paper{background-size:18px 18px}}
- </style><div class="mw-desk"><p class="mw-sign"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="16" cy="7" r="2.4"/><path d="m15 9-7 18 3-2m6-16 7 18-3-2M11 20a8 8 0 0 0 10 0M15.6 4.5V2M6 29h20"/></svg><span>Lantern Academy · Draughting desk</span></p><div class="mw-layout"><section class="mw-sheet mw-assignment"><div class="mw-pickers"><label>Topic<select class="mw-topic"></select></label><label>Problem<select class="mw-problem"></select></label></div><p class="mw-counter" aria-live="polite"></p><div class="mw-tools"><button type="button" data-mw="problem-prev">Previous problem</button><button type="button" data-mw="problem-next">Next problem</button></div><h3 class="mw-question"></h3><p class="mw-hint"></p><div class="mw-tools"><button type="button" data-mw="show">Show me how</button></div></section>
- <section class="mw-sheet mw-draughting"><h3 class="mw-heading" tabindex="-1">My work</h3><div class="mw-work"><svg class="mw-paper mw-ink" viewBox="0 0 380 285" aria-label="Drawing scratchpad"></svg>${brassRuler}<div class="mw-tools"><button type="button" data-mw="undo">Undo stroke</button><button type="button" data-mw="clear">Clear drawing</button></div><label>Type your work<textarea rows="2"></textarea></label></div>
- <div class="mw-guide" hidden><svg class="mw-paper" viewBox="0 0 380 285" role="img" aria-label="Worked example diagram"></svg>${brassRuler}<p role="status"></p><div class="mw-tools"><button data-mw="prev">Previous step</button><button data-mw="next">Next step</button><button data-mw="play">Pause</button><button data-mw="back">My work</button></div></div></section></div></div>`;
+ </style><div class="mw-desk"><p class="mw-sign"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="16" cy="7" r="2.4"/><path d="m15 9-7 18 3-2m6-16 7 18-3-2M11 20a8 8 0 0 0 10 0M15.6 4.5V2M6 29h20"/></svg><span>Panther Academy · Drawing desk</span></p><div class="mw-layout"><section class="mw-sheet mw-assignment" aria-label="Current problem">
+ <span class="mw-problem-name"></span><h3 class="mw-question"></h3>
+ <div class="mw-tools"><button type="button" data-mw="show">Show me how</button></div>
+ <details class="mw-hint-drawer"><summary>Need a hint?</summary><p class="mw-hint"></p></details>
+ <div class="mw-nav-row mw-tools"><button type="button" aria-label="Previous problem" data-mw="problem-prev">←</button><p class="mw-counter" aria-live="polite"></p><button type="button" aria-label="Next problem" data-mw="problem-next">→</button></div>
+ <details class="mw-navigation"><summary>Choose topic or problem</summary><div class="mw-pickers"><label>Topic<select class="mw-topic"></select></label><label>Problem<select class="mw-problem"></select></label></div></details></section>
+ <section class="mw-sheet mw-draughting"><div class="mw-head"><h3 class="mw-heading" tabindex="-1">My work</h3><span class="mw-work-label">Sketchpad</span></div>
+ <div class="mw-work"><svg class="mw-paper mw-ink" viewBox="0 0 380 285" aria-label="Drawing scratchpad"></svg>${brassRuler}<div class="mw-tools"><button type="button" data-mw="undo">Undo</button><button type="button" data-mw="clear">Clear drawing</button><button type="button" data-mw="grid" aria-pressed="true">Grid paper</button></div><details class="mw-note"><summary>Type your work</summary><label><textarea rows="2" aria-label="Typed scratch work"></textarea></label></details></div>
+ <div class="mw-guide" hidden>
+ <div class="mw-step-rail" role="group" aria-label="Worked example steps"></div><div class="mw-step-copy"><strong class="mw-step-name"></strong><p role="status"></p></div>
+ <div class="mw-guide-actions"><div class="mw-tools"><button type="button" data-mw="prev">Previous step</button><button type="button" data-mw="next">Next step</button></div><div class="mw-tools"><button type="button" data-mw="play">Play steps</button><button type="button" data-mw="back">My work</button></div></div>
+ <svg class="mw-paper" viewBox="0 0 380 285" role="img" aria-label="Worked example diagram"></svg>
+ </div></section></div></div>`;
  const get=s=>root.querySelector(s), button=id=>get('[data-mw="'+id+'"]');
  const paper=get('.mw-ink'),guide=get('.mw-guide'),note=get('textarea'),picker=get('.mw-problem'),topicPicker=get('.mw-topic');
  topics.forEach((topic,i)=>topicPicker.add(new Option(topic,String(i))));
@@ -358,33 +414,71 @@ function workshopMath(root) {
  button('undo').onclick=()=>{work[current].strokes.pop();updatePaper();};
  button('clear').onclick=()=>{work[current].strokes=[];updatePaper();};
  note.oninput=()=>{work[current].note=note.value;};
+ button('grid').onclick=()=>{
+  const grid=button('grid').getAttribute('aria-pressed')!=='true';
+  button('grid').setAttribute('aria-pressed',String(grid));paper.classList.toggle('mw-blank',!grid);
+ };
+ const rail=get('.mw-step-rail'),stepCopy=get('.mw-step-copy');
+ const stepButtons=[];
+ function resetRail(steps) {
+  stepButtons.length=0;
+  steps.forEach((_,i)=>{
+   const control=document.createElement('button');
+   control.type='button';control.textContent=String(i+1);
+   control.setAttribute('aria-label','Step '+(i+1)+': '+stepNames(steps)[i]);
+   control.onclick=()=>{pause();step=i;showStep();};
+   stepButtons.push(control);
+  });
+  rail.replaceChildren(...stepButtons);
+ }
+ // Each diagram is cumulative, but only the newly added marks get the accent.
+ function spotlight(svg,final) {
+  const first=svg.match(/<text class="mw-model-text" x="34" y="(171|236)"/);
+  if(!first)return svg;
+  const y=Number(first[1]),rows=[...svg.matchAll(/<text /g)].length;
+  return '<rect class="mw-mark'+(final?' mw-answer-mark':'')+'" x="25" y="'+(y-21)+'" width="330" height="'+(rows*24+5)+'" rx="7"/>'+svg;
+ }
  function showStep() {
   const steps=problems[current].steps;
   if(step===steps.length-1)pause();
-  get('.mw-guide svg').innerHTML=steps.slice(0,step+1).map((s,i)=>'<g class="'+(i===step?'mw-new':'')+'">'+s[1]+'</g>').join('');
+  const final=step===steps.length-1;
+  get('.mw-guide svg').innerHTML=steps.slice(0,step+1).map((s,i)=>'<g class="'+(i===step?'mw-new':'')+'">'+(i===step?spotlight(s[1],final):s[1])+'</g>').join('');
   get('.mw-guide [role=status]').textContent='Step '+(step+1)+' of '+steps.length+' · '+steps[step][0];
+  get('.mw-step-name').textContent=stepNames(steps)[step];
+  stepCopy.classList.toggle('mw-final',final);
+  stepButtons.forEach((control,i)=>{
+   control.setAttribute('aria-current',i===step?'step':'false');
+  });
+  button('next').textContent=step===steps.length-2?'See answer':'Next step';
   button('prev').disabled=step===0;button('next').disabled=step===steps.length-1;
-  button('play').textContent=timer?'Pause':step===steps.length-1?'Replay':'Play';
+  button('play').textContent=timer?'Pause':step===steps.length-1?'Replay steps':'Play steps';
  }
- function play(){pause();timer=setInterval(()=>{step++;showStep();},4500);showStep();}
+ function play(){pause();timer=setInterval(()=>{if(step<problems[current].steps.length-1)step++;showStep();},6500);showStep();}
+ function focusWorkbench(){
+  const heading=get('.mw-heading');
+  heading.focus({preventScroll:true});
+  // A phone stacks the panels. Bring the new work surface below the sticky header.
+  if(root.clientWidth<=620)heading.scrollIntoView({block:'start',behavior:'instant'});
+ }
  function showWork(){
-  pause();guide.hidden=true;get('.mw-work').hidden=false;get('.mw-heading').textContent='My work';
+  pause();guide.hidden=true;get('.mw-work').hidden=false;get('.mw-heading').textContent='My work';get('.mw-work-label').textContent='Sketchpad';
   button('show').disabled=false;note.value=work[current].note;updatePaper();
  }
  button('show').onclick=()=>{
-  guide.hidden=false;get('.mw-work').hidden=true;get('.mw-heading').textContent='Worked example';get('.mw-heading').focus();
-  button('show').disabled=true;step=0;if(motion.matches)showStep();else play();
+  guide.hidden=false;get('.mw-work').hidden=true;get('.mw-heading').textContent='Worked example';get('.mw-work-label').textContent='Study mode';
+  button('show').disabled=true;step=0;resetRail(problems[current].steps);showStep();focusWorkbench();
  };
  button('play').onclick=()=>{if(timer){pause();showStep();}else{if(step===problems[current].steps.length-1)step=0;play();}};
- button('prev').onclick=()=>{pause();step--;showStep();};
- button('next').onclick=()=>{pause();step++;showStep();};
- button('back').onclick=()=>{showWork();get('.mw-heading').focus();};
+ button('prev').onclick=()=>{pause();if(step>0)step--;showStep();};
+ button('next').onclick=()=>{pause();if(step<problems[current].steps.length-1)step++;showStep();};
+ button('back').onclick=()=>{showWork();focusWorkbench();};
  function choose(index, topicChanged=false) {
   if(active!==null && paper.hasPointerCapture(active))paper.releasePointerCapture(active);
   active=null;
   const oldTopic=problems[current].topic;
   current=index;
-  const {topic,prompt,hint}=problems[current];
+  const {topic,name,prompt,hint}=problems[current];
+  get('.mw-problem-name').textContent=name;get('.mw-hint-drawer').open=false;
   topicPicker.value=String(topic);
   if(topicChanged||oldTopic!==topic){
    picker.replaceChildren();

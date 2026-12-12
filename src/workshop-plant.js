@@ -83,17 +83,17 @@ function workshopPlant(root) {
       marked(6,`<ellipse cx="284" cy="139" rx="57.5" ry="54" fill="url(#plant-endgrain)" stroke="#93613f" stroke-width=".8"/>${rings}<g fill="none" stroke="#a66f49" stroke-width=".8" opacity=".32">${rays}</g><circle cx="279" cy="141" r="2.1" fill="#81593f"/>`);
   }
   root.innerHTML = `<style>
-    .plant-station{color:#243c39;background:radial-gradient(ellipse at top left,#fffaf0,#f5ebd4 75%);border:2px solid #af925e;border-radius:16px;padding:clamp(10px,2vw,24px);text-align:left}.plant-kicker{font-size:11px;font-weight:750;letter-spacing:.13em;text-transform:uppercase;color:#53614a!important}.plant-station h3{margin-top:.08em!important}
+    .plant-station{color:#243c39;background:radial-gradient(ellipse at top left,#f8fafd,#e9ebee 75%);border:2px solid #929497;border-radius:16px;padding:clamp(10px,2vw,24px);text-align:left}.plant-kicker{font-size:11px;font-weight:750;letter-spacing:.13em;text-transform:uppercase;color:#53614a!important}.plant-station h3{margin-top:.08em!important}
     .plant-station h3,.plant-station h4{font-family:Georgia,serif;color:#284a40;margin:.4em 0}
     .plant-station h3{font-size:clamp(23px,3vw,33px)}.plant-station p{color:#364944;margin:.4em 0}
-    .plant-station button{color:#25473b;background:#fffaf0;border:1px solid #917b58;border-radius:9px;min-height:44px;min-width:44px;font:inherit;padding:5px 10px;cursor:pointer}
+    .plant-station button{color:#25473b;background:#f8fafd;border:1px solid #7b7d80;border-radius:9px;min-height:44px;min-width:44px;font:inherit;padding:5px 10px;cursor:pointer}
     .plant-station button[aria-pressed=true]{color:white;background:#355c4d}
     .plant-station button:focus-visible{outline:3px solid #674baa;outline-offset:2px}
     .plant-tabs,.plant-options{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
     .plant-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(180px,1fr);gap:14px;align-items:center}
     .plant-layout figure{margin:0}.plant-layout svg{width:100%;height:auto;display:block}
-    .plant-layout figcaption{font:italic 14px/1.3 Georgia,serif;color:#555a46;padding:5px 4px}.plant-layout svg{background:#fff5dc;border-radius:13px;box-shadow:0 5px 12px #5c482c25}
-    .plant-info{border-left:3px solid #ad9055;padding:8px 10px 9px 12px;background:#fffaf3;border-radius:0 8px 8px 0}.plant-info strong{font-size:1.12em;color:#304d3e}
+    .plant-layout figcaption{font:italic 14px/1.3 Georgia,serif;color:#555a46;padding:5px 4px}.plant-layout svg{background:#f3f5f8;border-radius:13px;box-shadow:0 5px 12px #484a4d25}
+    .plant-info{border-left:3px solid #909295;padding:8px 10px 9px 12px;background:#f9fbfe;border-radius:0 8px 8px 0}.plant-info strong{font-size:1.12em;color:#304d3e}
     .plant-station [data-tissue],.plant-station [data-pin]{cursor:pointer}
     .plant-station [data-pin] text{pointer-events:none}
     .plant-station [data-tissue].chosen{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #623a82)}.plant-station .plant-pin-outline{fill:none;stroke:#ebd6a0;stroke-width:1.5}.plant-station .chosen .plant-pin-outline{stroke:#fffaf0;stroke-width:2.8;stroke-dasharray:16 3;filter:drop-shadow(0 0 1.2px #4e2b6b)}.plant-station .chosen .plant-pin-disc{fill:#552d70}.plant-station [data-tissue] path,.plant-station [data-tissue] ellipse{pointer-events:visiblePainted}
@@ -104,17 +104,17 @@ function workshopPlant(root) {
     .plant-station .plant-kicker{color:#f4db9c!important;letter-spacing:.13em}
     .plant-station h3,.plant-station h4,.plant-station p{color:#faf2da}
     .plant-station button{border-color:#9aa87d;color:#eff4db;background:linear-gradient(#36574d,#26453b);box-shadow:0 2px 0 #102b24}
-    .plant-station button[aria-pressed=true],.plant-station [data-next]{color:#17352b;background:linear-gradient(#f6e6a9,#dfcc8a);border-color:#e2cb89;box-shadow:0 2px 0 #665c3c}
+    .plant-station button[aria-pressed=true],.plant-station [data-next]{color:#17352b;background:linear-gradient(#f6e6a9,#dfcc8a);border-color:#c9cbce;box-shadow:0 2px 0 #5a5c5f}
     .plant-station button:focus-visible{outline-color:#ffe098}
     .plant-tabs{border-bottom:1px solid #b3c29371;padding-bottom:.65rem;margin:.5rem 0 .8rem}
     .plant-layout{align-items:start;gap:clamp(10px,2vw,18px)}
     .plant-layout figure{min-width:0;border:1px solid #839974;border-radius:13px;background:linear-gradient(148deg,#7692723b,#102b29);box-shadow:0 5px 0 #102422;padding:8px}
     .plant-layout .plant-plate-mark{padding:0 .3rem .5rem;display:flex;justify-content:space-between;gap:8px;color:#d9e4bc;letter-spacing:.1em;text-transform:uppercase;font-size:.66rem;font-weight:850}
     .plant-layout .plant-plate-mark span:last-child{white-space:nowrap}
-    .plant-layout svg{border-radius:9px;border:1px solid #c4a670;box-shadow:0 0 15px #e1c97825}
+    .plant-layout svg{border-radius:9px;border:1px solid #a6a8ab;box-shadow:0 0 15px #e1c97825}
     .plant-layout figcaption{color:#e7ecd5;padding:.55rem .35rem .2rem;font:.82rem/1.35 system-ui,sans-serif}
     .plant-layout .plant-field-key{min-width:0}
-    .plant-layout .plant-info{border:1px solid #bbab81;border-inline-start:4px solid #c4a362;border-radius:10px;background:linear-gradient(148deg,#fffae7,#eee4ca);padding:10px 12px;color:#263f35;box-shadow:0 4px 10px #11201c66;font-size:.94rem}
+    .plant-layout .plant-info{border:1px solid #a9abae;border-inline-start:4px solid #a3a5a8;border-radius:10px;background:linear-gradient(148deg,#f8fafd,#e2e4e7);padding:10px 12px;color:#263f35;box-shadow:0 4px 10px #11201c66;font-size:.94rem}
     .plant-layout .plant-info strong{color:#263c31;font-family:Georgia,serif}
     .plant-layout .plant-info p{color:#263f35}
     .plant-station [data-tissue].chosen{filter:drop-shadow(0 0 1.4px #f7e1a3) drop-shadow(0 0 3px #76468f) drop-shadow(0 0 4px #fff8dc)}
@@ -128,7 +128,7 @@ function workshopPlant(root) {
     .plant-station svg[data-plant-explore=true] .chosen .plant-cambium-band{stroke:#e7f593;stroke-width:2.1}
     .plant-station svg[data-plant-explore=true] .chosen .plant-year-pair{stroke:#794346;stroke-opacity:1;stroke-width:2}
     @media(max-width:700px){.plant-tabs{margin-bottom:.55rem}.plant-station .plant-layout figure{padding:5px}}
-    </style><section class="plant-station"><p class="plant-kicker">Lantern Academy · Glasshouse conservatory</p><h3>Plant Anatomy Explorer</h3><div class="plant-tabs"></div><div class="plant-layout"><figure><div class="plant-plate-mark" aria-hidden="true"><span>Conservatory collection</span><span>Field plate</span></div><svg viewBox="0 0 408 282" role="img"></svg><figcaption></figcaption></figure><div class="plant-field-key"><h4 class="plant-task"></h4><div class="plant-info" aria-live="polite"></div><div class="plant-options"></div></div></div></section>`;
+    </style><section class="plant-station"><p class="plant-kicker">Panther Academy · Glasshouse conservatory</p><h3>Plant Anatomy Explorer</h3><div class="plant-tabs"></div><div class="plant-layout"><figure><div class="plant-plate-mark" aria-hidden="true"><span>Conservatory collection</span><span>Field plate</span></div><svg viewBox="0 0 408 282" role="img"></svg><figcaption></figcaption></figure><div class="plant-field-key"><h4 class="plant-task"></h4><div class="plant-info" aria-live="polite"></div><div class="plant-options"></div></div></div></section>`;
   const section = root.querySelector('.plant-station');
   const find = selector => section.querySelector(selector);
   function render() {
