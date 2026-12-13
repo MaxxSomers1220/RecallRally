@@ -50,11 +50,34 @@ const HeroMotion=(()=>{
   else{if(state==='spell')state='casting';go=reduced?target(state):blend(c.from,target(state),t/(state==='duck'?.16:.32));}
   c.base={...go};const clock=c.clock,quiet=reduced?0:Math.sin(clamp(((clock%9.7)-6.8)/2.9,0,1)*Math.PI),breath=reduced?0:Math.sin(clock*1.15)*.55;
   if(!reduced){go.head+=quiet*1.7;go.shift+=quiet*.85;go.drop+=breath;go['left-wrist']+=Math.sin(clock*.8)*.45;}
+  // Court gestures use the hand joint, so the selected implement stays in
+  // the glove. Eyes lead each head turn and linger before returning.
+  const court = !reduced && c.node.closest('.court-actor,.court-face');
+  let glance = 0;
+  if (court && state==='listening') {
+    const phase = clock % 11;
+    const look = t => ease(t/.32) - ease((t-1.45)/.53);
+    glance = look(phase-1.1) - look(phase-6.35);
+    const turn = look(phase-1.27) - look(phase-6.52);
+    const lift = look(phase-3.48);
+    go.head += turn*6 - lift*3;
+    go.torso += turn*1.8;
+    go.shift += turn*3;
+    go['right-shoulder'] -= lift*6;
+    go['right-elbow'] -= lift*8 + Math.sin(clock*1.6)*2;
+    go['right-wrist'] += lift*5 + Math.sin(clock*1.6-.7)*4;
+  }
   const library=!!c.node.closest('.lib-hero-sprite'),follow=1-Math.exp(-dt/.035);
   if(library&&!reduced){for(const key of ['head','torso','left-shoulder','left-elbow','left-wrist','right-shoulder','right-elbow','right-wrist','drop','shift'])if(Number.isFinite(c.values[key]))go[key]=c.values[key]+(go[key]-c.values[key])*follow;if(c.previousState!==state&&['run','jump'].includes(c.previousState))c.settleUntil=now+150;}
   if(state==='run'){const stride=reduced?0:Math.sin(clock*12.8);go['left-hip']=stride*24;go['right-hip']=-stride*24;go['left-knee']=Math.max(0,-stride)*42;go['right-knee']=-Math.max(0,stride)*42;go['left-ankle']=-go['left-hip']-go['left-knee'];go['right-ankle']=-go['right-hip']-go['right-knee'];go['left-shoulder']=-stride*19;go['right-shoulder']=stride*16;go['left-elbow']=-22-Math.max(0,-stride)*16;go['right-elbow']=-12-Math.max(0,stride)*13;}
   else if(state==='jump'){Object.assign(go,{'left-hip':18,'left-knee':22,'left-ankle':-15,'right-hip':-15,'right-knee':-30,'right-ankle':16});}
   else for(const side of ['left','right']){const ik=legIK(side,go.shift,go.drop);go[side+'-hip']=ik.hip;go[side+'-knee']=ik.knee;go[side+'-ankle']=ik.ankle;}
+  if (court && state==='run') {
+    const stride = Math.sin(clock*12.8);
+    go.drop -= 5*stride*stride;
+    go.head -= stride*2;
+    go['right-wrist'] -= stride*9;
+  }
   if(library&&!reduced&&(state==='run'||state==='jump'||now<(c.settleUntil||0)))for(const side of ['left','right'])for(const part of ['hip','knee','ankle']){const key=side+'-'+part;if(Number.isFinite(c.values[key]))go[key]=c.values[key]+(go[key]-c.values[key])*follow;}c.previousState=state;
   const spread={anticipation:-2,casting:-6,'follow-through':-3,victory:-9,reunion:-9,jump:-10,hit:4,defeat:6,duck:8,shield:-5}[state]||0;
   Object.assign(go,{cape:reduced?0:Math.sin(clock*1.05-.7)*1.25-(go['left-shoulder']||0)*.055,hair:reduced?0:Math.sin(clock*1.4-.5)*.55,'hair-back':go.head*.55+(reduced?0:Math.sin(clock*1.2-.6)*.4),skirt:reduced?0:Math.sin(clock*1.1-.6)*.65+go.torso*.3-go['left-shoulder']*.02,'wing-left':spread+(reduced?0:Math.sin(clock*.95)*1.7),'wing-right':spread+(reduced?0:Math.sin(clock*.95-.45)*1.4),'ear-left':quiet*2.2-go.head*.14,'ear-right':-quiet*1.1+go.head*.1});
@@ -62,7 +85,9 @@ const HeroMotion=(()=>{
 
   go['torso-back']=go.torso;
   for(const e of c.joints){const key=e.dataset.hj,p=e.dataset.pivot.split(',').map(Number),shift=key==='torso'||key==='torso-back'||key.endsWith('-hip')?'translate('+go.shift.toFixed(3)+' '+go.drop.toFixed(3)+') ':'';e.setAttribute('transform',shift+'rotate('+(go[key]||0).toFixed(3)+' '+p.join(' ')+')');}
-  const b=(clock+1.4)%5.9,blink=reduced?0:b<.19?Math.sin(b/.19*Math.PI):0;for(const e of c.eyes)e.setAttribute('ry',(Number(e.dataset.radius)*(1-blink*.985)).toFixed(3));for(const e of c.lids)e.setAttribute('opacity',String(Math.max(0,(blink-.78)/.22)));for(const e of c.gaze)e.setAttribute('transform','translate('+(reduced?0:quiet*.7).toFixed(3)+' 0)');
+  const b=court?(clock+1.65)%4.15:(clock+1.4)%5.9;
+  const blink=reduced?0:court?ease(b/.09)-ease((b-.14)/.12):b<.19?Math.sin(b/.19*Math.PI):0;
+  for(const e of c.eyes)e.setAttribute('ry',(Number(e.dataset.radius)*(1-blink*.985)).toFixed(3));for(const e of c.lids)e.setAttribute('opacity',String(Math.max(0,(blink-.78)/.22)));for(const e of c.gaze)e.setAttribute('transform','translate('+(reduced?0:court?glance*3.9:quiet*.7).toFixed(3)+' 0)');
   c.values=go;c.state=state;c.node.dataset.heroMotion=state;
   // Project the actual animated implement into its containing combatant SVG.
   const creator=c.node.closest('#hero-live-preview'),ctool=c.node.querySelector('.panther-weapon');if(creator&&ctool){const glyph=creator.querySelector('.creator-spell-glyph'),space=creator.querySelector('svg'),p=gameHeroWeaponFocus();if(glyph&&space){const m=space.getScreenCTM()?.inverse().multiply(ctool.getScreenCTM()),unrot=new DOMMatrix().translate(267,164).rotate(-9).translate(-267,-164);if(m){const q=new DOMPoint(p.x,p.y).matrixTransform(unrot).matrixTransform(m);glyph.setAttribute('transform','translate('+q.x.toFixed(3)+' '+q.y.toFixed(3)+')')}}}

@@ -1853,6 +1853,45 @@ body[data-academy-view=classic] #home-view .home-choice {
   .court-plaque i {display:none}
   .court-plaque{border-radius:8px;padding:0 8px}
 }
+/* Gold-edged energy gauge beneath the active player's seals. */
+.court-energy {
+  position:relative;display:block;width:100%;min-width:50px;height:8px;
+  margin-top:4px;background:#0c1a30;border:1px solid #cfaa72;border-radius:8px;
+  box-shadow:inset 0 1px 2px #0008;
+}
+.court-energy i {
+  display:block;height:100%;border-radius:inherit;
+  background:linear-gradient(#dbfff6,#51edcf 46%,#15979b);
+  box-shadow:0 0 7px #55ffdf88;
+}
+.court-energy::before {
+  content:'';position:absolute;left:-5px;top:-4px;width:9px;height:14px;
+  background:#ffe088;clip-path:polygon(47% 0,100% 0,58% 41%,95% 41%,15% 100%,39% 55%,0 55%);
+}
+@media(prefers-reduced-motion:no-preference){.court-energy i{transition:width .65s ease}}
+@media(max-width:365px),(max-height:400px){
+  .academy-court .court-profile>span:nth-child(2){display:block;position:absolute;top:100%;left:0}
+  .court-profile :is(strong,small){display:none}
+  .court-energy{min-width:44px;margin-top:2px}
+}
+.court-departure{
+  position:absolute;top:0;width:100%;height:100%;pointer-events:none;background-size:100% 100%;
+}
+.court-departure:after {
+  content:'';position:absolute;inset:0 -10%;
+  background:linear-gradient(90deg,transparent,#fff4caee 8.33%,transparent 17% 83%,#fff4caee 91.67%,transparent);
+}
+.crossing .court-secret {visibility:hidden}
+.crossing .court-view {pointer-events:none}
+.crossing .court-world :is(button,polygon){pointer-events:none}
+.court-crossing-layer {position:absolute;inset:-3.5%;pointer-events:none}
+.court-crossing-layer .court-actor:before {
+  left:-18%;width:136%;height:20%;bottom:-3%;
+  background:radial-gradient(ellipse,#fffce2 2%,#ffdb79ae 30%,#ffe4ac00 70%);
+}
+.court-crossing-layer .court-actor svg {
+  filter:drop-shadow(0 1px 2px #ffeab7) drop-shadow(0 3px 5px #33153d77);
+}
 </style>
 <style id="rally-startup-styles">
 /* No loading overlay without JavaScript; the normal help/fallback stays readable. */
@@ -3320,11 +3359,34 @@ const HeroMotion=(()=>{
   else{if(state==='spell')state='casting';go=reduced?target(state):blend(c.from,target(state),t/(state==='duck'?.16:.32));}
   c.base={...go};const clock=c.clock,quiet=reduced?0:Math.sin(clamp(((clock%9.7)-6.8)/2.9,0,1)*Math.PI),breath=reduced?0:Math.sin(clock*1.15)*.55;
   if(!reduced){go.head+=quiet*1.7;go.shift+=quiet*.85;go.drop+=breath;go['left-wrist']+=Math.sin(clock*.8)*.45;}
+  // Court gestures use the hand joint, so the selected implement stays in
+  // the glove. Eyes lead each head turn and linger before returning.
+  const court = !reduced && c.node.closest('.court-actor,.court-face');
+  let glance = 0;
+  if (court && state==='listening') {
+    const phase = clock % 11;
+    const look = t => ease(t/.32) - ease((t-1.45)/.53);
+    glance = look(phase-1.1) - look(phase-6.35);
+    const turn = look(phase-1.27) - look(phase-6.52);
+    const lift = look(phase-3.48);
+    go.head += turn*6 - lift*3;
+    go.torso += turn*1.8;
+    go.shift += turn*3;
+    go['right-shoulder'] -= lift*6;
+    go['right-elbow'] -= lift*8 + Math.sin(clock*1.6)*2;
+    go['right-wrist'] += lift*5 + Math.sin(clock*1.6-.7)*4;
+  }
   const library=!!c.node.closest('.lib-hero-sprite'),follow=1-Math.exp(-dt/.035);
   if(library&&!reduced){for(const key of ['head','torso','left-shoulder','left-elbow','left-wrist','right-shoulder','right-elbow','right-wrist','drop','shift'])if(Number.isFinite(c.values[key]))go[key]=c.values[key]+(go[key]-c.values[key])*follow;if(c.previousState!==state&&['run','jump'].includes(c.previousState))c.settleUntil=now+150;}
   if(state==='run'){const stride=reduced?0:Math.sin(clock*12.8);go['left-hip']=stride*24;go['right-hip']=-stride*24;go['left-knee']=Math.max(0,-stride)*42;go['right-knee']=-Math.max(0,stride)*42;go['left-ankle']=-go['left-hip']-go['left-knee'];go['right-ankle']=-go['right-hip']-go['right-knee'];go['left-shoulder']=-stride*19;go['right-shoulder']=stride*16;go['left-elbow']=-22-Math.max(0,-stride)*16;go['right-elbow']=-12-Math.max(0,stride)*13;}
   else if(state==='jump'){Object.assign(go,{'left-hip':18,'left-knee':22,'left-ankle':-15,'right-hip':-15,'right-knee':-30,'right-ankle':16});}
   else for(const side of ['left','right']){const ik=legIK(side,go.shift,go.drop);go[side+'-hip']=ik.hip;go[side+'-knee']=ik.knee;go[side+'-ankle']=ik.ankle;}
+  if (court && state==='run') {
+    const stride = Math.sin(clock*12.8);
+    go.drop -= 5*stride*stride;
+    go.head -= stride*2;
+    go['right-wrist'] -= stride*9;
+  }
   if(library&&!reduced&&(state==='run'||state==='jump'||now<(c.settleUntil||0)))for(const side of ['left','right'])for(const part of ['hip','knee','ankle']){const key=side+'-'+part;if(Number.isFinite(c.values[key]))go[key]=c.values[key]+(go[key]-c.values[key])*follow;}c.previousState=state;
   const spread={anticipation:-2,casting:-6,'follow-through':-3,victory:-9,reunion:-9,jump:-10,hit:4,defeat:6,duck:8,shield:-5}[state]||0;
   Object.assign(go,{cape:reduced?0:Math.sin(clock*1.05-.7)*1.25-(go['left-shoulder']||0)*.055,hair:reduced?0:Math.sin(clock*1.4-.5)*.55,'hair-back':go.head*.55+(reduced?0:Math.sin(clock*1.2-.6)*.4),skirt:reduced?0:Math.sin(clock*1.1-.6)*.65+go.torso*.3-go['left-shoulder']*.02,'wing-left':spread+(reduced?0:Math.sin(clock*.95)*1.7),'wing-right':spread+(reduced?0:Math.sin(clock*.95-.45)*1.4),'ear-left':quiet*2.2-go.head*.14,'ear-right':-quiet*1.1+go.head*.1});
@@ -3332,7 +3394,9 @@ const HeroMotion=(()=>{
 
   go['torso-back']=go.torso;
   for(const e of c.joints){const key=e.dataset.hj,p=e.dataset.pivot.split(',').map(Number),shift=key==='torso'||key==='torso-back'||key.endsWith('-hip')?'translate('+go.shift.toFixed(3)+' '+go.drop.toFixed(3)+') ':'';e.setAttribute('transform',shift+'rotate('+(go[key]||0).toFixed(3)+' '+p.join(' ')+')');}
-  const b=(clock+1.4)%5.9,blink=reduced?0:b<.19?Math.sin(b/.19*Math.PI):0;for(const e of c.eyes)e.setAttribute('ry',(Number(e.dataset.radius)*(1-blink*.985)).toFixed(3));for(const e of c.lids)e.setAttribute('opacity',String(Math.max(0,(blink-.78)/.22)));for(const e of c.gaze)e.setAttribute('transform','translate('+(reduced?0:quiet*.7).toFixed(3)+' 0)');
+  const b=court?(clock+1.65)%4.15:(clock+1.4)%5.9;
+  const blink=reduced?0:court?ease(b/.09)-ease((b-.14)/.12):b<.19?Math.sin(b/.19*Math.PI):0;
+  for(const e of c.eyes)e.setAttribute('ry',(Number(e.dataset.radius)*(1-blink*.985)).toFixed(3));for(const e of c.lids)e.setAttribute('opacity',String(Math.max(0,(blink-.78)/.22)));for(const e of c.gaze)e.setAttribute('transform','translate('+(reduced?0:court?glance*3.9:quiet*.7).toFixed(3)+' 0)');
   c.values=go;c.state=state;c.node.dataset.heroMotion=state;
   // Project the actual animated implement into its containing combatant SVG.
   const creator=c.node.closest('#hero-live-preview'),ctool=c.node.querySelector('.panther-weapon');if(creator&&ctool){const glyph=creator.querySelector('.creator-spell-glyph'),space=creator.querySelector('svg'),p=gameHeroWeaponFocus();if(glyph&&space){const m=space.getScreenCTM()?.inverse().multiply(ctool.getScreenCTM()),unrot=new DOMMatrix().translate(267,164).rotate(-9).translate(-267,-164);if(m){const q=new DOMPoint(p.x,p.y).matrixTransform(unrot).matrixTransform(m);glyph.setAttribute('transform','translate('+q.x.toFixed(3)+' '+q.y.toFixed(3)+')')}}}
@@ -5813,24 +5877,69 @@ function academyEffects(canvas) {
     ctx.restore();
   }
 
+  // Trace a curved sheet over each painted lip. Short bright crests
+  // accelerate down it, widening as the water breaks into spray.
   function waterfall(x, y, span, drop) {
-    // Broken strands gather speed at the foot of the fall.
-    ctx.strokeStyle = '#d8ffff';
-    ctx.lineWidth = unit;
-    for (let i = 0; i < 12; i++) {
-      const t = (time * (1.1 + .14 * (i % 4)) + i * .618) % 1;
-      const px = x + span * (.4 * Math.sin(i * 5) + .02 * Math.cos(time + i));
-      ctx.globalAlpha = .48 * Math.sin(Math.PI * t);
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.lineCap = 'round';
+    const sheet = ctx.createLinearGradient(0,0,0,drop);
+    sheet.addColorStop(0,'#edffff');
+    sheet.addColorStop(.38,'#70e0ff');
+    sheet.addColorStop(1,'#ffffff');
+    ctx.strokeStyle = sheet;
+    const lanes = Math.max(7, Math.min(21,Math.round(span/unit*.52)));
+    for (let i=0; i<lanes; i++) {
+      const lane = (i+.5)/lanes-.5;
+      const phase = (time*(1.07+.23*Math.sin(i*17)) + i*.618) % 1;
+      const head = phase*phase;
+      const tail = Math.max(0,head-.04-.29*phase);
+      const start = lane*span + Math.sin(i*9+time*3)*unit*.5;
+      const drift = span*(lane*.2+.035*Math.sin(i*5+time*4));
+      ctx.lineWidth = span/lanes*1.25;
+      ctx.globalAlpha = .14+.06*Math.sin(i+time*5);
       ctx.beginPath();
-      ctx.moveTo(px, y + drop * t * t);
-      ctx.lineTo(px, y + drop * Math.min(1, t * t + .13 * t));
+      ctx.moveTo(start,0);
+      ctx.quadraticCurveTo(start+drift,drop*.2,start+drift,drop);
+      ctx.stroke();
+      ctx.lineWidth = unit*(.8+phase);
+      ctx.globalAlpha = .86*Math.sin(Math.PI*phase);
+      ctx.beginPath();
+      ctx.moveTo(start+drift*Math.sqrt(tail),tail*drop);
+      ctx.lineTo(start+drift*phase,head*drop);
       ctx.stroke();
     }
-    for (let i = 0; i < 5; i++) {
-      const t = (time * .63 + i * .2) % 1;
-      light(mist, x + span * .42 * Math.cos(i * 3), y + drop - span * .42 * t,
-        span * (.28 + .24 * t), .22 * Math.sin(Math.PI * t));
+    for (let i=0; i<10; i++) {
+      const t = (time*.88+i*.37)%1;
+      const dx = span*Math.sin(i*13)*(.36+t*.32);
+      light(mist,dx,drop-span*.28*t,span*(.16+.21*t),.36*Math.sin(Math.PI*t));
+      ctx.globalAlpha = .75*(1-t);
+      ctx.fillStyle = '#e4ffff';
+      ctx.beginPath();
+      ctx.arc(dx,drop-span*.62*t*(1-t),unit*(1-t*.8),0,tau);
+      ctx.fill();
     }
+    ctx.restore();
+  }
+
+  function pool(x,y,rx,ry) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.lineCap='round';
+    for (let i=0;i<24;i++) {
+      const t=(i*.618+time*(.46+.09*Math.cos(i)))%1;
+      const dx=Math.sin(i*17+time*.29)*rx*.84;
+      const dy=(t*2-1)*ry*Math.sqrt(1-(dx/rx)**2);
+      const glint=Math.sin(t*Math.PI)**2;
+      ctx.globalAlpha=glint*(.48+.29*Math.cos(time*5+i));
+      ctx.strokeStyle=i%5?'#bfffff':'#fff3b2';
+      ctx.lineWidth=unit*1.35;
+      ctx.beginPath();
+      ctx.moveTo(dx,dy);
+      ctx.lineTo(dx+rx*.2*glint,dy-unit*.55);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   function draw() {
@@ -5851,6 +5960,9 @@ function academyEffects(canvas) {
     }
     for (const [x, y, span, drop] of scene.falls || []) {
       waterfall(x * width / 100, y * height / 100, span * width / 100, drop * height / 100);
+    }
+    for (const [x,y,rx,ry] of scene.pools || []) {
+      pool(x*width/100,y*height/100,rx*width/100,ry*height/100);
     }
     index = 0;
     for (const [x, y] of scene.butterflies || []) {
@@ -5974,7 +6086,8 @@ function academyPlan(field, portrait) {
       '62,60 77,53 99,55 99,73 67,74'
     ],
     lights: [[26,32],[35,31],[66,31],[75,32],[30,39],[70,39],[19,50],[82,51],[37,56],[62,56],[26,71],[70,70]],
-    falls: [[51,25,3,2],[50,31,3,3],[50,79,9,6],[55,75,6,3]],
+    falls: [[51,25,3,2],[50,31,3,3],[14,38,3,2],[87,39,3,2],[54,75,6,3],[50,79,7,5],[43,81,2,3],[57,81,2,3]],
+    pools: [[50,87,8,2.6],[50,94,10,4],[50,35,3,1.5]],
     butterflies: [[16,61],[79,46],[46,89]],
     secret: [51,85]
   };
@@ -5996,7 +6109,8 @@ function academyPlan(field, portrait) {
       '70,53 88,42 99,51 99,80 74,79 69,68'
     ],
     lights: [[26,29],[32,29],[68,29],[75,30],[36,43],[64,43],[41,56],[60,56],[26,72],[31,71],[70,71],[76,72]],
-    falls: [[17,41,2,4],[50,33,2,4],[85,43,2,4],[55,79,4,5],[52,85,5,8]],
+    falls: [[17,41,2,3],[45,27,1.5,3],[50,34,2,3],[85,43,2,3],[55,79.5,4,4],[52.5,84,4.6,8.5],[48,88,1.8,4],[57,88,1.8,4]],
+    pools: [[52,96,6,3.2],[50,37.7,3,1]],
     butterflies: [[36,76],[66,25],[13,48]],
     secret: [51,83]
   };
@@ -6020,7 +6134,8 @@ function academyPlan(field, portrait) {
       '65,70 73,63 96,59 99,77 67,77'
     ],
     lights: [[41,25],[57,25],[46,30],[54,30],[40,42],[60,42],[20,43],[30,43],[74,42],[84,42],[20,56],[80,56],[39,78],[62,78]],
-    falls: [[11,29,4,5],[89,27,4,5],[65,32,3,2],[11,61,4,4],[20,83,8,6],[83,83,6,6]],
+    falls: [[11,29,4,4],[89,27,4,3],[65,32,3,2],[11,61,4,3],[55,67,4,3],[52,71,4,2],[18,83,7,5],[83,83,6,5]],
+    pools: [[50,46,5,1.8],[51,75,6,1.4],[54,85,6,2.4],[50,91,11,2.7]],
     smoke: [[86,32]],
     butterflies: [[60,59],[38,38],[11,72]],
     secret: [50,79]
@@ -6046,7 +6161,8 @@ function academyPlan(field, portrait) {
       '69,60 76,54 79,45 96,33 99,71 74,71'
     ],
     lights: [[21,35],[28.5,35],[46,30],[55,30],[73.5,32],[80.4,32],[31,41],[70.4,41],[46,45],[54.5,45],[42,56],[58,56],[7.5,58],[30.5,58],[80,61],[91.5,61],[36,69],[65,69],[38,80],[60,80]],
-    falls: [[6,39,2.6,9],[15,77,2,9],[51.5,54,3,3],[90,76,3,8],[81.7,84,3,10]],
+    falls: [[6,39,2.6,9],[15,77,2,9],[43,42,1.5,4],[51.5,54,3,3],[90,76,3,8],[81.7,84,3,10]],
+    pools: [[51,50,2,1.6],[52,57,3,.6]],
     smoke: [[82.7,11]],
     butterflies: [[39,62],[59,79],[69,40],[18,79]],
     secret: [51.5,52]
@@ -6109,6 +6225,16 @@ function academyTrails(plan) {
   return {route,tracks,plaza,nearest,distance};
 }
 // Descriptions and names stay live in the DOM, including on the WebGL fallback.
+function academyEnergy(attempts, now) {
+  let latest = -Infinity;
+  for (const attempt of attempts) {
+    if (attempt.outcome !== 'correct') continue;
+    const stamp = Date.parse(attempt.answeredAt);
+    if (stamp <= now) latest = Math.max(latest, stamp);
+  }
+  return Math.max(0, Math.round(100 * (1 - (now - latest) / 86400000)));
+}
+
 function mountAcademyCourt(home) {
   const byId = id => document.getElementById(id);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -6157,7 +6283,7 @@ function mountAcademyCourt(home) {
     </div>
     <div class="court-hud">
       <button type="button" class="court-profile" aria-label="Customize hero">
-        <span class="court-face"></span><span><strong></strong><small></small></span>
+        <span class="court-face"></span><span><strong></strong><small></small><span class="court-energy" aria-hidden="true"><i></i></span></span>
       </button>
       <h1 class="court-name"></h1>
       <div class="court-tools">
@@ -6202,10 +6328,22 @@ function mountAcademyCourt(home) {
   let noticeTimer;
   const held = new Set();
 
+  const energy = find('.court-energy');
+  let energyTimer, profileAttempts;
+  const energyHelp = 'A correct solo answer fills your energy. It fades over 24 hours and never limits play.';
+  function refreshEnergy() {
+    const level = academyEnergy(profileAttempts, Date.now());
+    energy.firstElementChild.style.width = level+'%';
+    const label = 'Hero energy '+level+'%. '+energyHelp;
+    portraitButton.title = label;
+    portraitButton.setAttribute('aria-description', label);
+  }
   function refreshHero() {
+    profileAttempts = RallyLearning.snapshot().attempts;
     actor.innerHTML = '<svg viewBox="-35 0 390 425">'+renderGameHero(avatarLook,{idPrefix:'court-hero',pose:'idle'})+'</svg>';
     find('.court-face').innerHTML = '<svg viewBox="72 43 174 174" aria-hidden="true">'+renderGameHero(avatarLook,{idPrefix:'court-portrait',pose:'idle'})+'</svg>';
     find('.court-profile strong').textContent = heroName;
+    refreshEnergy();
     const count = questProgress+' / '+LANDS.length+' seals';
     portraitButton.setAttribute('aria-label','Customize '+heroName+', '+count);
     if (find('.court-profile small').textContent !== count) find('.court-profile small').textContent = count;
@@ -6252,7 +6390,9 @@ function mountAcademyCourt(home) {
   const classicLink = document.createElement('a');
   classicLink.href = '#classic';
   classicLink.textContent = 'Use classic menu';
-  settings.append(help,classicLink);
+  const energyNote = document.createElement('p');
+  energyNote.textContent = energyHelp;
+  settings.append(help,energyNote,classicLink);
   const courtyardLink = document.createElement('a');
   courtyardLink.href = '#courtyard';
   courtyardLink.textContent = 'Explore the courtyard';
@@ -6330,7 +6470,19 @@ function mountAcademyCourt(home) {
     node.style.left = x+'%';
     node.style.top = y+'%';
   }
+  let crossing;
+  function endCrossing() {
+    if (!crossing) return;
+    for (const animation of crossing.animations) animation.cancel();
+    world.insertBefore(actor,secret);
+    crossing.layer.remove();
+    crossing.backdrop.remove();
+    crossing = null;
+    actor.classList.remove('walking');
+    court.classList.remove('crossing');
+  }
   function stop() {
+    endCrossing();
     cancelAnimationFrame(frame);
     frame = 0;
     path = [];
@@ -6397,8 +6549,42 @@ function mountAcademyCourt(home) {
     render();
   }
   wing.onclick = () => {
+    if (crossing) return;
+    const direction = field ? -1 : 1;
+    const origin = actor.getBoundingClientRect();
+    const painting = world.style.backgroundImage;
     field = !field;
     chooseScene();
+    actor.classList.toggle('west',direction < 0);
+    if (!awake || reduced.matches || !world.animate) return;
+
+    // Keep the live rig on a separate camera layer. Layout updates can
+    // lag behind the compositor on phones, especially during image decode.
+    const backdrop = document.createElement('div');
+    backdrop.className = 'court-departure';
+    backdrop.style.backgroundImage = painting;
+    backdrop.style.left = -100*direction+'%';
+    world.insertBefore(backdrop,actor);
+    const layer = document.createElement('div');
+    layer.className = 'court-crossing-layer';
+    view.append(layer);
+    layer.append(actor);
+    const destination = actor.getBoundingClientRect();
+    const dx = origin.left - destination.left, dy = origin.bottom - destination.bottom;
+    actor.classList.add('walking');
+    court.classList.add('crossing');
+    const timing = {duration:1100,easing:'cubic-bezier(.36,.08,.35,1)'};
+    const pan = world.animate([{transform:'translateX('+direction*100+'%)'},
+      {transform:'translateX(0)'}],timing);
+    const steps = layer.animate([
+      {transform:'translate('+dx+'px,'+dy+'px)'},
+      {transform:'translate('+(dx*.8+direction*width*.06)+'px,'+(dy*.8-8)+'px)',offset:.2},
+      {transform:'translate('+(dx*.23-direction*width*.052)+'px,'+(dy*.23-8)+'px)',offset:.77},
+      {transform:'translate(0,0)'}
+    ],timing);
+    const reveal = doors.animate([{opacity:0},{opacity:0,offset:.68},{opacity:1}],timing);
+    crossing = {backdrop,layer,animations:[pan,steps,reveal]};
+    pan.onfinish = () => { if (crossing?.backdrop === backdrop) endCrossing(); };
   };
   portrait.addEventListener('change',chooseScene);
 
@@ -6559,7 +6745,9 @@ function mountAcademyCourt(home) {
     awake=active;
     effects?.setActive(active);
     if (!home.hidden && home.classList.contains('home-choice-open') && settings.open) settings.close();
+    clearInterval(energyTimer);
     if (!active) {stop();return;}
+    energyTimer = setInterval(refreshEnergy, 60000);
     refreshHero();
     resize();
     if (document.activeElement===document.body) view.focus({preventScroll:true});
@@ -6568,7 +6756,7 @@ function mountAcademyCourt(home) {
   new MutationObserver(()=>{if(settings.open && home.classList.contains('home-choice-open'))settings.close();})
     .observe(home,{attributes:true,attributeFilter:['class']});
   document.addEventListener('visibilitychange',sync);
-  reduced.addEventListener('change',()=>{yaw=pitch=0;render();});
+  reduced.addEventListener('change',()=>{endCrossing();yaw=pitch=0;render();});
   // Both entry points keep the same game, profile and activity handlers.
   // A bookmarked classic menu doesn't allocate either canvas or fetch the world.
   function setHomeLayout(classic) {

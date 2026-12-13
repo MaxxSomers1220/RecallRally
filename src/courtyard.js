@@ -1,4 +1,14 @@
 // Descriptions and names stay live in the DOM, including on the WebGL fallback.
+function academyEnergy(attempts, now) {
+  let latest = -Infinity;
+  for (const attempt of attempts) {
+    if (attempt.outcome !== 'correct') continue;
+    const stamp = Date.parse(attempt.answeredAt);
+    if (stamp <= now) latest = Math.max(latest, stamp);
+  }
+  return Math.max(0, Math.round(100 * (1 - (now - latest) / 86400000)));
+}
+
 function mountAcademyCourt(home) {
   const byId = id => document.getElementById(id);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -47,7 +57,7 @@ function mountAcademyCourt(home) {
     </div>
     <div class="court-hud">
       <button type="button" class="court-profile" aria-label="Customize hero">
-        <span class="court-face"></span><span><strong></strong><small></small></span>
+        <span class="court-face"></span><span><strong></strong><small></small><span class="court-energy" aria-hidden="true"><i></i></span></span>
       </button>
       <h1 class="court-name"></h1>
       <div class="court-tools">
@@ -92,10 +102,22 @@ function mountAcademyCourt(home) {
   let noticeTimer;
   const held = new Set();
 
+  const energy = find('.court-energy');
+  let energyTimer, profileAttempts;
+  const energyHelp = 'A correct solo answer fills your energy. It fades over 24 hours and never limits play.';
+  function refreshEnergy() {
+    const level = academyEnergy(profileAttempts, Date.now());
+    energy.firstElementChild.style.width = level+'%';
+    const label = 'Hero energy '+level+'%. '+energyHelp;
+    portraitButton.title = label;
+    portraitButton.setAttribute('aria-description', label);
+  }
   function refreshHero() {
+    profileAttempts = RallyLearning.snapshot().attempts;
     actor.innerHTML = '<svg viewBox="-35 0 390 425">'+renderGameHero(avatarLook,{idPrefix:'court-hero',pose:'idle'})+'</svg>';
     find('.court-face').innerHTML = '<svg viewBox="72 43 174 174" aria-hidden="true">'+renderGameHero(avatarLook,{idPrefix:'court-portrait',pose:'idle'})+'</svg>';
     find('.court-profile strong').textContent = heroName;
+    refreshEnergy();
     const count = questProgress+' / '+LANDS.length+' seals';
     portraitButton.setAttribute('aria-label','Customize '+heroName+', '+count);
     if (find('.court-profile small').textContent !== count) find('.court-profile small').textContent = count;
@@ -142,7 +164,9 @@ function mountAcademyCourt(home) {
   const classicLink = document.createElement('a');
   classicLink.href = '#classic';
   classicLink.textContent = 'Use classic menu';
-  settings.append(help,classicLink);
+  const energyNote = document.createElement('p');
+  energyNote.textContent = energyHelp;
+  settings.append(help,energyNote,classicLink);
   const courtyardLink = document.createElement('a');
   courtyardLink.href = '#courtyard';
   courtyardLink.textContent = 'Explore the courtyard';
@@ -220,7 +244,19 @@ function mountAcademyCourt(home) {
     node.style.left = x+'%';
     node.style.top = y+'%';
   }
+  let crossing;
+  function endCrossing() {
+    if (!crossing) return;
+    for (const animation of crossing.animations) animation.cancel();
+    world.insertBefore(actor,secret);
+    crossing.layer.remove();
+    crossing.backdrop.remove();
+    crossing = null;
+    actor.classList.remove('walking');
+    court.classList.remove('crossing');
+  }
   function stop() {
+    endCrossing();
     cancelAnimationFrame(frame);
     frame = 0;
     path = [];
@@ -287,8 +323,42 @@ function mountAcademyCourt(home) {
     render();
   }
   wing.onclick = () => {
+    if (crossing) return;
+    const direction = field ? -1 : 1;
+    const origin = actor.getBoundingClientRect();
+    const painting = world.style.backgroundImage;
     field = !field;
     chooseScene();
+    actor.classList.toggle('west',direction < 0);
+    if (!awake || reduced.matches || !world.animate) return;
+
+    // Keep the live rig on a separate camera layer. Layout updates can
+    // lag behind the compositor on phones, especially during image decode.
+    const backdrop = document.createElement('div');
+    backdrop.className = 'court-departure';
+    backdrop.style.backgroundImage = painting;
+    backdrop.style.left = -100*direction+'%';
+    world.insertBefore(backdrop,actor);
+    const layer = document.createElement('div');
+    layer.className = 'court-crossing-layer';
+    view.append(layer);
+    layer.append(actor);
+    const destination = actor.getBoundingClientRect();
+    const dx = origin.left - destination.left, dy = origin.bottom - destination.bottom;
+    actor.classList.add('walking');
+    court.classList.add('crossing');
+    const timing = {duration:1100,easing:'cubic-bezier(.36,.08,.35,1)'};
+    const pan = world.animate([{transform:'translateX('+direction*100+'%)'},
+      {transform:'translateX(0)'}],timing);
+    const steps = layer.animate([
+      {transform:'translate('+dx+'px,'+dy+'px)'},
+      {transform:'translate('+(dx*.8+direction*width*.06)+'px,'+(dy*.8-8)+'px)',offset:.2},
+      {transform:'translate('+(dx*.23-direction*width*.052)+'px,'+(dy*.23-8)+'px)',offset:.77},
+      {transform:'translate(0,0)'}
+    ],timing);
+    const reveal = doors.animate([{opacity:0},{opacity:0,offset:.68},{opacity:1}],timing);
+    crossing = {backdrop,layer,animations:[pan,steps,reveal]};
+    pan.onfinish = () => { if (crossing?.backdrop === backdrop) endCrossing(); };
   };
   portrait.addEventListener('change',chooseScene);
 
@@ -449,7 +519,9 @@ function mountAcademyCourt(home) {
     awake=active;
     effects?.setActive(active);
     if (!home.hidden && home.classList.contains('home-choice-open') && settings.open) settings.close();
+    clearInterval(energyTimer);
     if (!active) {stop();return;}
+    energyTimer = setInterval(refreshEnergy, 60000);
     refreshHero();
     resize();
     if (document.activeElement===document.body) view.focus({preventScroll:true});
@@ -458,7 +530,7 @@ function mountAcademyCourt(home) {
   new MutationObserver(()=>{if(settings.open && home.classList.contains('home-choice-open'))settings.close();})
     .observe(home,{attributes:true,attributeFilter:['class']});
   document.addEventListener('visibilitychange',sync);
-  reduced.addEventListener('change',()=>{yaw=pitch=0;render();});
+  reduced.addEventListener('change',()=>{endCrossing();yaw=pitch=0;render();});
   // Both entry points keep the same game, profile and activity handlers.
   // A bookmarked classic menu doesn't allocate either canvas or fetch the world.
   function setHomeLayout(classic) {

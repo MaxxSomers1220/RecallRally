@@ -56,3 +56,15 @@ for (const field of [false, true]) {
     console.log('PASS', plan.image, 'geometry, paths, reversals, corner taps and entrances');
   }
 }
+
+const academyEnergy = vm.runInNewContext(
+  fs.readFileSync(path.join(__dirname,'..','src','courtyard.js'),'utf8') + '\nacademyEnergy');
+const now = Date.UTC(2026, 0, 2);
+const attempt = (hours, outcome='correct') => ({
+  outcome, answeredAt:new Date(now-hours*3600000).toISOString()
+});
+assert.equal(academyEnergy([],now),0);
+assert.equal(academyEnergy([attempt(0)],now),100);
+assert.equal(academyEnergy([attempt(12),attempt(0,'incorrect'),attempt(18)],now),50);
+assert.equal(academyEnergy([attempt(30),attempt(-1),attempt(0,'passed')],now),0);
+console.log('PASS energy reflects the most recent correct answer within 24 hours');
