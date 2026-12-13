@@ -282,13 +282,19 @@ function workshopRoutes(root) {
   .atlas .sea-view-picker [data-sea-all]{margin-left:auto}
   .atlas .sea-globe-table{position:relative;overflow:hidden;isolation:isolate;border:1px solid #628a96;border-radius:12px;background:#102735;box-shadow:0 4px 11px #15242b47}
   .atlas .sea-globe{display:block;width:100%;height:auto;touch-action:none;cursor:grab;min-width:0}
-  @media(min-width:751px) and (orientation:landscape){.atlas .sea-globe{width:min(100%,65dvh);margin-inline:auto}}
+  @media(min-width:751px) and (orientation:landscape){.atlas .sea-globe-table{width:min(100%,65dvh);margin-inline:auto}}
   .atlas .atlas-titleline h3{scroll-margin-top:80px}
   .atlas .sea-globe:active{cursor:grabbing}
   .atlas .sea-globe:focus-visible{outline-offset:-4px}
   .atlas .sea-globe-plate{position:absolute;pointer-events:none;top:8px;left:8px;padding:.35em .55em;border:1px solid #a1a3a680;border-radius:5px;background:#102b37;color:#e9d1a1;font:bold clamp(8px,1.12vw,11px) Georgia,serif;letter-spacing:.10em}
   .atlas .sea-compass{position:absolute;pointer-events:none;bottom:9px;right:9px;display:grid;place-items:center;width:27px;height:27px;border:1px solid #a8aaad;border-radius:50%;color:#f6d49a;background:#163b48;font:800 12px Georgia,serif}
   .atlas .sea-turnbar{margin:.55rem 0 .22rem;justify-content:center}
+  .atlas .sea-zoom{display:flex;align-items:center;background:#143c4a;color:#ffe4ac;border-radius:10px;box-shadow:inset 0 0 0 1px #987c4b}
+  .atlas .sea-zoom button{background:transparent;border:none;color:inherit;font:600 1.3rem system-ui}
+  .atlas .sea-zoom button:hover:not(:disabled){background:#ffffff20}
+  .atlas .sea-zoom button:disabled{opacity:.43;cursor:default}
+  .atlas .sea-zoom output{width:3.5em;text-align:center;font:700 .85rem system-ui;font-variant-numeric:tabular-nums}
+  .atlas .sea-directions{display:flex;gap:6px}
   .atlas .sea-help,.atlas .sea-source-note{font-size:.79rem;line-height:1.42;color:#3f5960;margin:.33rem 0}
   .atlas .sea-manifest{padding:.65rem .7rem;border-radius:10px;background:#e8efdf;color:#163c44;border:1px solid #adbf9e;min-width:0}
   .atlas .sea-manifest h4{margin:0 0 .3rem;font-size:1.16rem}
@@ -499,7 +505,9 @@ function workshopRoutes(root) {
   const seaColors=['#fff3bf','#ff816f','#55e1fa','#ffd159','#d3aaff','#8be7a3','#ffacd8','#c2dd53'];
   const seaDefault=[-30,22];
   let seaView='globe',seaCamera=seaDefault.slice(),seaDrag=null,seaDrawFrame=0,seaLand=null,seaSurface=null,seaHit=[];
-  const rad=Math.PI/180,seaSize=360;
+  const rad=Math.PI/180,seaRadius=183,seaMax=5,seaX=340,seaY=213,textureWidth=3072;
+  let seaZoom=1;
+  const seaPointers=new Map();
   const wrap=lon=>((lon+180)%360+360)%360-180;
   const shipModel=voyages.map(v=>v.legs.map((via,i)=>[v.stops[i].slice(1,3),...via,v.stops[i+1].slice(1,3)]));
   function geoVector(lon,lat) {
@@ -538,13 +546,18 @@ function workshopRoutes(root) {
       <div class="sea-globe-shell" ${seaView==='globe'?'':'hidden'}>
         <div class="sea-globe-table">
           <div class="sea-globe-plate" aria-hidden="true">✦ THE NAVIGATOR’S GLOBE</div>
-          <canvas class="sea-globe" width="680" height="445" tabindex="0" aria-label="Rotatable three-dimensional globe. Choose a ship voyage using the list or the dropdown." aria-describedby="rr-sea-help">The voyage list and flat map work without the globe.</canvas>
+          <canvas class="sea-globe" width="680" height="445" tabindex="0" aria-label="Interactive globe. Use plus and minus to zoom, arrows to turn and Home to reset. Choose a ship voyage using the list or the dropdown." aria-describedby="rr-sea-help">The voyage list and flat map work without the globe.</canvas>
           <div class="sea-compass" aria-hidden="true">N</div>
         </div>
-        <div class="sea-turnbar" role="group" aria-label="Rotate the globe">
-          <button type="button" data-sea-turn="left" aria-label="Turn globe left">←</button><button type="button" data-sea-turn="right" aria-label="Turn globe right">→</button><button type="button" data-sea-turn="up" aria-label="Tilt globe up">↑</button><button type="button" data-sea-turn="down" aria-label="Tilt globe down">↓</button><button type="button" data-sea-turn="reset">Reset view</button>
+        <div class="sea-turnbar" role="group" aria-label="Globe controls">
+          <div class="sea-zoom">
+            <button type="button" data-sea-turn="out" aria-label="Zoom out">−</button>
+            <output aria-label="Globe zoom"></output>
+            <button type="button" data-sea-turn="in" aria-label="Zoom in">+</button>
+          </div><div class="sea-directions">
+          <button type="button" data-sea-turn="left" aria-label="Turn globe left">←</button><button type="button" data-sea-turn="right" aria-label="Turn globe right">→</button><button type="button" data-sea-turn="up" aria-label="Tilt globe up">↑</button><button type="button" data-sea-turn="down" aria-label="Tilt globe down">↓</button></div><button type="button" data-sea-turn="reset">Reset view</button>
         </div>
-        <p class="sea-help" id="rr-sea-help">${allSea()?'Drag to turn the globe. Tap a colored course, or choose a voyage from the list. Turn it to see the far side.':'Drag to turn, or use the arrow buttons. Tap a numbered stop to open its log.'} Approximate courses, not navigation charts.</p>
+        <p class="sea-help" id="rr-sea-help">Pinch, scroll or use + and − to zoom. Drag to turn. ${allSea()?'Tap a colored course to open a voyage.':'Tap a numbered stop to open its log.'} Routes are approximate.</p>
       </div>`;
   }
   function seaOverviewFlat() {
@@ -555,36 +568,41 @@ function workshopRoutes(root) {
   }
   function setupSeaTexture() {
     if(seaLand)return;
-    const t=document.createElement('canvas');t.width=1024;t.height=512;
+    const t=document.createElement('canvas');t.width=textureWidth;t.height=textureWidth/2;
     const tc=t.getContext('2d',{willReadFrequently:true});
     if(!tc||typeof Path2D!=='function')return;
     tc.setTransform(t.width/360,0,0,t.height/180,0,t.height*5/180);
     tc.fillStyle='#fff';tc.fill(new Path2D(land));
-    seaLand=tc.getImageData(0,0,t.width,t.height).data;
-    const cap=document.createElement('canvas');cap.width=cap.height=seaSize;
+    // Retain just the coverage channel of the high-resolution coastlines.
+    const rgba=tc.getImageData(0,0,t.width,t.height).data;
+    seaLand=new Uint8Array(t.width*t.height);
+    for(let i=0;i<seaLand.length;i++)seaLand[i]=rgba[4*i+3];
+    const cap=document.createElement('canvas');cap.width=680;cap.height=445;
     const cc=cap.getContext('2d');if(!cc){seaLand=null;return;}
-    const pixels=cc.createImageData(seaSize,seaSize),coords=[];
-    for(let j=0;j<seaSize;j++)for(let i=0;i<seaSize;i++) {
-      const x=(i+.5)/seaSize*2-1,y=1-(j+.5)/seaSize*2;
-      const radius=x*x+y*y;if(radius>=1)continue;
-      const z=Math.sqrt(1-radius),light=Math.max(0,x*-.42+y*.52+z*.70),index=(j*seaSize+i)*4;
-      coords.push([x,y,z,index,light]);
-    }
-    seaSurface={cap,cc,pixels,coords};
+    seaSurface={cap,cc,pixels:cc.createImageData(cap.width,cap.height)};
   }
-  function shadeSea(lon,lat) {
-    const {cc,pixels,coords}=seaSurface,d=pixels.data;
+  function shadeSea(lon,lat,R) {
+    const {cap,cc,pixels}=seaSurface,d=pixels.data;
     const a=lon*rad,b=lat*rad,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
-    for(const [x,y,z,index,light] of coords) {
+    // Sample only the visible hemisphere in screen pixels, even at maximum zoom.
+    d.fill(0);
+    for(let j=0;j<cap.height;j++){
+     const y=(seaY-j-.5)/R,remaining=1-y*y;
+     if(remaining<=0)continue;
+     const span=Math.sqrt(remaining)*R;
+     for(let i=Math.max(0,Math.ceil(seaX-span-.5));i<Math.min(cap.width,seaX+span-.5);i++){
+      const x=(i+.5-seaX)/R,z=Math.sqrt(Math.max(0,remaining-x*x));
+      const index=(j*cap.width+i)*4,light=Math.max(0,x*-.42+y*.52+z*.70);
       const north=y*cb+z*sb,front=z*cb-y*sb;
-      const lonIndex=(Math.floor((Math.atan2(x*ca+front*sa,front*ca-x*sa)/Math.PI+1)*512)+1024)%1024;
-      const latIndex=Math.min(511,Math.max(0,Math.floor((.5-Math.asin(Math.max(-1,Math.min(1,north)))/Math.PI)*512)));
-      const mix=seaLand[(latIndex*1024+lonIndex)*4+3]/255;
+      const lonIndex=Math.floor((Math.atan2(x*ca+front*sa,front*ca-x*sa)/Math.PI+1)*textureWidth/2)%textureWidth;
+      const latIndex=clamp(Math.floor((.5-Math.asin(clamp(north,-1,1))/Math.PI)*textureWidth/2),0,textureWidth/2-1);
+      const mix=seaLand[latIndex*textureWidth+lonIndex]/255;
       const rim=(1-z)**3;
       d[index]=14+light*30+mix*(85+light*50)+rim*18;
       d[index+1]=38+light*68+mix*(39+light*12)+rim*24;
       d[index+2]=66+light*65+mix*(6-light*40)+rim*30;
       d[index+3]=255;
+     }
     }
     cc.putImageData(pixels,0,0);
   }
@@ -598,7 +616,12 @@ function workshopRoutes(root) {
     if(mode!=='sea'||seaView!=='globe'||!canvas)return;
     const ctx=canvas.getContext('2d');setupSeaTexture();
     if(!ctx||!seaSurface){setSeaView('flat');return;}
-    const w=canvas.width,h=canvas.height,cx=w/2,cy=213,R=183;
+    const w=canvas.width,h=canvas.height,cx=seaX,cy=seaY,R=seaRadius*seaZoom;
+    const label=local('.sea-zoom output'),scale=Number(seaZoom.toFixed(2))+'×';
+    if(label.value!==scale)label.value=scale;
+    local('[data-sea-turn="out"]').disabled=seaZoom<=1;
+    local('[data-sea-turn="in"]').disabled=seaZoom>=seaMax;
+    canvas.dataset.seaZoom=String(seaZoom);
     const [lon,lat]=seaCamera;
     canvas.dataset.seaCamera=seaCamera.map(v=>v.toFixed(2)).join(',');
     canvas.dataset.seaVisible=allSea()?'all':String(choices.sea);
@@ -610,8 +633,8 @@ function workshopRoutes(root) {
     const halo=ctx.createRadialGradient(cx,cy,90,cx,cy,234);halo.addColorStop(0,'#4acadd58');halo.addColorStop(1,'#4acadd00');ctx.fillStyle=halo;ctx.fillRect(88,0,504,h);
     ctx.beginPath();ctx.arc(cx,cy,R+7,0,Math.PI*2);ctx.strokeStyle='#9bc9b889';ctx.lineWidth=1;ctx.stroke();
     ctx.beginPath();ctx.arc(cx,cy,R+13,0,Math.PI*2);ctx.strokeStyle='#d9b47b5f';ctx.stroke();
-    shadeSea(lon,lat);
-    ctx.drawImage(seaSurface.cap,cx-R,cy-R,R*2,R*2);
+    shadeSea(lon,lat,R);
+    ctx.drawImage(seaSurface.cap,0,0);
     const project=p=>{const q=seaProject(p,lon,lat);return [cx+q[0]*R,cy-q[1]*R,q[2]];};
     const track=(points,hit,paint,width,alpha=1)=>{
       ctx.beginPath();let prev=null;
@@ -654,19 +677,24 @@ function workshopRoutes(root) {
   function scheduleSea() { if(!seaDrawFrame)seaDrawFrame=requestAnimationFrame(drawSeaGlobe); }
   function centerSea(stop,force) {
     const p=geoVector(stop[1],stop[2]);
-    if(force||seaProject(p,...seaCamera)[2]<.25)seaCamera=[wrap(stop[1]),clamp(stop[2],-78,78)];
+    const [x,y,z]=seaProject(p,...seaCamera),radius=seaRadius*seaZoom;
+    if(force||z<.25||Math.abs(x)*radius>seaX-30||Math.abs(y)*radius>seaY-40)seaCamera=[wrap(stop[1]),clamp(stop[2],-78,78)];
   }
   function seaTurn(key) {
+    if(key==='in'||key==='out'){
+      zoomSea(seaZoom+(key==='in' ? .5 : -.5));return true;
+    }
+    if(key==='reset')seaZoom=1;
     if(key==='reset')seaCamera=allSea()?seaDefault.slice():[wrap(entry().stops[selected][1]),clamp(entry().stops[selected][2],-78,78)];
-    else if(key==='left'||key==='right')seaCamera[0]=wrap(seaCamera[0]+(key==='left'?-18:18));
-    else if(key==='up'||key==='down')seaCamera[1]=clamp(seaCamera[1]+(key==='up'?13:-13),-78,78);
+    else if(key==='left'||key==='right')seaCamera[0]=wrap(seaCamera[0]+(key==='left'?-18:18)/seaZoom);
+    else if(key==='up'||key==='down')seaCamera[1]=clamp(seaCamera[1]+(key==='up'?13:-13)/seaZoom,-78,78);
     else return false;
     scheduleSea();return true;
   }
   function chooseSea(id,origin) {
     if(id<-1||id>=voyages.length||!Number.isInteger(id))return;
     choices.sea=id;picker.value=String(id);
-    if(id===-1){seaCamera=seaDefault.slice();seaView='globe';}
+    if(id===-1){seaZoom=1;seaCamera=seaDefault.slice();seaView='globe';}
     else centerSea(voyages[id].stops[0],true);
     render();
     if(origin==='canvas'&&seaView==='globe')local('.sea-globe')?.focus({preventScroll:true});
@@ -679,7 +707,7 @@ function workshopRoutes(root) {
   }
   function setSeaView(next,focus=false) {
     if(next!=='globe'&&next!=='flat')return;
-    cancelAnimationFrame(seaDrawFrame);seaDrawFrame=0;seaDrag=null;seaView=next;
+    cancelAnimationFrame(seaDrawFrame);seaDrawFrame=0;seaDrag=null;seaPointers.clear();seaView=next;
     const shell=local('.sea-globe-shell'),flat=local('.sea-flat-panel');if(!shell||!flat)return;
     shell.hidden=next!=='globe';flat.hidden=next!=='flat';
     root.querySelectorAll('[data-sea-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.seaView===next)));
@@ -698,30 +726,79 @@ function workshopRoutes(root) {
     }
     if(best){if(allSea())chooseSea(best[0],'canvas');else selectStop(best[1],false);}
   }
+  function zoomSea(value,canvas,clientX,clientY,fromX=clientX,fromY=clientY) {
+    const next=clamp(value,1,seaMax);
+    if(next===seaZoom&&fromX===clientX&&fromY===clientY)return;
+    // Invert the orthographic projection at the gesture centre. Preserve
+    // that geographic point as the sphere grows beneath the cursor.
+    if(canvas){
+      const box=canvas.getBoundingClientRect();
+      const dx=((clientX-box.left)*canvas.width/box.width-seaX)/seaRadius;
+      const dy=(seaY-(clientY-box.top)*canvas.height/box.height)/seaRadius;
+      const x=(dx+(fromX-clientX)*canvas.width/box.width/seaRadius)/seaZoom;
+      const y=(dy-(fromY-clientY)*canvas.height/box.height/seaRadius)/seaZoom;
+      if(x*x+y*y<1&&Math.hypot(dx,dy)<next){
+        const [lon,lat]=seaCamera,b=lat*rad;
+        const z=Math.sqrt(1-x*x-y*y);
+        const north=y*Math.cos(b)+z*Math.sin(b);
+        const east=Math.atan2(x,z*Math.cos(b)-y*Math.sin(b));
+        const u=dx/next,v=dy/next,w=Math.sqrt(Math.max(0,1-u*u-v*v));
+        const tilt=clamp((Math.asin(clamp(north/Math.hypot(v,w),-1,1))-Math.atan2(v,w))/rad,-78,78);
+        seaCamera=[wrap(lon+(east-Math.atan2(u,w*Math.cos(tilt*rad)-v*Math.sin(tilt*rad)))/rad),tilt];
+      }
+    }
+    seaZoom=next;scheduleSea();
+  }
+  const seaWheel=e=>{
+    if(!e.target.matches('.sea-globe')||e.ctrlKey||e.metaKey||!e.deltaY)return;
+    const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);
+    const next=clamp(seaZoom*Math.exp(-pixels*.0025),1,seaMax);
+    if(next===seaZoom)return;
+    e.preventDefault();zoomSea(next,e.target,e.clientX,e.clientY);
+  };
+  const pinchDistance=([a,b])=>Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));
   const seaDown=e=>{
-    const canvas=e.target.closest('.sea-globe');if(!canvas||seaDrag||e.button!==0)return;
-    seaDrag={canvas,id:e.pointerId,x:e.clientX,y:e.clientY,lon:seaCamera[0],lat:seaCamera[1],moved:false};
+    const canvas=e.target.closest('.sea-globe');if(!canvas||e.button!==0||seaPointers.size>=2)return;
+    const point={x:e.clientX,y:e.clientY};
+    seaPointers.set(e.pointerId,point);
+    if(seaPointers.size===1)seaDrag={canvas,...point,moved:false};
+    else seaDrag.moved=true;
     canvas.setPointerCapture(e.pointerId);
   };
   const seaMove=e=>{
-    if(!seaDrag||e.pointerId!==seaDrag.id)return;
-    const dx=e.clientX-seaDrag.x,dy=e.clientY-seaDrag.y;if(Math.hypot(dx,dy)>5)seaDrag.moved=true;
-    if(!seaDrag.moved)return;
-    seaCamera=[wrap(seaDrag.lon-dx*.58),clamp(seaDrag.lat+dy*.51,-78,78)];scheduleSea();
+    const point=seaPointers.get(e.pointerId);if(!point)return;
+    const {canvas}=seaDrag;
+    if(seaPointers.size===2){
+      const [a,b]=seaPointers.values();
+      const before=pinchDistance([a,b]),fromX=(a.x+b.x)/2,fromY=(a.y+b.y)/2;
+      point.x=e.clientX;point.y=e.clientY;
+      zoomSea(seaZoom*pinchDistance([a,b])/before,canvas,(a.x+b.x)/2,(a.y+b.y)/2,fromX,fromY);
+      return;
+    }
+    const dx=e.clientX-seaDrag.x,dy=e.clientY-seaDrag.y;
+    if(!seaDrag.moved&&Math.hypot(dx,dy)<=5)return;
+    const step=canvas.width/canvas.getBoundingClientRect().width/(seaRadius*seaZoom*rad);
+    seaCamera=[wrap(seaCamera[0]-dx*step),clamp(seaCamera[1]+dy*step,-78,78)];
+    point.x=e.clientX;point.y=e.clientY;
+    seaDrag={canvas,...point,moved:true};scheduleSea();
   };
   const seaUp=e=>{
-    if(!seaDrag||e.pointerId!==seaDrag.id)return;
-    const {canvas,moved}=seaDrag;seaDrag=null;
+    if(!seaPointers.delete(e.pointerId))return;
+    const {canvas,moved}=seaDrag;
+    if(seaPointers.size){
+      seaDrag={canvas,...seaPointers.values().next().value,moved:true};return;
+    }
+    seaDrag=null;
     if(e.type==='pointerup'&&!moved)hitSea(canvas,e.clientX,e.clientY);
   };
   const seaKeys=e=>{
-    if(!e.target.matches('.sea-globe'))return;
-    const key=e.key==='Home'?'reset':e.key.startsWith('Arrow')?e.key.slice(5).toLowerCase():'';
-    if(seaTurn(key))e.preventDefault();
+    if(!e.target.matches('.sea-globe')||e.ctrlKey||e.metaKey||e.altKey)return;
+    const keys={Home:'reset','0':'reset','+':'in','=':'in','-':'out'};
+    if(seaTurn(e.key.startsWith('Arrow')?e.key.slice(5).toLowerCase():keys[e.key]))e.preventDefault();
   };
   function render() {
     const v=entry(), sea=mode==='sea';
-    cancelAnimationFrame(frame);cancelAnimationFrame(seaDrawFrame);seaDrawFrame=0;seaDrag=null;apolloDrag=null;apollo3d=false;
+    cancelAnimationFrame(frame);cancelAnimationFrame(seaDrawFrame);seaDrawFrame=0;seaDrag=null;seaPointers.clear();apolloDrag=null;apollo3d=false;
     const body=local('.atlas-body');
     if(sea&&allSea()){
       body.innerHTML=`<div class="atlas-titleline"><h3 tabindex="-1">All sea voyages</h3><span class="date-chip">${voyages.length} routes · ${voyages.reduce((n,v)=>n+v.stops.length,0)} stops</span></div>
@@ -820,11 +897,11 @@ function workshopRoutes(root) {
   };
   picker.addEventListener('change',change);root.addEventListener('click',click);
   const apolloEvents=[['pointerdown',startApolloDrag],['pointermove',moveApolloDrag],['pointerup',endApolloDrag],['pointercancel',endApolloDrag],['lostpointercapture',endApolloDrag],['keydown',apolloKeys]];
-  const seaEvents=[['pointerdown',seaDown],['pointermove',seaMove],['pointerup',seaUp],['pointercancel',seaUp],['lostpointercapture',seaUp],['keydown',seaKeys]];
+  const seaEvents=[['wheel',seaWheel],['pointerdown',seaDown],['pointermove',seaMove],['pointerup',seaUp],['pointercancel',seaUp],['lostpointercapture',seaUp],['keydown',seaKeys]];
   seaEvents.forEach(([name,fn])=>root.addEventListener(name,fn));
   apolloEvents.forEach(([name,fn])=>root.addEventListener(name,fn));
   switchMode('sea');
-  return ()=>{cancelAnimationFrame(frame);cancelAnimationFrame(seaDrawFrame);seaDrag=null;apolloDrag=null;seaEvents.forEach(([name,fn])=>root.removeEventListener(name,fn));picker.removeEventListener('change',change);root.removeEventListener('click',click);apolloEvents.forEach(([name,fn])=>root.removeEventListener(name,fn));};
+  return ()=>{cancelAnimationFrame(frame);cancelAnimationFrame(seaDrawFrame);seaDrag=null;seaPointers.clear();apolloDrag=null;seaEvents.forEach(([name,fn])=>root.removeEventListener(name,fn));picker.removeEventListener('change',change);root.removeEventListener('click',click);apolloEvents.forEach(([name,fn])=>root.removeEventListener(name,fn));};
 }
 // Original vector plates for the Science Lab field journal. Each numbered leader
 // ends on the same specimen tissue as its matching control in the field key.
