@@ -28,8 +28,18 @@ const root=path.join(__dirname,'..'),screens=process.env.CHARACTER_SCREENSHOTS,v
  async function choose(correct){const k=await page.evaluate(correct=>duel.choices.findIndex(c=>(c===duel.deck[duel.index].answer)===correct),correct);if(device==='phone')await page.locator('[data-quest-choice="'+k+'"]').tap();else await page.locator('[data-quest-choice="'+k+'"]').click();assert.equal(await page.evaluate(()=>duel.phase),'result');}
  for(let world=0;world<10;world++){
   await page.locator('#world-next').click();await page.locator('#quest-begin').click();const g=page.locator('.painted-guardian');assert.equal(await g.getAttribute('data-guardian'),String(world));assert.equal(await g.getAttribute('data-character-pose'),'0');
-  for(const c of ['.guardian-rig-art','.hero-body-art .storybook-hero'])assert(await page.locator(c).isVisible());
-  assert(await page.locator('.guardian-rig-art image').evaluate(async e=>{const im=new Image();im.src=e.getAttribute('href');await im.decode();return im.naturalHeight===640&&im.naturalWidth>=640}));
+  assert(await page.locator('.hero-body-art .storybook-hero').isVisible());
+  const painting=g.locator(world===9?'.moonstone-keeper-sprite':'.guardian-rig-art');
+  assert(await painting.isVisible());
+  const size=await painting.locator('image').evaluate(async e=>{
+   const im=new Image();im.src=e.getAttribute('href');await im.decode();
+   return [im.naturalWidth,im.naturalHeight];
+  });
+  if(world===9){
+   assert.deepEqual(size,[600,900],'Moonstone Keeper painting decodes');
+   assert(await painting.locator('.keeper-cloak use').isVisible());
+   assert.equal(await painting.locator('.keeper-floating-key').count(),3);
+  }else assert(size[1]===640&&size[0]>=640,'Jointed guardian painting decodes');
   if(device==='desktop'||world===0||world===9)await snap('guardian-'+world+'-curious');
   await choose(false);assert.equal(await g.getAttribute('data-character-pose'),'1');assert.equal(await g.getAttribute('data-mood'),'casting');assert.match(await page.locator('.duel-feedback-slot').innerText(),/Incorrect answer/);
   if(device==='desktop'||world===0||world===9){await page.waitForTimeout(device==='desktop'?390:50);await snap('guardian-'+world+'-casting');}
@@ -43,7 +53,7 @@ const root=path.join(__dirname,'..'),screens=process.env.CHARACTER_SCREENSHOTS,v
  }
  assert.equal(await page.evaluate(()=>RallyLearning.snapshot().attempts.length),original.journal+50);assert.deepEqual(await page.evaluate(()=>({style:heroStyle,name:heroName,look:avatarLook})),{style:original.style,name:original.name,look:original.look});
  await page.reload({waitUntil:'domcontentloaded'});await page.locator('#quest-home-continue').click();assert.deepEqual(await page.evaluate(()=>avatarLook),original.look);
- await context.setOffline(true);await page.emulateMedia({reducedMotion:'reduce'});await page.locator('[data-level="9"]').click();await page.locator('#quest-begin').click();await choose(false);assert.equal(await page.locator('.painted-guardian').getAttribute('data-character-pose'),'1','Astra attacks a miss even in shield stance with offline reduced motion');await page.locator('#quest-next').click();await choose(true);assert.equal(await page.locator('.painted-guardian').getAttribute('data-character-pose'),'2');assert.equal(await page.locator('.hero-body-art [data-hj=left-elbow]').evaluate(e=>getComputedStyle(e).animationName),'none');await snap('offline-reduced-response');await page.locator('#quest-map-back').click();assert.equal(await page.evaluate(()=>questProgress),10);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await context.close();
+ await context.setOffline(true);await page.emulateMedia({reducedMotion:'reduce'});await page.locator('[data-level="9"]').click();await page.locator('#quest-begin').click();await choose(false);assert.equal(await page.locator('.painted-guardian').getAttribute('data-character-pose'),'1','The Moonstone Keeper attacks a miss even in shield stance with offline reduced motion');await page.locator('#quest-next').click();await choose(true);assert.equal(await page.locator('.painted-guardian').getAttribute('data-character-pose'),'2');assert.equal(await page.locator('.hero-body-art [data-hj=left-elbow]').evaluate(e=>getComputedStyle(e).animationName),'none');await snap('offline-reduced-response');await page.locator('#quest-map-back').click();assert.equal(await page.evaluate(()=>questProgress),10);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await context.close();
  console.log('PASS '+device+': hero creator/customization, ten real encounters, 50 honest journal attempts, reunion, reload, offline/reduced-motion poses');
  }
  assert.deepEqual(errors,[]);

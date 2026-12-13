@@ -14,7 +14,14 @@ const viewports=[['desktop',1366,768],['tablet-landscape',1024,768],['tablet-por
   const snap=async(s,selector)=>{if(screens){await page.waitForTimeout(100);const target=selector?page.locator(selector):page;await target.screenshot({path:path.join(screens,(process.env.RIGBY_SCREENSHOT_PREFIX||'')+name+'-'+s+'.jpg'),type:'jpeg',quality:87,...(selector?{}:{fullPage:true})});}};
   const state=()=>page.evaluate(()=>({progress:questProgress,keys:[...questKeys],phase:duel?.phase,scores:duel?.scores,index:duel?.index,charge:duel?.charge,signature:duel?.signatureUsed,hero:heroName,style:heroStyle,look:avatarLook,stats:{...questRunStats},journal:RallyLearning.snapshot().attempts.length}));
   async function layout(){assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'No horizontal overflow '+name);for(const sel of ['.quest-prompt','.adventure-choices','#quest-next']){const b=await page.locator(sel).boundingBox();assert(b&&b.x>=0&&b.x+b.width<=width+1,'Readable '+sel);}if(width>=900){const next=await page.locator('#quest-next').boundingBox();assert(next.y+next.height<=height+1,'Laptop/tablet Next in viewport');const arena=await page.locator('.spell-stage').boundingBox();assert(arena.y+arena.height<=height+1,'Arena in viewport');}for(const b of await page.locator('[data-quest-choice],[data-spell-choice],#quest-next').evaluateAll(es=>es.map(e=>e.getBoundingClientRect().height)))assert(b>=38,'Controls have usable touch targets');}
-  async function pick(correct,keyboard=false){const k=await page.evaluate(correct=>duel.choices.findIndex(c=>(c===duel.deck[duel.index].answer)===correct),correct);if(keyboard){await page.locator('#quest-prompt').focus();await page.keyboard.press(String(k+1));}else if(name==='phone')await page.locator('[data-quest-choice="'+k+'"]').tap();else await page.locator('[data-quest-choice="'+k+'"]').click();assert.equal((await state()).phase,'result');assert.match(await page.locator('.duel-feedback-slot').innerText(),correct?/Correct answer/:/Incorrect answer/);assert(await page.locator('#quest-next').isEnabled());}
+  async function pick(correct,keyboard=false){const k=await page.evaluate(correct=>duel.choices.findIndex(c=>(c===duel.deck[duel.index].answer)===correct),correct);if(keyboard){await page.locator('#quest-prompt').focus();await page.keyboard.press(String(k+1));}else if(name==='phone')await page.locator('[data-quest-choice="'+k+'"]').tap();else await page.locator('[data-quest-choice="'+k+'"]').click();assert.equal((await state()).phase,'result');assert.match(await page.locator('.duel-feedback-slot').innerText(),correct?/Correct answer/:/Incorrect answer/);
+   // A missed answer locks Next until the guardian's attack has finished.
+   if(!correct){
+    assert(await page.locator('#quest-next').isDisabled());
+    await page.locator('#quest-next:enabled').waitFor({timeout:5000});
+   }
+   assert(await page.locator('#quest-next').isEnabled());
+  }
   async function next(){await page.locator('#quest-next').click();}
   await page.goto('http://127.0.0.1:'+server.address().port+'#classic',{waitUntil:'domcontentloaded'});await page.locator('#quest-home-new').click();
   // Persist a deliberately customized appearance through all ten worlds and the reunion.
@@ -57,7 +64,9 @@ const viewports=[['desktop',1366,768],['tablet-landscape',1024,768],['tablet-por
   await page.reload({waitUntil:'domcontentloaded'});await page.locator('#quest-home-continue').click();assert.equal((await state()).progress,10);assert.deepEqual((await state()).look,original.look);
   // Offline plus reduced motion: decode new art and play a full rematch with no network.
   await context.setOffline(true);await page.emulateMedia({reducedMotion:'reduce'});await page.locator('[data-level="9"]').click();await page.locator('#quest-begin').click();
-  assert.equal(await page.locator('.guardian-painted-frame').evaluate(e=>getComputedStyle(e).animationName),'none');
+  const keeperParts=page.locator('.keeper-duelist .keeper-cloak,.keeper-duelist .keeper-floating-key');
+  assert.deepEqual(await keeperParts.evaluateAll(parts=>parts.map(e=>getComputedStyle(e).animationName)),
+    ['none','none','none','none'],'The Keeper’s cloak and all three keys honor reduced motion');
   for(let i=0;i<4;i++){await pick(true);await next();}assert.equal((await state()).phase,'won');assert.equal((await state()).progress,10);await snap('offline-reduced-victory');
   assert.deepEqual((await state()).look,original.look);await context.close();
   console.log('PASS '+name+': full ten-world journey, customized hero, journal, defeat, close/reopen, durable save, offline rematch, reduced motion');
