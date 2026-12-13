@@ -53,6 +53,20 @@ function coordinated(options){
 }
 async function run(){
  {
+  // Three rapid scenes: the map still plays when the earlier tail is
+  // released to make room for home. Together map and home exceed 60 MiB.
+  const h=harness(48000),voices=new Set();
+  for(const [kind,seconds] of [['rescue',1],['map',138],['home',76]]){
+   h.catalog[kind].loopSeconds=seconds;h.catalog[kind].loopFrames=seconds*32000;
+   h.request(kind);await h.resolve(kind,{silent:true});
+   if(kind==='home')h.sources[0].stop();
+   assert(h.music.play(kind,h.context,{},voices,0,0),'Pending '+kind+' must survive retiring the preceding tail');
+  }
+  h.sources[1].stop();
+  assert.equal(h.music.inspect().liveSources,1);
+  assert(h.music.inspect().decodedBytes<=60*1024*1024,'After crossfade the cache returns to budget');
+ }
+ {
   const h=harness();assert.equal(h.fetches.length,0,'Embedded edition performs no startup fetch');
   h.request('home');await h.resolve('home');assert(h.music.buffer('home',h.context));assert.equal(h.fetches.length,0,'Embedded audio decodes without the network');
  }
