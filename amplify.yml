@@ -9,6 +9,7 @@ frontend:
         - node tests/hero-advanced.test.cjs
         - node tests/mobile-playability.test.cjs
         - node tests/home-hub.test.cjs
+        - node tests/academy-courtyard.test.cjs
         - node tests/startup.test.cjs
         - node tests/storybook-music.test.cjs
         - node tests/adventure-illustrations.test.cjs
@@ -28,6 +29,7 @@ frontend:
         - node tests/bank-v29.test.cjs
         - node tests/study-guide-expansion.test.cjs
         - node tests/worlds.test.cjs
+        - node tests/quest-landscape.test.cjs
         - node tests/adventure-effects.test.cjs
         - node tests/librarian-v4-smoke.test.cjs
         - node scripts/build-hosted.cjs

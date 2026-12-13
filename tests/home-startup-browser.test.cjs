@@ -54,9 +54,9 @@ async function newPage(options={}){
   let readyFrames=0;
   const visible=element=>!!element&&element.getClientRects().length>0&&getComputedStyle(element).visibility!=='hidden';
   function sample(){
-   const home=document.getElementById('home-hero');
+   const home=document.querySelector('.court-profile strong')||document.getElementById('home-hero');
    const pending=document.documentElement.hasAttribute('data-rally-startup');
-   const row={pending,loading:visible(document.getElementById('startup-loading')),homeVisible:visible(home),name:home?.textContent,hub:!!document.querySelector('.home-hub'),avatar:!!document.querySelector('#avatar-preview svg'),warning:visible(document.getElementById('startup-warning'))};
+   const row={pending,loading:visible(document.getElementById('startup-loading')),homeVisible:visible(home),name:home?.textContent,hub:!!document.querySelector('.academy-court'),avatar:!!document.querySelector('.court-actor svg'),warning:visible(document.getElementById('startup-warning'))};
    window.__startupFrames.push(row);
    readyFrames=!pending&&row.homeVisible?readyFrames+1:0;
    if(readyFrames<3)requestAnimationFrame(sample);
@@ -91,19 +91,19 @@ async function pendingShell(page,label){
 
 async function readyHome(page,expectedName,label){
  await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-rally-startup')&&typeof HomeHub!=='undefined'&&HomeHub.inspect().initialized);
- await page.locator('#home-view .home-hub').waitFor({state:'visible'});
+ await page.locator('.court-actor').waitFor({state:'visible'});
  assert(await page.locator('#startup-loading').isHidden(),label+': startup shell closes');
  assert(await page.locator('#startup-warning').isHidden(),label+': fallback warning stays hidden');
- assert(await page.locator('#runtime-status').isVisible(),label+': game readiness is visible');
+ assert(await page.locator('#runtime-status').evaluate(e=>!e.hidden),label+': game reports ready');
  assert.equal(await page.locator('#home-hero').textContent(),expectedName,label+': correct hero appears');
  assert.equal(await page.locator('#hero-name').inputValue(),expectedName,label+': name control is hydrated');
- assert.equal(await page.locator('.home-choice').count(),5,label+': all existing activities remain');
+ assert.equal(await page.locator('.court-door').count(),5,label+': all existing activities remain');
  await page.waitForFunction(()=>window.__startupFrames.filter(row=>!row.pending&&row.homeVisible).length>=3);
  const frames=await page.evaluate(()=>window.__startupFrames);
  assert(!frames.some(row=>row.pending&&row.homeVisible),label+': personalized content stays hidden until ready');
  assert(!frames.some(row=>row.homeVisible&&(!row.hub||!row.avatar||row.name!==expectedName)),label+': no wrong name, empty avatar, or previous layout was rendered');
  assert(!frames.some(row=>row.warning),label+': fallback warning was never painted');
- await page.waitForFunction(()=>[...document.querySelectorAll('.home-choice-art img')].length===5&&[...document.querySelectorAll('.home-choice-art img')].every(image=>image.complete&&image.naturalWidth>0));
+ await page.waitForFunction(()=>document.querySelector('.court-land').style.opacity==='1');
 }
 
 function noAudio(observed,label){assert.deepEqual(observed.audio,[],label+': no audio HTTP requests before a real player gesture')}
@@ -158,23 +158,25 @@ async function advanceRecovery(page){
 
   // Seed an independent profile and custom appearance through the normal UI;
   // neither storage records nor progression are fabricated by this test.
-  await page.locator('#open-learning').click();
+  await page.locator('.court-tools [aria-label="My learning"]').click();
   await page.locator('#learning-add-player').click();
   await page.locator('#learning-new-name').fill('Startup Reader');
   await page.locator('#learning-new-player button[type="submit"]').click();
   await page.locator('#learning-dialog [data-close]').click();
-  await page.locator('#build-hero').click();
+  await page.locator('.court-profile').click();
   await page.locator('#hero-model-panther').click();
   await page.locator('#creator-hero-name').fill('Startup Comet');
   await page.locator('[data-hero-key="skin"][data-hero-value="deep"]').click();
   await page.locator('[data-hero-tab="outfit"]').click();
   await page.locator('[data-hero-key="outfit"][data-hero-value="ranger"]').click();
   await page.locator('#hero-done').click();
-  await page.locator('#quest-home-new').click();
+  await page.locator('.door-paw').click();
+  await page.locator('#adventure-panel').waitFor();
   if(await page.locator('#hero-creator').isVisible())await page.locator('#hero-done').click();
   await page.locator('#adventure-panel').waitFor({state:'visible'});
   await page.locator('#home-brand').click();
-  await page.locator('#quest-home-continue').waitFor({state:'visible'});
+  await page.locator('.door-paw').waitFor();
+  assert(await page.locator('#quest-home-continue').evaluate(e=>!e.hidden),'Adventure created a save');
   const saved=await page.evaluate(()=>({profile:RallyLearning.activeProfile(),name:heroName,style:heroStyle,look:{...avatarLook},progress:questProgress}));
   assert.equal(saved.name,'Startup Comet');
   assert.equal(saved.profile.name,'Startup Reader');
@@ -197,19 +199,23 @@ async function advanceRecovery(page){
   assert.equal(await page.locator('#avatar-preview [data-hero-style]').getAttribute('data-hero-style'),saved.style);
   assert.equal(await page.locator('#avatar-preview [data-hero-outfit]').getAttribute('data-hero-outfit'),saved.look.outfit);
   noAudio(fresh.observed,'saved-profile ready home');
-  await page.locator('#quest-home-continue').click();
+  await page.locator('.door-paw').click();
+  await page.locator('#adventure-panel').waitFor();
   assert(await page.locator('#adventure-panel').isVisible(),'Continue opens the existing saved adventure');
   await page.locator('#home-brand').click();
   for(const mode of ['quick','written']){
-   await page.locator('#mode-'+mode).click();
+   await page.locator(mode==='quick'?'.door-bolt':'.door-quill').click();
+   await page.locator('#setup-panel').waitFor();
    assert(await page.locator('#setup-panel').isVisible(),mode+' setup remains usable');
    assert.equal(await page.evaluate(()=>document.activeElement.id),'setup-panel',mode+' still focuses its settings');
    await page.locator('#home-brand').click();
   }
-  await page.locator('#open-science-lab').click();
+  await page.locator('.door-flask').click();
+  await page.locator('#science-lab').waitFor();
   assert(await page.locator('#science-lab').isVisible(),'Science Lab remains usable');
   await page.locator('#sl-close').click();
-  await page.locator('#lib-launch').click();
+  await page.locator('.door-book').click();
+  await page.locator('#lib-overlay').waitFor();
   assert(await page.locator('#lib-overlay').isVisible(),'The emitted Librarian module remains usable');
   await page.locator('#lib-close').click();
   clean(fresh.observed,'saved profile and existing controls');

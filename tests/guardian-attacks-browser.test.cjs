@@ -7,7 +7,7 @@ const root=path.join(__dirname,'..'),folder=process.env.GUARDIAN_RECORDINGS;
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});if(folder)fs.mkdirSync(folder,{recursive:true});const errors=[];
  for(const [device,width,height] of [['desktop',1366,768],['tablet-landscape',1024,768],['tablet-portrait',820,1180],['phone',390,844]].filter(v=>!process.env.GUARDIAN_VIEWPORT||v[0]===process.env.GUARDIAN_VIEWPORT)){
   const context=await browser.newContext({viewport:{width,height},reducedMotion:'no-preference',...(folder?{recordVideo:{dir:path.join(folder,'raw'),size:{width,height}}}:{})});const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('#quest-home-new').click();await page.locator('#creator-hero-name').fill('Attack Explorer');await page.locator('#hero-done').click();await page.locator('#quest-speed').selectOption('0');await page.evaluate(()=>{questProgress=10;questKeys=Array.from({length:10},(_,i)=>i);questCompleted=[...questKeys];setSoundPreference(false)});
+  await page.goto('http://127.0.0.1:'+server.address().port+'#classic');await page.locator('#quest-home-new').click();await page.locator('#creator-hero-name').fill('Attack Explorer');await page.locator('#hero-done').click();await page.locator('#quest-speed').selectOption('0');await page.evaluate(()=>{questProgress=10;questKeys=Array.from({length:10},(_,i)=>i);questCompleted=[...questKeys];setSoundPreference(false)});
   for(let land=0;land<10;land++){
    const scenarios=device==='desktop'?['choice','rival'].flatMap(reason=>['none','ward','seal'].map(protection=>({reason,protection}))):[{reason:'choice',protection:'none'}];
    for(const intent of ['strike','shield'])for(const scenario of scenarios){
@@ -56,7 +56,14 @@ const root=path.join(__dirname,'..'),folder=process.env.GUARDIAN_RECORDINGS;
    await page.emulateMedia({reducedMotion:'no-preference'});
    console.log('PASS '+device+' guardian '+land+': both stances attack on misses, protection/scoring, busy frames, replay, Next gate, reduced motion'+(device==='desktop'?', wrong/timeout × none/Ward/seal':''));
   }
-  await page.evaluate(()=>leaveDuel());assert.equal(await page.evaluate(()=>GuardianMotion.inspect().scheduled),false);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await page.close();if(folder)await page.video().saveAs(path.join(folder,device+'-attacks.webm'));await context.close();
+  // The map button leaves the duel and unmounts its presentation. Calling
+  // leaveDuel alone skips the view change and races the next animation frame.
+  await page.locator('#quest-map-back').click();
+  assert(await page.locator('#quest-world').isVisible());
+  assert.equal(await page.evaluate(()=>duel===null),true);
+  assert.equal(await page.evaluate(()=>GuardianMotion.inspect().active),false);
+  assert.equal(await page.evaluate(()=>GuardianMotion.inspect().scheduled),false);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await page.close();if(folder)await page.video().saveAs(path.join(folder,device+'-attacks.webm'));await context.close();
  }
  assert.deepEqual(errors,[]);
 }finally{await browser?.close();if(server)await new Promise(r=>server.close(r))}})().catch(e=>{console.error(e);process.exitCode=1});

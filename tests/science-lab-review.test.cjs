@@ -10,7 +10,7 @@ function contrast(a,b){const lum=s=>{const c=s.match(/[\d.]+/g).slice(0,3).map(x
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
  page=await browser.newPage({viewport:{width:1366,height:768},reducedMotion:'reduce'});page.setDefaultTimeout(10000);page.on('pageerror',e=>errors.push(e.message));
- await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});await page.locator('#open-science-lab').click();
+ await page.goto('http://127.0.0.1:'+server.address().port+'/#classic',{waitUntil:'domcontentloaded'});await page.locator('#open-science-lab').click();
  if(screens)fs.mkdirSync(screens,{recursive:true});
  for(const id of ['potion','circuit','creature','weather','observatory']){
   await page.locator('[data-sl-station="'+id+'"]').click();const qid=await page.locator('.sl-question').getAttribute('data-question-id');

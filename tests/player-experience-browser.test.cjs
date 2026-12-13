@@ -13,7 +13,7 @@ let server,browser;
   const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',hasTouch:name!=='laptop'});
   page.on('pageerror',e=>errors.push(name+': '+e.message));
   await page.addInitScript(()=>{window.__RECALL_RALLY_TEST__=true});
-  await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});
+  await page.goto('http://127.0.0.1:'+server.address().port+'/#classic',{waitUntil:'domcontentloaded'});
   const prepare=()=>page.evaluate(()=>{mode='quick';$('clock').value='0';$('reveal').value='full';$('seating').value='solo';$('sound-setting').value='off';startRound([{...SAMPLES.find(q=>q.answer.toLowerCase()==='photosynthesis'),id:'experience-test',prompt:'Which process lets plants use sunlight to make food?',answer:'photosynthesis',aliases:[],options:['photosynthesis','digestion','respiration','evaporation']}]);buzz(0,'Tester')});
   await prepare();
   const count=await page.evaluate(()=>RallyLearning.snapshot().attempts.length);

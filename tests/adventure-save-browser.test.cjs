@@ -8,7 +8,7 @@ const errors=[];let server,context,page,url;
 async function openBrowser(){
  context=await chromium.launchPersistentContext(path.join(temp,'browser'),{executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage'],reducedMotion:'reduce',viewport:{width:1280,height:900},acceptDownloads:true});
  page=await context.newPage();page.setDefaultTimeout(10000);page.on('pageerror',e=>errors.push(e.message));
- await page.goto(url,{waitUntil:'domcontentloaded'});assert(await page.locator('#runtime-status').isVisible(),'game launches');
+ await page.goto(url+'#classic',{waitUntil:'domcontentloaded'});assert(await page.locator('#runtime-status').isVisible(),'game launches');
 }
 const state=()=>page.evaluate(()=>({level:questProgress,keys:questKeys,completed:questCompleted,location:questLocation,chapter:questMapChapter,stats:questRunStats,hero:heroName,look:avatarLook,style:heroStyle,profile:RallyLearning.activeProfile(),duel:duel&&{land:duel.land,index:duel.index,scores:duel.scores,phase:duel.phase,charge:duel.charge,assistUsed:duel.assistUsed,assistanceSeal:duel.assistanceSeal},walking:questWalking}));
 const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('recall-rally-rigby-save-v1:'+RallyLearning.activeProfile().id)));
@@ -86,7 +86,7 @@ function checkSave(s,level){assert.equal(s.progress.level,level);assert.deepEqua
   assert.match(await page.locator('#quest-import-notice').innerText(),/unsupported version/);checkSave(await saved(),3);
   console.log('PASS export/import validates backups and confirms replacement; bad import leaves the quest intact');
   // Loading the other shipped HTML at the SAME origin simulates a deployment update.
-  await page.goto(url+'Ellery_Recall_Rally_Librarian_v4.html',{waitUntil:'domcontentloaded'});assert(await page.locator('#lib-launch').isVisible(),'The Librarian is a visible home-screen choice');await page.locator('#quest-home-continue').click();assert.equal((await state()).level,3);assert(await page.locator('#lib-launch').isHidden(),'The launcher stays off the active adventure map');
+  await page.goto(url+'Ellery_Recall_Rally_Librarian_v4.html#classic',{waitUntil:'domcontentloaded'});assert(await page.locator('#lib-launch').isVisible(),'The Librarian is a visible home-screen choice');await page.locator('#quest-home-continue').click();assert.equal((await state()).level,3);assert(await page.locator('#lib-launch').isHidden(),'The launcher stays off the active adventure map');
   console.log('PASS normal same-origin deployment/file update retains three seals and Librarian v4');
   await page.route('**/*',route=>route.abort());
   await page.evaluate(()=>{beginFreshAdventure()});await page.locator('#quest-confirm-keep').click();assert.equal((await state()).level,3);
@@ -110,7 +110,7 @@ function checkSave(s,level){assert.equal(s.progress.level,level);assert.deepEqua
   await page.evaluate(value=>{const bad=[{...value,version:999},{...value,interruptedEncounter:9},{...value,progress:{...value.progress,keys:[0,0,2]}},{...value,stats:{...value.stats,correct:-1}},{...value,hero:{...value.hero,style:'<script>'}}];for(const candidate of bad){let rejected=false;try{QuestSaves.validate(candidate)}catch{rejected=true}if(!rejected)throw Error('Invalid save accepted')}},thirdSealSave);
   const blocked=await context.newPage();blocked.on('pageerror',e=>errors.push(e.message));
   await blocked.addInitScript(()=>{Storage.prototype.getItem=function(){throw new DOMException('Denied','SecurityError')};Storage.prototype.setItem=function(){throw new DOMException('Denied','SecurityError')}});
-  await blocked.goto(url,{waitUntil:'domcontentloaded'});assert(await blocked.locator('#runtime-status').isVisible());assert.match(await blocked.locator('#quest-home-status').innerText(),/storage is unavailable/);
+  await blocked.goto(url+'#classic',{waitUntil:'domcontentloaded'});assert(await blocked.locator('#runtime-status').isVisible());assert.match(await blocked.locator('#quest-home-status').innerText(),/storage is unavailable/);
   await blocked.locator('#quest-home-new').click();await blocked.locator('#hero-done').click();assert.match(await blocked.locator('#quest-save-status').innerText(),/saving is unavailable/);await blocked.close();
   console.log('PASS startup and a new adventure still work when all browser storage is denied');
   assert.deepEqual(errors,[],'no browser JavaScript errors');console.log('PASS version, map, statistics and hero validation; no browser JavaScript errors');

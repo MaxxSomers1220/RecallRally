@@ -57,12 +57,18 @@ function buildHosted({root=path.join(__dirname,'..')}={}){
  });
  if(!html.includes(audioAlias))throw Error('Offline audio alias initialization not found');
  html=html.replace(audioAlias,hostedAlias);
- const homeMatch=html.match(/\bconst HOME_HUB_ART=([^\r\n]*);/);
- if(!homeMatch)throw Error('HOME_HUB_ART catalog not found');
- let home;try{home=JSON.parse(homeMatch[1])}catch(error){throw Error('Malformed HOME_HUB_ART catalog: '+error.message)}
- if(!files.has(home.hall))throw Error('Home hall preload does not resolve to an extracted asset');
+ const courtMatch=html.match(/\bconst ACADEMY_PAINT=([^\r\n]*);/);
+ const homeMatch=courtMatch||html.match(/\bconst HOME_HUB_ART=([^\r\n]*);/);
+ if(!homeMatch)throw Error('Home painting catalog not found');
+ const home=JSON.parse(homeMatch[1]);
+ const homePreload=courtMatch?home.court:home.hall;
+ const portrait=courtMatch?home.courtPortrait:null;
+ if(!files.has(homePreload)||(courtMatch&&!files.has(portrait)))throw Error('Home preload does not resolve to an extracted asset');
  if(!/<\/head\s*>/i.test(html)||!/<\/body\s*>/i.test(html))throw Error('Hosted document is missing head/body close tags');
- html=html.replace(/<\/head\s*>/i,'<link rel="preload" as="image" href="'+home.hall+'" fetchpriority="high">\n</head>');
+ // Match the scene switch in mountAcademyCourt. Only fetch the visible painting.
+ const preload=(url,media='')=>'<link rel="preload" as="image" href="'+url+'" fetchpriority="high"'+(media?' media="'+media+'"':'')+'>\n';
+ const links=portrait ? preload(homePreload,'not all and (max-aspect-ratio: 9/10)')+preload(portrait,'(max-aspect-ratio: 9/10)') : preload(homePreload);
+ html=html.replace(/<\/head\s*>/i,links+'</head>');
  let mainScript,count=0;
  html=html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi,(tag,attributes,source)=>{
   if(!source.includes('/* STORYBOOK_MUSIC_START */'))return tag;
@@ -87,8 +93,10 @@ function buildHosted({root=path.join(__dirname,'..')}={}){
  const measures=bytes=>({raw:bytes.length,gzip:zlib.gzipSync(bytes,{level:9}).length});
  const add=rows=>rows.reduce((sum,row)=>({raw:sum.raw+row.raw,gzip:sum.gzip+row.gzip}),{raw:0,gzip:0});
  const records=Object.fromEntries([...files].sort(([a],[b])=>a.localeCompare(b)).map(([file,entry])=>[file,{sha256:entry.sha256,mime:entry.mime,...measures(entry.bytes)}]));
- const initialRoutes=['index.html',mainScript,librarianRoutes.stylesheet,librarianRoutes.script,home.hall];
- const manifest={version:1,routes:{document:'index.html',game:mainScript,librarian:librarianRoutes,homePreload:home.hall},counts:{imageReferences:[...imageUses.values()].reduce((a,b)=>a+b,0),uniqueImages:imageUses.size,audioRecordings:audioUses.size,audioEntries:Object.keys(catalog).length,audioAliases:Object.values(catalog).filter(a=>a.dataRef).length},metrics:{sourceIndex:measures(inputs['index.html']),sourceHosted:add(Object.values(inputs).map(measures)),hostedHTML:records['index.html'],coreBootResources:add([...new Set(initialRoutes)].map(file=>records[file])),completeHosted:add(Object.values(records))},files:records};
+ const initialRoutes=['index.html',mainScript,librarianRoutes.stylesheet,librarianRoutes.script,homePreload];
+ const routes={document:'index.html',game:mainScript,librarian:librarianRoutes,homePreload};
+ if(portrait)routes.homePortraitPreload=portrait;
+ const manifest={version:1,routes,counts:{imageReferences:[...imageUses.values()].reduce((a,b)=>a+b,0),uniqueImages:imageUses.size,audioRecordings:audioUses.size,audioEntries:Object.keys(catalog).length,audioAliases:Object.values(catalog).filter(a=>a.dataRef).length},metrics:{sourceIndex:measures(inputs['index.html']),sourceHosted:add(Object.values(inputs).map(measures)),hostedHTML:records['index.html'],coreBootResources:add([...new Set(initialRoutes)].map(file=>records[file])),completeHosted:add(Object.values(records))},files:records};
  const temporary=fs.mkdtempSync(path.join(root,'.hosted-build-'));
  try{
   for(const [file,entry]of files){const dest=path.join(temporary,file);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,entry.bytes)}
