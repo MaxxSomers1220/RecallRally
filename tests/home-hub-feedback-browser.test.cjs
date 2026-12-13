@@ -32,7 +32,7 @@ let browser,server;
    }
   }else{
    await page.locator('#mode-quick').hover();await page.waitForFunction(()=>getComputedStyle(document.getElementById('mode-quick')).transform!=='none');row.mouseHover=await page.locator('#mode-quick').evaluate(e=>getComputedStyle(e).transform);
-   await page.locator('#mode-written').focus();await page.keyboard.press('Enter');await page.waitForTimeout(300);assert.equal(await page.locator('#mode-written').getAttribute('aria-pressed'),'true');assert.equal(await page.evaluate(()=>document.activeElement.id),'setup-panel');await page.locator('#home-brand').click();
+   await page.locator('#mode-written').focus();await page.keyboard.press('Enter');await page.waitForTimeout(300);assert.equal(await page.locator('#mode-written').getAttribute('aria-pressed'),'true');assert.equal(await page.evaluate(()=>document.activeElement.id),'question-text');await page.locator('#home-brand').click();
    await page.locator('#mode-quick').focus();await page.keyboard.press('Tab');assert(await page.evaluate(()=>document.activeElement.matches(':focus-visible')),'keyboard focus remains visible');
   }
   await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>!HeroMotion.inspect().scheduled);assert.equal(await page.locator('.home-hub').evaluate(e=>getComputedStyle(e,'::after').animationName),'none');

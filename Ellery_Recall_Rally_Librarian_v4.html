@@ -2604,32 +2604,101 @@ body[data-academy-practice=quick] #audio-summary{color:#bdcad8}
   #science-lab .sl-header .sl-header-actions button{min-width:70px;min-height:44px!important;padding-inline:6px}
   #lib-overlay #lib-close{padding-inline:8px;font-size:11px}
 }
-/* Place the action and current settings above the optional configuration. */
-.quick-start-card{
- display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
- padding:clamp(13px,2.5vw,22px);border:1px solid #828487;border-radius:14px;
- background:linear-gradient(115deg,#223451,#141d35 74%);color:#faedd1;
- box-shadow:inset 0 0 0 3px #e6bc7826,0 3px 9px #1827452a;
+/* The same paintings mark each door and its practice room. */
+body[data-academy-practice] {
+  --hall:#09233e; --veil:#061c34e6; --glow:#ffdb86;
+  background:linear-gradient(var(--veil),var(--hall)),var(--room-art) center/cover fixed;
+  background-color:var(--hall);
 }
-.quick-start-intro{min-width:0;flex:1 1 230px}
-.quick-start-card h2{font:700 clamp(22px,3.1vw,34px)/1.06 Georgia,serif;color:#fff0d1;margin:4px 0 7px}
-.quick-start-kicker{font:800 10px/1.25 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:#edcf97}
-.quick-start-summary,.quick-start-issue{font:600 13px/1.4 system-ui,sans-serif}
-.quick-start-summary{color:#dedee5}
-.quick-start-issue{margin-top:6px;color:#ffe0ab}
-.quick-start-card #start{
- min-height:48px;flex:0 0 auto;color:#1e2430;background:linear-gradient(#ffdfa0,#edbb65);
- border:1px solid #fce4b4;border-radius:9px;box-shadow:0 3px 0 #7a7c7f;
+body[data-academy-practice=written]{--hall:#163b33;--veil:#13362bea;--glow:#ffe1a0}
+body[data-academy-practice] > header {padding-block:6px;border:0}
+body[data-academy-practice] :is(.navbtn,.footer,.footer a,#game-note){color:#fff0d1}
+body[data-academy-practice] .grade,body[data-academy-practice] #game-mode-label{display:none}
+body[data-academy-practice] #play-area{max-width:1040px;padding-top:0}
+body[data-academy-practice] #audio-settings:not([open]){margin:0 auto 8px;background:transparent;border:none;box-shadow:none}
+body[data-academy-practice] #audio-settings:not([open]) summary{padding:4px 0;min-height:32px;color:#fff2d5}
+body[data-academy-practice] #audio-summary{color:#f2dab4}
+#game-view[data-academy-room] > .toolbar{
+  background:linear-gradient(90deg,var(--hall) 28%,transparent 47% 57%,var(--hall) 73%),
+    var(--room-art) 52% 51% / 47% auto no-repeat,var(--hall);
+  padding:16px 20px;border:1px solid #c99a57;border-radius:22px 22px 0 0;
+  box-shadow:inset 0 0 0 4px #ffe3a318;
 }
-.quick-start-card #start:focus-visible{outline-color:#a8e6fb}
-.quick-start-settings{border:1px solid #aeb0b3;border-radius:11px;padding:0 12px;margin-top:12px;background:#f0f2f5}
-.quick-start-settings summary{min-height:44px;padding:10px 3px;color:#27414b;font-weight:800;cursor:pointer}
-.quick-start-settings[open]>summary{border-bottom:1px solid #b5b7ba;margin-bottom:10px}
-.quick-start-settings .setup-bottom{margin-top:12px}
-.quick-start-settings .setup-bottom .hint{width:100%}
-@media(max-width:550px){
- .quick-start-card{gap:9px}
- .quick-start-card #start{width:100%;margin-inline:0}
+#game-view[data-academy-room] .academy-practice-title h2{font:700 clamp(26px,3vw,40px)/1 Georgia,serif;letter-spacing:-.035em;margin:0!important;color:#fff4d9}
+#game-view[data-academy-room] .toolbar-buttons {display:grid;grid-template-columns:auto auto;gap:5px}
+#game-view[data-academy-room] .toolbar-buttons button{background:#0002;color:#fff6dd;border:1px solid #f6e7bd60;min-height:40px;padding:6px 14px;font-size:13px}
+#game-view[data-academy-room] .toolbar-buttons #round-options{background:#ffe3a1;color:#392306;font-weight:bold}
+#game-view[data-academy-room] .toolbar-buttons button:hover{border-color:white;filter:brightness(1.15)}
+#game-view[data-academy-room] #scoreboard{margin:0 0 12px;padding:9px 24px;border-radius:0 0 16px 16px;border:1px solid #cfaa6a;border-top:0;background:var(--hall);color:#fff3cc;box-shadow:none}
+#game-view[data-academy-room] #scoreboard :is(.progress-label,.score-label,.score-value){color:#fff2d3}
+#game-view[data-academy-room] #scoreboard .track{background:#ffffff30;height:6px}
+#game-view[data-academy-room] #scoreboard .track span{background:#ffce65}
+#game-view[data-academy-room] .game-card{padding-block:18px;box-shadow:0 14px 42px #0004}
+#game-view[data-academy-room] .question{outline:none;font-size:clamp(22px,2.3vw,31px);line-height:1.3;min-height:0;padding-block:18px;text-wrap:pretty}
+#game-view[data-academy-room=quick] .question{min-height:3.9em}
+#game-view[data-academy-room] #timer:not(.urgent){font-weight:700}
+#game-view[data-academy-room=quick] .buzzers:not(.two){background:none}
+#game-view[data-academy-room=quick] .buzzer.solo{
+  background:linear-gradient(#f34a38,#b41626 75%);border:3px solid #ffdf92;
+  box-shadow:inset 0 3px 3px #fff6,0 5px #73172a,0 8px #ce9540,0 13px 18px #63282040;
+  min-height:92px;padding:12px;width:min(100%,360px);margin:0 auto 10px;color:white;
+}
+#game-view[data-academy-room=quick] .buzzer.solo:active{transform:translateY(4px)}
+#game-view[data-academy-room=written] .game-card{background-color:#fffae9}
+#game-view[data-academy-room=written] #interaction .choice:not(:disabled){background:#fffcef;border-color:#b9ad8d;color:#213f32;box-shadow:0 3px #ddcfac;min-height:62px}
+#game-view[data-academy-room=written] #interaction .choice:not(:disabled):is(:hover,:focus-visible){background:#e3f3da;border-color:#347458}
+#game-view[data-academy-room=written] #interaction .choice-key{background:#215740;border-radius:50%;color:#fff6d4}
+#practice-options{width:min(590px,94vw);padding:0;background:#fff9e9;color:#263849;border:2px solid #e5bd75;border-radius:20px;max-height:90dvh;overflow:auto}
+#practice-options::backdrop{background:#051425b8;backdrop-filter:blur(5px)}
+#practice-options header{background:#103452;color:#fff2ce;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+#practice-options[data-room=written] header{background:#184b3b}
+#practice-options h2{color:inherit;margin:0;font:700 26px Georgia}
+#practice-options #setup-panel{display:block;padding:18px;color:#243944}
+#practice-options .settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#practice-options :is(select,.field){width:100%;min-width:0}
+#practice-options details{margin-top:16px;border-block:1px solid #dbcba8}
+#practice-options summary{padding:14px 0;font-weight:bold;cursor:pointer}
+#practice-options .setup-bottom{margin:0;padding:14px 0 0;border:none}
+#practice-options #mode-description{display:none}
+#practice-options #start{background:#13517a;color:white}
+#practice-options[data-room=written] #start{background:#215740}
+@media(max-width:760px){
+  #game-view[data-academy-room] > .toolbar{display:block;padding:0;background:linear-gradient(90deg,var(--hall) 44%,transparent 76%),var(--room-art) right 51%/58% auto no-repeat,var(--hall)}
+  #game-view[data-academy-room] .academy-practice-title{padding:13px;min-height:85px}
+  #game-view[data-academy-room] .academy-practice-title h2{font-size:clamp(20px,5.6vw,28px);text-shadow:0 2px 4px #0009}
+  #game-view[data-academy-room] .toolbar-buttons{grid-template-columns:1.35fr 1fr .8fr 1fr;background:var(--hall);padding:6px;gap:4px}
+  #game-view[data-academy-room] .toolbar-buttons button{padding:3px;font-size:12px;min-height:44px}
+  #game-view[data-academy-room] #scoreboard{padding:8px 12px}
+  #game-view[data-academy-room] .question{padding-block:12px}
+  #game-view[data-academy-room=written] #interaction .choice:not(:disabled){min-height:48px}
+}
+@media(max-width:480px){#practice-options .settings{grid-template-columns:1fr}}
+body[data-academy-practice] #help-panel:not([open]){display:none}
+body[data-academy-practice] #help-panel[open]{color:#23354a}
+body[data-academy-practice] #game-note{margin-block:10px}
+#practice-options #practice-close{min-height:44px;color:white;background:#0003;border:1px solid #fff8}
+#practice-options .setup-bottom{position:sticky;bottom:0;z-index:2;background:#fff9e9;padding-block:12px;box-shadow:0 -8px 12px #fff9e9}
+#practice-options #setup-panel{padding-bottom:0}
+#practice-options #start:disabled{opacity:.55}
+#practice-options{scroll-padding-bottom:110px}
+#game-view[data-academy-room] .game-bottom{padding-top:10px;margin-top:10px}
+#game-view[data-academy-room] #feedback .feedback{margin-top:12px}
+#game-view[data-academy-room] #bottom-action{scroll-margin-block:14px}
+@media(min-width:761px) and (max-height:850px){
+  #game-view[data-academy-room] > .toolbar{padding-block:10px}
+  #game-view[data-academy-room] .game-card{padding-block:14px}
+  #game-view[data-academy-room] .question{padding-block:12px}
+  #game-view[data-academy-room] #scoreboard{padding-block:6px}
+}
+@media(max-width:480px){
+  #practice-options header{padding:10px 16px}
+  #practice-options #setup-panel{padding-top:10px}
+  #practice-options .settings{gap:8px}
+  #practice-options select{min-height:44px;padding-block:6px}
+  #practice-options .setup-bottom{gap:6px}
+  #practice-options .setup-bottom br{display:none}
+  #practice-options #setup-error{display:block}
+  #game-view[data-academy-room] > .toolbar{background-position:0 0,right 64%}
 }
 /* The original controls are still the source of the adventure state. */
 body.exploring-quest{overflow:hidden;padding:0;background:#584881}
@@ -2888,7 +2957,7 @@ body.exploring-quest #home-brand:after{content:'Academy'}
  <p class="notice">The three built-in sources contain 3050 questions in total, including written-test-only material: 2775 Study-guide practice, 150 Elementary topic practice, and 125 General warm-ups. All are original, unofficial practice questions. Study-guide practice includes source references after each answer and is a starting set, not complete guide coverage. Topics marked written-only appear in Written warm-up and Adventure, not Quick Recall. This is a simplified toss-up trainer inspired by the KAAC 2026–2027 format, not an official match or official question set.</p>
 </section>
 <section id="game-view" hidden aria-label="Practice round">
- <div class="toolbar"><div><span class="eyebrow" id="game-mode-label">The buzzer rally</span><h2 style="margin-top:7px">Think it. Buzz it. Say it.</h2></div><div class="toolbar-buttons"><button class="smallbtn" id="sound-toggle" aria-pressed="true">Sound on</button><button class="smallbtn" id="pause">Pause</button><button class="smallbtn" id="end-round">End round</button></div></div>
+ <div class="toolbar"><div><span class="eyebrow" id="game-mode-label">The buzzer rally</span><h2 style="margin-top:7px">Quick Recall</h2></div><div class="toolbar-buttons"><button class="smallbtn" id="sound-toggle" aria-pressed="true">Sound on</button><button class="smallbtn" id="pause">Pause</button><button class="smallbtn" id="end-round">End round</button></div></div>
  <div class="scoreboard" id="scoreboard"></div>
  <div class="game-card"><div class="question-meta"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="badge subject-badge" id="question-subject"></span><span class="badge" id="question-source">Original practice</span></div><div class="timer" id="timer">Clock off</div></div>
  <div class="question" id="question-text" tabindex="-1"></div><span class="sr-only" id="accessible-question" aria-hidden="true"></span>
@@ -2911,7 +2980,7 @@ body.exploring-quest #home-brand:after{content:'Academy'}
 <h3>Open the HTML anywhere</h3><p>The downloaded HTML is self-contained: save it, then open it in a modern browser on a computer. No internet is needed to play. A phone or tablet file preview may not run JavaScript; use a hosted copy in a full browser for mobile play. A visible “Game ready” message confirms that the game started. If the warning remains, the game has not started in that viewer. Study packs are stored only in this browser when storage is available; export a backup to move them to another device. Private browsing, clearing browser data, or some local-file browsers may prevent saving.</p>
 </div></details>
 <dialog id="pack-dialog" aria-labelledby="pack-title"><div class="dialog-head"><h2 id="pack-title">Your study pack</h2><button class="close" data-close aria-label="Close study pack">×</button></div><div class="dialog-body"><div class="storage-message" id="storage-message" role="status"></div><p>Add questions from your notes, a book, or the study guide. Provide four answer choices and choose which practice modes may use the question.</p><div class="pack-tools"><button class="secondary" id="export-pack">Export my pack</button><label class="pack-label">Import JSON<input id="import-pack" type="file" accept=".json,application/json" class="sr-only"></label><button class="secondary" id="template-pack">Get example JSON</button><button class="secondary" id="export-elementary">Export the 150 topic questions</button><button class="secondary" id="export-guides">Export the 1675 guide questions</button></div><div class="callout">Import adds to your pack; it does not replace existing questions. Imported questions are labeled “Your study pack.” Nothing is sent to a server. Use Export to back up or move your questions.</div>
- <form id="pack-form" class="pack-form" style="margin-top:20px"><div class="field"><label for="custom-subject">Subject</label><select id="custom-subject"></select></div><div class="form-row"><div class="field"><label for="custom-modes">Use in</label><select id="custom-modes"><option value="both">Both practice modes</option><option value="written">Written warm-up only</option><option value="quick">Quick Recall only</option></select></div><div class="field"><label for="custom-topic">Topic (optional)</label><input id="custom-topic" type="text" maxlength="160" placeholder="e.g. M07 · Coordinate plane"></div></div><div class="field"><label for="custom-prompt">Question</label><textarea id="custom-prompt" required maxlength="600" placeholder="Ask one clear, open-response question."></textarea></div><div class="form-row"><div class="field"><label for="custom-answer">Correct answer</label><input id="custom-answer" type="text" required maxlength="120"></div><div class="field"><label for="custom-aliases">Other accepted answers (separate with |)</label><input id="custom-aliases" type="text" maxlength="300" placeholder="e.g. three quarters | 0.75"></div></div><div class="form-row"><div class="field"><label for="custom-d1">Different choice 1</label><input id="custom-d1" type="text" required maxlength="120"></div><div class="field"><label for="custom-d2">Different choice 2</label><input id="custom-d2" type="text" required maxlength="120"></div></div><div class="field"><label for="custom-d3">Different choice 3</label><input id="custom-d3" type="text" required maxlength="120"></div><div class="field"><label for="custom-explanation">Short explanation</label><textarea id="custom-explanation" required maxlength="800" placeholder="Explain the answer, not just which choice is right."></textarea></div><div class="field"><label for="custom-source">Topic / source title (optional)</label><input id="custom-source" type="text" maxlength="200" placeholder="e.g. Study guide: fractions, page 4"></div><button class="primary" type="submit">Add to my pack <span aria-hidden="true">+</span></button></form><div class="pack-status" id="pack-status" role="status"></div><div class="pack-list" id="pack-list"></div>
+ <form id="pack-form" class="pack-form" style="margin-top:20px"><div class="field"><label for="custom-subject">Subject</label><select id="custom-subject"></select></div><div class="form-row"><div class="field"><label for="custom-modes">Use in</label><select id="custom-modes"><option value="both">Both practice modes</option><option value="written">Written Practice only</option><option value="quick">Quick Recall only</option></select></div><div class="field"><label for="custom-topic">Topic (optional)</label><input id="custom-topic" type="text" maxlength="160" placeholder="e.g. M07 · Coordinate plane"></div></div><div class="field"><label for="custom-prompt">Question</label><textarea id="custom-prompt" required maxlength="600" placeholder="Ask one clear, open-response question."></textarea></div><div class="form-row"><div class="field"><label for="custom-answer">Correct answer</label><input id="custom-answer" type="text" required maxlength="120"></div><div class="field"><label for="custom-aliases">Other accepted answers (separate with |)</label><input id="custom-aliases" type="text" maxlength="300" placeholder="e.g. three quarters | 0.75"></div></div><div class="form-row"><div class="field"><label for="custom-d1">Different choice 1</label><input id="custom-d1" type="text" required maxlength="120"></div><div class="field"><label for="custom-d2">Different choice 2</label><input id="custom-d2" type="text" required maxlength="120"></div></div><div class="field"><label for="custom-d3">Different choice 3</label><input id="custom-d3" type="text" required maxlength="120"></div><div class="field"><label for="custom-explanation">Short explanation</label><textarea id="custom-explanation" required maxlength="800" placeholder="Explain the answer, not just which choice is right."></textarea></div><div class="field"><label for="custom-source">Topic / source title (optional)</label><input id="custom-source" type="text" maxlength="200" placeholder="e.g. Study guide: fractions, page 4"></div><button class="primary" type="submit">Add to my pack <span aria-hidden="true">+</span></button></form><div class="pack-status" id="pack-status" role="status"></div><div class="pack-list" id="pack-list"></div>
 </div></dialog>
 <div class="sr-only" role="status" aria-live="polite" id="announcement"></div>
 <dialog id="hero-creator" class="hero-builder" aria-labelledby="hero-creator-title"><header class="hero-builder-heading"><div><div class="eyebrow">YOUR ADVENTURE STARTS WITH YOU</div><h2 id="hero-creator-title" tabindex="-1">Build your Hero</h2></div><button type="button" id="hero-close" aria-label="Close character creator">×</button></header><div class="hero-builder-body"><aside class="hero-preview-panel" aria-label="Live hero preview"><div class="hero-preview-header"><small>PANTHER GUILD · ADVENTURER</small><h3 id="hero-preview-name">Ellery</h3><p id="hero-preview-description"></p></div><div class="hero-full-preview" id="hero-live-preview"></div><div class="hero-preview-tools"><button type="button" id="hero-preview-spell">✦ Try your magic</button></div><div class="hero-magic-label"><span id="hero-magic-swatch"></span><span id="hero-magic-label"></span></div><div class="creator-name-field"><label for="creator-hero-name">Your hero’s name</label><input id="creator-hero-name" maxlength="24" autocomplete="off" spellcheck="false" value="Ellery"></div></aside><section class="hero-customization" aria-label="Customize your hero"><div class="hero-starting-looks"><span>START WITH A LOOK. MAKE IT YOURS.</span><div id="hero-presets" class="hero-presets" role="group" aria-label="Hero starting presets"></div></div><div id="hero-category-tabs" class="hero-category-tabs" role="tablist" aria-label="Customization categories"></div><div class="hero-options-scroll" id="hero-options-scroll"><div id="hero-options" role="tabpanel"></div></div></section></div><footer class="hero-builder-footer"><button type="button" class="secondary" id="hero-random">⤨ Randomize Hero</button><button type="button" class="textbtn" id="hero-default">Reset to Default</button><p class="hero-creator-status" id="hero-creator-status" role="status"></p><button type="button" class="primary" id="hero-done">Begin Adventure →</button></footer><span class="duel-sr-only" id="hero-creator-announcement" role="status"></span></dialog>
@@ -4056,11 +4125,11 @@ function renderSourceChoices(){
  $('question-source-choices').innerHTML=PRACTICE_SOURCES.map(s=>`<label class="question-source ${s.id==='custom'?'source-custom':''}"><input type="checkbox" data-question-source value="${s.id}" ${s.id!=='custom'?'checked':''} aria-label="${s.name}"><span class="source-card"><span class="source-card-title"><span aria-hidden="true">${s.symbol}</span><strong>${s.name}</strong></span><span class="source-description">${s.description}</span><span class="source-count" id="source-count-${s.id}"></span></span></label>`).join('');
 }
 function updateSourceChoices(chosen,items){
- const selected=selectedQuestionSources(),label=mode==='quick'?'Quick Recall':'Written warm-up';
+ const selected=selectedQuestionSources(),label=mode==='quick'?'Quick Recall':'Written Practice';
  for(const s of PRACTICE_SOURCES){const rows=sourceQuestions(s.id),count=rows.filter(q=>chosen.includes(q.subject)&&supportsMode(q)).length;$('source-count-'+s.id).textContent=s.id==='custom'&&!rows.length?'No questions added yet':`${count} available for ${label}`}
  $('source-summary').textContent=!selected.length?'Choose at least one source.':selected.length===3&&!selected.includes('custom')?'All three built-in sets selected.':`Selected: ${PRACTICE_SOURCES.filter(s=>selected.includes(s.id)).map(s=>s.name).join(' + ')}.`;
  const omitted=mode==='quick'?bank().filter(q=>chosen.includes(q.subject)&&!supportsMode(q,'quick')&&supportsMode(q,'written')).length:0;
- $('source-exclusions').textContent=omitted?`${omitted} written-only question${omitted===1?' is':'s are'} left out of this Quick Recall selection. Use Written warm-up to include those questions. Some require visible choices; some cover written-only topics.`:mode==='quick'?'Quick Recall uses open-response questions. Counts follow your selected subjects.':'Written warm-up includes topics marked written-test-only. Counts follow your selected subjects.';
+ $('source-exclusions').textContent=omitted?`${omitted} written-only question${omitted===1?' is':'s are'} left out of this Quick Recall selection. Use Written Practice to include those questions. Some require visible choices; some cover written-only topics.`:mode==='quick'?'Quick Recall uses open-response questions. Counts follow your selected subjects.':'Written warm-up includes topics marked written-test-only. Counts follow your selected subjects.';
  $('start').disabled=!items.length;
  $('setup-error').textContent=!selected.length?'Select a question source above to begin.':!chosen.length?'Choose at least one subject above to begin.':!items.length?(selected.length===1&&selected[0]==='custom'&&!customPack.length?'My study pack is empty. Use My learning → Optional study tools to manage your questions.':'No eligible questions match these subjects and sources. Try another selection.'):'';
 }
@@ -4079,7 +4148,7 @@ function setup(){
  const chosen=selectedSubjects();
  $('subject-controls').hidden=$('subject-focus').value!=='custom';
  $('selected-subjects-summary').textContent=chosen.length===5?'Practicing all five subjects.':chosen.length?`Practicing: ${chosen.map(subjectName).join(', ')}${chosen.length===1?' only':''}.`:'Choose at least one subject below.';
- const items=available();$('available-count').textContent=`${items.length} question${items.length===1?'':'s'} ready for ${mode==='quick'?'Quick Recall':'Written warm-up'}`;
+ const items=available();$('available-count').textContent=`${items.length} question${items.length===1?'':'s'} ready for ${mode==='quick'?'Quick Recall':'Written Practice'}`;
  for(const [id]of SUBJECTS){const count=bank().filter(q=>q.subject===id&&supportsMode(q)).length;$(`count-${id}`).textContent=`${count} questions`}
  $('seating-field').hidden=mode==='written';$('reveal-field').hidden=mode==='written';
  $('mode-description').textContent=mode==='quick'?'Open-response toss-up drills. One point per correct answer.':'Solo multiple-choice practice. A fresh shuffle every round.';
@@ -4236,14 +4305,14 @@ function questionFanfare(){
  }catch(e){stopQuestionCue()}
 }
 function startRound(retryItems){
- const items=retryItems||available();if(!items.length){$('setup-error').textContent=selectedSubjects().length?`No questions in this selection are eligible for ${mode==='quick'?'Quick Recall':'Written warm-up'}. Try the other mode, another bank, or add questions.`:'Pick at least one subject.';return}
+ const items=retryItems||available();if(!items.length){$('setup-error').textContent=selectedSubjects().length?`No questions in this selection are eligible for ${mode==='quick'?'Quick Recall':'Written Practice'}. Try the other mode, another bank, or add questions.`:'Pick at least one subject.';return}
  const length=$('round-length').value;let target=retryItems?items.length:length==='all'?items.length:Math.min(Number(length),items.length);
  const subjects=retryItems?[...new Set(items.map(q=>q.subject))]:selectedSubjects().filter(id=>items.some(q=>q.subject===id));
  if(!retryItems&&length==='all'&&subjects.length>1)target=Math.min(...subjects.map(id=>items.filter(q=>q.subject===id).length))*subjects.length;
  stopTimers();soundOn=$('sound-setting').value==='on';initAudio();
  game={mode,seating:mode==='written'?'solo':$('seating').value,deck:makeDeck(items,target,subjects),index:0,scores:[0,0],results:[],phase:'reading',paused:false,seconds:Number($('clock').value),progressive:mode==='quick'&&$('reveal').value==='progressive',active:null,attempted:[],lastAnswer:'',draft:'',checkedMiss:false,answerReview:null,soloRevealed:false,choices:[],words:[],wordIndex:0,remainingMs:0,deadline:0};
  if(typeof RallyLearning!=='undefined')RallyLearning.startSession(game,game.mode,game.seating);
- showView('game');$('game-mode-label').textContent=mode==='quick'?'The buzzer rally':'The written warm-up';$('game-view').querySelector('h2').textContent=mode==='quick'?'Think it. Buzz it. Say it.':'Read closely. Choose confidently.';
+ showView('game');$('game-mode-label').textContent=mode==='quick'?'The buzzer rally':'The written warm-up';$('game-view').querySelector('h2').textContent=mode==='quick'?'Quick Recall':'Written Practice';
  $('game-note').textContent=mode==='quick'?'Simplified toss-up practice · no bonuses or official match clock. The optional buzz window starts after the question finishes appearing and stops on a buzz.':'Original multiple-choice practice · separate from Quick Recall. An optional response clock runs while you choose.';
  $('sound-toggle').setAttribute('aria-pressed',String(soundOn));$('sound-toggle').textContent=soundOn?'Sound on':'Sound off';
  nextQuestion();window.scrollTo({top:0,behavior:'instant'});
@@ -4254,7 +4323,7 @@ function nextQuestion(){
  stopTimers();if(game.index>=game.deck.length){finish();return}
  const q=current();Object.assign(game,{phase:game.progressive?'reading':'open',paused:false,active:null,attempted:[],lastAnswer:'',draft:'',checkedMiss:false,answerReview:null,soloRevealed:false,choices:shuffle(q.options),words:q.prompt.split(/\s+/),wordIndex:game.progressive?0:q.prompt.split(/\s+/).length,remainingMs:game.seconds*1000});
  if(typeof RallyLearning!=='undefined')RallyLearning.present(game,q,game.mode,game.seating);
- $('question-subject').textContent=subjectName(q.subject);$('question-source').textContent=q.guide?'Guide-based practice':q.kind==='sample'?'Original practice':'Your study pack';$('topic-source').textContent=[q.topic?`Topic: ${q.topic}`:'',q.modes?.length===1?(q.modes[0]==='written'?'Written warm-up only':'Quick Recall only'):'',q.kind==='custom'&&q.source?`Source noted by you: ${q.source}`:''].filter(Boolean).join(' · ');
+ $('question-subject').textContent=subjectName(q.subject);$('question-source').textContent=q.guide?'Guide-based practice':q.kind==='sample'?'Original practice':'Your study pack';$('topic-source').textContent=[q.topic?`Topic: ${q.topic}`:'',q.modes?.length===1?(q.modes[0]==='written'?'Written Practice only':'Quick Recall only'):'',q.kind==='custom'&&q.source?`Source noted by you: ${q.source}`:''].filter(Boolean).join(' · ');
  $('feedback').replaceChildren();$('bottom-action').replaceChildren();$('question-text').textContent=game.progressive?'…':q.prompt;$('accessible-question').textContent=game.progressive?'':q.prompt;
  renderScore();renderControls();updateClock();if(game.phase==='reading')startReading();else startClock();
  $('question-text').focus({preventScroll:true});questionFanfare();
@@ -6574,7 +6643,6 @@ const HomeHub=(()=>{
   for(const [key,id]of Object.entries({quick:'mode-quick',written:'mode-written',adventure:'mode-adventure',library:'lib-launch',science:'open-science-lab'})){
    const button=byId(id),art=document.createElement('span'),img=document.createElement('img');art.className='home-choice-art';art.setAttribute('aria-hidden','true');img.loading='lazy';img.src=HOME_HUB_ART[key];img.alt='';img.width=640;img.height=426;img.decoding='async';art.append(img);button.querySelector('.home-choice-icon').replaceWith(art);button.querySelector('small').textContent=descriptions[key];const location=document.createElement('span');location.className='academy-room-label';location.setAttribute('aria-hidden','true');location.textContent=roomNames[key];button.querySelector('strong').before(location);
   }
-  for(const id of ['mode-quick','mode-written'])byId(id).addEventListener('click',()=>{const panel=byId('setup-panel');panel.tabIndex=-1;panel.focus({preventScroll:true});panel.scrollIntoView({block:'start',behavior:'instant'})});
   mountAcademyCourt(home);
   const observer=new MutationObserver(refresh);observer.observe(home,{attributes:true,attributeFilter:['hidden','class']});observer.observe(byId('quest-home-continue'),{attributes:true,attributeFilter:['hidden']});observer.observe(byId('quest-home-summary'),{childList:true,characterData:true,subtree:true});observer.observe(byId('home-hero'),{childList:true});observer.observe(document.body,{childList:true});for(const dialog of document.querySelectorAll('dialog'))observer.observe(dialog,{attributes:true,attributeFilter:['open']});
   document.addEventListener('visibilitychange',refresh);refresh();window.RallyStartup?.homeReady();
@@ -9488,11 +9556,13 @@ const AcademyRescue = (() => {
         && (game?.mode === 'quick' || game?.mode === 'written') ? game.mode : '';
       if (room) {
         view.dataset.academyRoom = room;
+        document.body.style.setProperty("--room-art",'url("'+HOME_HUB_ART[room]+'")');
         document.body.dataset.academyPractice = room;
-        const label = room === 'quick' ? 'Panther Academy · Tournament Hall' : 'Panther Academy · The Journal Room';
+        const label = room === 'quick' ? 'Tournament Hall' : 'Scribe’s Desk';
         if (plaque.textContent !== label) plaque.textContent = label;
       } else {
         delete view.dataset.academyRoom;
+        document.body.style.removeProperty("--room-art");
         delete document.body.dataset.academyPractice;
       }
       // Observe the original review panel, not buttons or grading. Keep its
@@ -9500,6 +9570,22 @@ const AcademyRescue = (() => {
       if (room === 'written' && feedback.firstElementChild) view.dataset.academyReview = 'true';
       else delete view.dataset.academyReview;
     }
+    // Keep feedback and its next action together on short screens. Long
+    // explanations start at the answer so no text is skipped.
+    function revealReview(){
+      if (view.hidden) return;
+      if (!feedback.firstElementChild) {
+        if (view.getBoundingClientRect().top < 0) view.scrollIntoView({block:'start'});
+        return;
+      }
+      const action = document.getElementById('bottom-action');
+      const bottom = action.getBoundingClientRect().bottom;
+      if (bottom + 14 > innerHeight) {
+        const tall = bottom - feedback.getBoundingClientRect().top > innerHeight - 28;
+        (tall ? feedback : action).scrollIntoView({block:tall ? 'start' : 'end'});
+      }
+    }
+    new MutationObserver(revealReview).observe(feedback,{childList:true});
     const observer = new MutationObserver(sync);
     observer.observe(view,{attributes:true,attributeFilter:['hidden']});
     observer.observe(modeLabel,{childList:true});
@@ -9509,59 +9595,73 @@ const AcademyRescue = (() => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',install,{once:true});
   else install();
 })();
-/* Keep the existing settings and single Start button. Only change their order
-   in Quick Recall; startRound and the selected options remain authoritative. */
-(function quickRecallSetup() {
-  const panel=document.getElementById('setup-panel'), start=document.getElementById('start');
-  const bottom=panel?.querySelector('.setup-bottom');
-  if(!panel||!start||!bottom)return;
-  const originalLabel=start.innerHTML;
-  const controls=Array.from(panel.children).filter(child=>child!==bottom);
-  const top=document.createElement('div');
-  top.className='quick-start-card';top.hidden=true;
-  top.innerHTML='<div class="quick-start-intro"><p class="quick-start-kicker">Panther Academy · Tournament Hall</p><h2>Quick Recall</h2><p class="quick-start-summary"></p><p class="quick-start-issue" hidden></p></div>';
-  const summary=top.querySelector('.quick-start-summary'),issue=top.querySelector('.quick-start-issue');
-  const settings=document.createElement('details');
-  settings.className='quick-start-settings';settings.hidden=true;
-  const heading=document.createElement('summary');heading.textContent='Customize round';
-  settings.append(heading);panel.prepend(top);bottom.before(settings);
-  let simplified=false;
-  function sync() {
-    const quick=panel.getAttribute('aria-labelledby')==='mode-quick'&&!panel.hidden;
-    if(quick&&!simplified) {
-      top.append(start);
-      settings.append(...controls,bottom);
-      top.hidden=false;settings.hidden=false;simplified=true;
-    } else if(!quick&&simplified) {
-      settings.before(...controls);
-      settings.after(bottom);bottom.append(start);start.innerHTML=originalLabel;
-      top.hidden=true;settings.hidden=true;simplified=false;
-    }
-    if(!quick)return;
-    const length=document.getElementById('round-length').value;
-    const availableText=document.getElementById('available-count').textContent;
-    const eligible=Number(availableText.match(/^\d+/)?.[0]||0);
-    const seating=document.getElementById('seating').value;
-    const subject=document.getElementById('subject-focus');
-    const subjectText=subject.value==='all'?'Mixed subjects':subject.value==='custom'?'Selected subjects':subject.selectedOptions[0].textContent;
-    const timing=document.getElementById('clock').value;
-    const description=[{solo:'Solo',duel:'Two players',teams:'Two teams'}[seating],subjectText,Number(timing)>0?timing+'s response clock':'Clock off'].join(' · ');
-    if(summary.textContent!==description)summary.textContent=description;
-    const count=length==='all'?null:Math.min(Number(length),eligible);
-    const label=count>0?'Start '+count+'-question round':'Start round';
-    if(start.textContent!==label)start.textContent=label;
-    const message=document.getElementById('setup-error').textContent;
-    const problem=message.replace('source above','source under Customize round').replace('subject above','subject under Customize round');
-    if(issue.textContent!==problem)issue.textContent=problem;
-    issue.hidden=!problem;
-    if(start.disabled&&document.activeElement===start)heading.focus();
+// Both doors use the original deck, grading and round controls.
+(function practiceDoors(){
+  const panel = $('setup-panel'), start = $('start');
+  const slot = document.createComment('practice settings');
+  panel.before(slot);
+  const options = document.createElement('button');
+  options.id = 'round-options';
+  options.className = 'smallbtn';
+  options.textContent = 'Round options';
+  options.setAttribute('aria-haspopup','dialog');
+  $('sound-toggle').before(options);
+
+  const menu = document.createElement('dialog');
+  menu.id = 'practice-options';
+  menu.setAttribute('aria-labelledby','practice-heading');
+  menu.innerHTML = '<header><h2 id="practice-heading"></h2><button class="smallbtn" id="practice-close">Cancel</button></header>';
+  document.body.append(menu);
+  const more = document.createElement('details');
+  more.innerHTML = '<summary>Question sources &amp; sound</summary>';
+  panel.querySelector('.setup-bottom').before(more);
+  more.append(panel.querySelector('.question-sources'),panel.querySelector('.sound-master-field'));
+  panel.querySelector('.round-options-heading').textContent = 'Round settings';
+  panel.querySelector('.section-heading .label').textContent = 'Subjects';
+  $('source-heading').textContent = 'Question sources';
+
+  let resume, snapshot;
+  function openMenu(){
+    resume = game && !game.paused && game.phase !== 'result';
+    if(resume) togglePause();
+    snapshot = Array.from(panel.querySelectorAll('input,select'), el =>
+      [el,el.value,el.checked]);
+    menu.dataset.room = mode;
+    $('practice-heading').textContent = mode === 'quick' ? 'Quick Recall' : 'Written Practice';
+    $('practice-close').textContent = game ? 'Cancel' : 'Main menu';
+    start.textContent = game ? 'Restart round' : 'Start round';
+    more.open = start.disabled;
+    menu.append(panel);
+    menu.showModal();
+    menu.scrollTop = 0;
   }
-  const observer=new MutationObserver(sync);
-  observer.observe(panel,{attributes:true,attributeFilter:['aria-labelledby','hidden']});
-  observer.observe(start,{attributes:true,attributeFilter:['disabled']});
-  for(const id of ['available-count','setup-error'])observer.observe(document.getElementById(id),{childList:true});
-  panel.addEventListener('change',sync);
-  sync();
+  function closeMenu(restart){
+    menu.close();
+    slot.after(panel);
+    if(restart) return startRound();
+    for(const [el,value,checked] of snapshot){
+      el.value = value;
+      if(el.type === 'checkbox') el.checked = checked;
+    }
+    if(soundOn !== ($('sound-setting').value === 'on')) setSoundPreference(!soundOn);
+    setup();
+    if(!game) return goHome();
+    if(resume && game.paused && !document.hidden) togglePause();
+    ($('typed-answer') || $('question-text')).focus({preventScroll:true});
+  }
+  options.onclick = openMenu;
+  $('practice-close').onclick = () => closeMenu(false);
+  menu.oncancel = e => { e.preventDefault(); closeMenu(false); };
+  start.onclick = () => menu.open ? closeMenu(true) : startRound();
+  for(const room of ['quick','written']){
+    const door = $('mode-'+room);
+    door.setAttribute('aria-controls','game-view');
+    door.onclick = () => {
+      selectMode(room);
+      if(start.disabled) openMenu();
+      else startRound();
+    };
+  }
 })();
 /*! three.js r180
 The MIT License
