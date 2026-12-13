@@ -240,3 +240,42 @@ body[data-academy-view=classic] #home-view .home-choice {
   .court-plaque i {display:none}
   .court-plaque{border-radius:8px;padding:0 8px}
 }
+/* Gold-edged energy gauge beneath the active player's seals. */
+.court-energy {
+  position:relative;display:block;width:100%;min-width:50px;height:8px;
+  margin-top:4px;background:#0c1a30;border:1px solid #cfaa72;border-radius:8px;
+  box-shadow:inset 0 1px 2px #0008;
+}
+.court-energy i {
+  display:block;height:100%;border-radius:inherit;
+  background:linear-gradient(#dbfff6,#51edcf 46%,#15979b);
+  box-shadow:0 0 7px #55ffdf88;
+}
+.court-energy::before {
+  content:'';position:absolute;left:-5px;top:-4px;width:9px;height:14px;
+  background:#ffe088;clip-path:polygon(47% 0,100% 0,58% 41%,95% 41%,15% 100%,39% 55%,0 55%);
+}
+@media(prefers-reduced-motion:no-preference){.court-energy i{transition:width .65s ease}}
+@media(max-width:365px),(max-height:400px){
+  .academy-court .court-profile>span:nth-child(2){display:block;position:absolute;top:100%;left:0}
+  .court-profile :is(strong,small){display:none}
+  .court-energy{min-width:44px;margin-top:2px}
+}
+.court-departure{
+  position:absolute;top:0;width:100%;height:100%;pointer-events:none;background-size:100% 100%;
+}
+.court-departure:after {
+  content:'';position:absolute;inset:0 -10%;
+  background:linear-gradient(90deg,transparent,#fff4caee 8.33%,transparent 17% 83%,#fff4caee 91.67%,transparent);
+}
+.crossing .court-secret {visibility:hidden}
+.crossing .court-view {pointer-events:none}
+.crossing .court-world :is(button,polygon){pointer-events:none}
+.court-crossing-layer {position:absolute;inset:-3.5%;pointer-events:none}
+.court-crossing-layer .court-actor:before {
+  left:-18%;width:136%;height:20%;bottom:-3%;
+  background:radial-gradient(ellipse,#fffce2 2%,#ffdb79ae 30%,#ffe4ac00 70%);
+}
+.court-crossing-layer .court-actor svg {
+  filter:drop-shadow(0 1px 2px #ffeab7) drop-shadow(0 3px 5px #33153d77);
+}

@@ -101,6 +101,8 @@ async function check(width,height,touch) {
     await page.locator('.court-actor.walking').waitFor({state:'hidden'});
     console.log('PASS keyboard walk');
     await press('.court-wing');
+    if(touch) assert.equal(await page.locator('.court-departure').count(),0,'Reduced motion skips the crossing');
+    await page.locator('.academy-court:not(.crossing)').waitFor();
     await page.locator('.court-door').filter({hasText:'Math Workshop'}).waitFor();
     await inspect('workshops');
     for (const [label,key] of [['Math Workshop','math'], ['Explorer Routes','routes'], ['Plant Anatomy','plant'], ['Cell Explorer','cell']]) {
@@ -109,6 +111,8 @@ async function check(width,height,touch) {
       await page.locator('dialog.rally-workshop').waitFor({state:'detached'});
     }
     await press('.court-wing');
+    if(touch) assert.equal(await page.locator('.court-departure').count(),0,'Reduced motion skips the crossing');
+    await page.locator('.academy-court:not(.crossing)').waitFor();
     await enter('The Librarian','#lib-start');
     await press('#lib-close');
     await page.locator('#lib-overlay').waitFor({state:'hidden'});
@@ -143,7 +147,8 @@ async function check(width,height,touch) {
       }
       assert.equal(await page.evaluate(() => game.scores[0]),1);
       await home();
-      console.log('PASS graded response', label);
+      await page.waitForFunction(()=>document.querySelector('.court-energy i').style.width==='100%');
+      console.log('PASS graded response and energy', label);
     }
     await enter('Rescue Rigby','#hero-done');
     await press('#hero-model-panther');
