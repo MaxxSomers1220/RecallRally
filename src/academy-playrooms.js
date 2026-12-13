@@ -22,11 +22,13 @@
         && (game?.mode === 'quick' || game?.mode === 'written') ? game.mode : '';
       if (room) {
         view.dataset.academyRoom = room;
+        document.body.style.setProperty("--room-art",'url("'+HOME_HUB_ART[room]+'")');
         document.body.dataset.academyPractice = room;
-        const label = room === 'quick' ? 'Panther Academy · Tournament Hall' : 'Panther Academy · The Journal Room';
+        const label = room === 'quick' ? 'Tournament Hall' : 'Scribe’s Desk';
         if (plaque.textContent !== label) plaque.textContent = label;
       } else {
         delete view.dataset.academyRoom;
+        document.body.style.removeProperty("--room-art");
         delete document.body.dataset.academyPractice;
       }
       // Observe the original review panel, not buttons or grading. Keep its
@@ -34,6 +36,22 @@
       if (room === 'written' && feedback.firstElementChild) view.dataset.academyReview = 'true';
       else delete view.dataset.academyReview;
     }
+    // Keep feedback and its next action together on short screens. Long
+    // explanations start at the answer so no text is skipped.
+    function revealReview(){
+      if (view.hidden) return;
+      if (!feedback.firstElementChild) {
+        if (view.getBoundingClientRect().top < 0) view.scrollIntoView({block:'start'});
+        return;
+      }
+      const action = document.getElementById('bottom-action');
+      const bottom = action.getBoundingClientRect().bottom;
+      if (bottom + 14 > innerHeight) {
+        const tall = bottom - feedback.getBoundingClientRect().top > innerHeight - 28;
+        (tall ? feedback : action).scrollIntoView({block:tall ? 'start' : 'end'});
+      }
+    }
+    new MutationObserver(revealReview).observe(feedback,{childList:true});
     const observer = new MutationObserver(sync);
     observer.observe(view,{attributes:true,attributeFilter:['hidden']});
     observer.observe(modeLabel,{childList:true});

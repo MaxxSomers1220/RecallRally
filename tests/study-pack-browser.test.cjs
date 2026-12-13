@@ -28,7 +28,7 @@ const root=path.join(__dirname,'..');
    await importData({questions:[imported]});await page.waitForFunction(()=>customPack.length===2);
    await importData('{invalid json','bad.json');assert(await page.locator('#pack-status.error').isVisible());assert.equal(await page.evaluate(()=>customPack.length),2,'invalid JSON leaves existing questions intact');
    await page.reload({waitUntil:'load'});assert.equal(await page.evaluate(()=>customPack.length),2,'custom questions persist after reload');
-   await page.locator('#mode-written').click();await page.locator('#subject-focus').selectOption('math');await page.locator('#clock').selectOption('0');
+   await page.locator('#mode-written').click();await page.locator('#round-options').click();await page.locator('#practice-options details summary').click();await page.locator('#subject-focus').selectOption('math');await page.locator('#clock').selectOption('0');
    for(const value of ['guide','elementary','starter'])await page.locator('[data-question-source][value='+value+']').uncheck();
    await page.locator('[data-question-source][value=custom]').check();assert(await page.locator('#start').isEnabled());
    await page.locator('#start').click();const correct=await page.evaluate(()=>game.choices.indexOf(current().answer));await page.locator('#interaction .choice').nth(correct).click();assert.equal(await page.evaluate(()=>game.scores[0]),1,'custom questions play and grade correctly');

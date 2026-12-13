@@ -205,9 +205,9 @@ async function advanceRecovery(page){
   await page.locator('#home-brand').click();
   for(const mode of ['quick','written']){
    await page.locator(mode==='quick'?'.door-bolt':'.door-quill').click();
-   await page.locator('#setup-panel').waitFor();
-   assert(await page.locator('#setup-panel').isVisible(),mode+' setup remains usable');
-   assert.equal(await page.evaluate(()=>document.activeElement.id),'setup-panel',mode+' still focuses its settings');
+   await page.locator('#question-text').waitFor();
+   assert(await page.locator('#question-text').isVisible(),mode+' opens a question');
+   assert.equal(await page.evaluate(()=>document.activeElement.id),'question-text',mode+' focuses the question');
    await page.locator('#home-brand').click();
   }
   await page.locator('.door-flask').click();

@@ -122,10 +122,10 @@ async function check(width,height,touch) {
     await press('#sl-close');
     await page.locator('#science-lab').waitFor({state:'hidden'});
     for (const label of ['Quick Recall','Written Practice']) {
-      await enter(label,'#start');
+      await enter(label,'#question-text');
+      await press('#round-options');
       const quick = label === 'Quick Recall';
       if (quick) {
-        if (!await page.locator('#clock').isVisible()) await press('.quick-start-settings summary');
         await page.locator('#seating').selectOption('solo');
         await page.locator('#reveal').selectOption('instant');
       }
