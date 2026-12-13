@@ -6,11 +6,27 @@ const root=path.join(__dirname,'..'),file=path.resolve(root,process.env.RIGBY_TE
 const screens=process.env.RIGBY_SCREENSHOTS,errors=[],failures=[];let browser,server;
 const viewports=[['desktop',1366,768],['tablet-landscape',1024,768],['tablet-portrait',820,1180],['phone',390,844]].filter(v=>!process.env.RIGBY_VIEWPORT||v[0]===process.env.RIGBY_VIEWPORT);
 (async()=>{try{
- server=http.createServer((req,res)=>{const f=req.url==='/'?file:path.join(path.dirname(file),req.url.split('?')[0]);if(req.url==='/favicon.ico'){res.writeHead(204).end();return}fs.readFile(f,(e,data)=>{if(e){res.writeHead(404).end();return}res.setHeader('Content-Type',f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'text/html');res.end(data)})});await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ // Match Amplify's content types and immutable cache for hashed assets.
+ // The rematch goes offline after a reload, just as it does on the site.
+ const dir=path.dirname(file), manifest=path.join(dir,'hosted-build.json');
+ const assets=fs.existsSync(manifest)?JSON.parse(fs.readFileSync(manifest,'utf8')).files:{};
+ server=http.createServer((req,res)=>{
+  const url=new URL(req.url,'http://localhost').pathname;
+  if(url==='/favicon.ico'){res.writeHead(204).end();return}
+  const key=url.slice(1),asset=Object.hasOwn(assets,key)&&assets[key];
+  if(key&&!asset){res.writeHead(404).end();return}
+  fs.readFile(key?path.join(dir,key):file,(err,data)=>{
+   if(err){res.writeHead(404).end();return}
+   res.setHeader('Content-Type',asset?asset.mime:'text/html');
+   if(key.startsWith('assets/'))res.setHeader('Cache-Control','public, max-age=31536000, immutable');
+   res.end(data);
+  });
+ });
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});if(screens)fs.mkdirSync(screens,{recursive:true});
  for(const [name,width,height] of viewports){
   const context=await browser.newContext({viewport:{width,height},hasTouch:name!=='desktop',reducedMotion:name==='desktop'?'no-preference':'reduce'}),page=await context.newPage();page.setDefaultTimeout(10000);
-  page.on('pageerror',e=>errors.push(name+': '+e.message));page.on('requestfailed',r=>failures.push(r.url()));
+  page.on('pageerror',e=>errors.push(name+': '+e.message));page.on('requestfailed',r=>failures.push([r.url(),r.failure()?.errorText]));
   const snap=async(s,selector)=>{if(screens){await page.waitForTimeout(100);const target=selector?page.locator(selector):page;await target.screenshot({path:path.join(screens,(process.env.RIGBY_SCREENSHOT_PREFIX||'')+name+'-'+s+'.jpg'),type:'jpeg',quality:87,...(selector?{}:{fullPage:true})});}};
   const state=()=>page.evaluate(()=>({progress:questProgress,keys:[...questKeys],phase:duel?.phase,scores:duel?.scores,index:duel?.index,charge:duel?.charge,signature:duel?.signatureUsed,hero:heroName,style:heroStyle,look:avatarLook,stats:{...questRunStats},journal:RallyLearning.snapshot().attempts.length}));
   async function layout(){assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'No horizontal overflow '+name);for(const sel of ['.quest-prompt','.adventure-choices','#quest-next']){const b=await page.locator(sel).boundingBox();assert(b&&b.x>=0&&b.x+b.width<=width+1,'Readable '+sel);}if(width>=900){const next=await page.locator('#quest-next').boundingBox();assert(next.y+next.height<=height+1,'Laptop/tablet Next in viewport');const arena=await page.locator('.spell-stage').boundingBox();assert(arena.y+arena.height<=height+1,'Arena in viewport');}for(const b of await page.locator('[data-quest-choice],[data-spell-choice],#quest-next').evaluateAll(es=>es.map(e=>e.getBoundingClientRect().height)))assert(b>=38,'Controls have usable touch targets');}
@@ -23,12 +39,15 @@ const viewports=[['desktop',1366,768],['tablet-landscape',1024,768],['tablet-por
    assert(await page.locator('#quest-next').isEnabled());
   }
   async function next(){await page.locator('#quest-next').click();}
-  await page.goto('http://127.0.0.1:'+server.address().port+'#classic',{waitUntil:'domcontentloaded'});await page.locator('#quest-home-new').click();
+  await page.goto('http://127.0.0.1:'+server.address().port+'#classic',{waitUntil:'domcontentloaded'});
+  // Mute before the first gesture so the test never starts and then
+  // deliberately aborts the streamed home cue during character creation.
+  await page.evaluate(()=>setSoundPreference(false));
+  await page.locator('#quest-home-new').click();
   // Persist a deliberately customized appearance through all ten worlds and the reunion.
   await page.locator(name==='phone'?'#hero-model-panther':'#hero-model-fairy').click();
   await page.locator('#creator-hero-name').fill(name==='phone'?'Moon Scout':'Star Explorer');
   for(const [key,value] of [['skin','deep'],['hairStyle','locs'],['outfit',name==='phone'?'knight':'ranger'],['outfitColor','forest'],['shoes','boots']]){const tab=await page.evaluate(key=>HERO_CATEGORIES.find(c=>c.keys.includes(key)).id,key);await page.locator('[data-hero-tab="'+tab+'"]').click();await page.locator('[data-hero-key="'+key+'"][data-hero-value="'+value+'"]').click();}
-  await page.evaluate(()=>setSoundPreference(false));
   await page.locator('#hero-done').click();await page.locator('#quest-speed').selectOption('0');const original=await state();assert.equal(original.style,name==='phone'?'panther':'fairy');assert.equal(original.look.skin,'deep');assert.equal(original.look.outfit,name==='phone'?'knight':'ranger');assert.equal(original.hero,name==='phone'?'Moon Scout':'Star Explorer');const lab=await page.evaluate(()=>JSON.stringify(QuestSaves.readSideQuest('science-lab',ScienceLab.validate).data));
   if(name==='desktop'||name==='phone')await snap('map-sunlit','#quest-world');
   for(let world=0;world<10;world++){

@@ -94,7 +94,11 @@ const StorybookMusic=(()=>{
  }
  function release(node){
   const kind=live.get(node);if(kind===undefined)return;
-  live.delete(node);const count=(pins.get(kind)||1)-1;if(count)pins.set(kind,count);else pins.delete(kind);trim();
+  live.delete(node);const count=(pins.get(kind)||1)-1;if(count)pins.set(kind,count);else pins.delete(kind);
+  // During a rapid crossfade the coordinator frees a voice between buffer()
+  // and play(). Keep the incoming buffer until it can acquire its own pin.
+  const incoming=cue(requested);
+  trim(incoming===kind?null:cache.get(incoming));
  }
  function play(kind,context,bus,voices,at,offset){
   const key=cue(kind),entry=cache.get(key),decoded=entry?.buffer;if(!decoded||live.size>=2||context.state!=='running'||requested!==undefined&&cue(requested)!==key)return null;
