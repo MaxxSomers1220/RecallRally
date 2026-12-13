@@ -1284,7 +1284,11 @@ html[data-rally-tiny] #hero-creator .hero-builder-footer .primary{margin-left:0}
  body.duel-playing .duel-workspace{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:8px;align-items:stretch}
  body.duel-playing .duel-question-panel{height:100%;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:8px;gap:8px;scroll-padding:8px}
  body.duel-playing .duel-question-panel>*{flex-shrink:0}
+ /* The result label can be wider than the timer on a narrow landscape
+    phone. Keep Pause with the timer and let the tools take a second line. */
+ body.duel-playing .duel-question-panel .duel-question-head,
  body.duel-playing .duel-question-panel .duel-tactics{flex-wrap:wrap}
+ body.duel-playing .duel-question-panel .question-tools{margin-left:auto}
  body.duel-playing .duel-question-panel .intent-row{min-width:80px}
  body.duel-playing .duel-question-panel .spell-choice-group{flex:1}
  body.duel-playing .duel-question-panel .spell-choice-group button{flex:1}
@@ -1298,7 +1302,7 @@ html[data-rally-tiny] #hero-creator .hero-builder-footer .primary{margin-left:0}
  body.duel-playing .duel-question-panel .intent-row{padding:0;gap:4px}
  body.duel-playing .duel-question-panel .intent-row strong{font-size:11px}
  body.duel-playing .duel-question-panel .intent-row small{font-size:9px}
- body.duel-playing .duel-answer-footer{grid-template-rows:auto 44px;gap:7px}
+ body.duel-playing .duel-answer-footer{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 44px;gap:7px;overflow-wrap:anywhere}
  body.duel-playing .duel-feedback-wait{padding:7px;font-size:11px}
  body.duel-playing .duel-battle-details summary{min-height:44px;display:flex;align-items:center}
  body.duel-playing .duel-arena-panel{min-height:0}
