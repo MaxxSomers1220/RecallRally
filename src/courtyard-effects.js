@@ -1,7 +1,7 @@
 // The effect layer travels with the scenery. All anchors use painting percentages.
 function academyEffects(canvas) {
   const ctx = canvas.getContext('2d');
-  if (!ctx) return { setScene() {}, setActive() {}, burst() {} };
+  if (!ctx) return { setScene() {}, setWater() {}, setActive() {}, burst() {} };
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const tau = Math.PI * 2;
@@ -83,73 +83,21 @@ function academyEffects(canvas) {
     ctx.restore();
   }
 
-  // Trace a curved sheet over each painted lip. Short bright crests
-  // accelerate down it, widening as the water breaks into spray.
-  function waterfall(x, y, span, drop) {
+  let source, water, renderer;
+  const sprayLight = (x,y,r,a) => light(mist,x,y,r,a);
+  function shadeWater() {
+    if(!renderer) renderer=academyWater();
+    if(!water) water=renderer.prepare(scene,source.image);
     ctx.save();
-    ctx.translate(x,y);
-    ctx.lineCap = 'round';
-    const sheet = ctx.createLinearGradient(0,0,0,drop);
-    sheet.addColorStop(0,'#edffff');
-    sheet.addColorStop(.38,'#70e0ff');
-    sheet.addColorStop(1,'#ffffff');
-    ctx.strokeStyle = sheet;
-    const lanes = Math.max(7, Math.min(21,Math.round(span/unit*.52)));
-    for (let i=0; i<lanes; i++) {
-      const lane = (i+.5)/lanes-.5;
-      const phase = (time*(1.07+.23*Math.sin(i*17)) + i*.618) % 1;
-      const head = phase*phase;
-      const tail = Math.max(0,head-.04-.29*phase);
-      const start = lane*span + Math.sin(i*9+time*3)*unit*.5;
-      const drift = span*(lane*.2+.035*Math.sin(i*5+time*4));
-      ctx.lineWidth = span/lanes*1.25;
-      ctx.globalAlpha = .14+.06*Math.sin(i+time*5);
-      ctx.beginPath();
-      ctx.moveTo(start,0);
-      ctx.quadraticCurveTo(start+drift,drop*.2,start+drift,drop);
-      ctx.stroke();
-      ctx.lineWidth = unit*(.8+phase);
-      ctx.globalAlpha = .86*Math.sin(Math.PI*phase);
-      ctx.beginPath();
-      ctx.moveTo(start+drift*Math.sqrt(tail),tail*drop);
-      ctx.lineTo(start+drift*phase,head*drop);
-      ctx.stroke();
-    }
-    for (let i=0; i<10; i++) {
-      const t = (time*.88+i*.37)%1;
-      const dx = span*Math.sin(i*13)*(.36+t*.32);
-      light(mist,dx,drop-span*.28*t,span*(.16+.21*t),.36*Math.sin(Math.PI*t));
-      ctx.globalAlpha = .75*(1-t);
-      ctx.fillStyle = '#e4ffff';
-      ctx.beginPath();
-      ctx.arc(dx,drop-span*.62*t*(1-t),unit*(1-t*.8),0,tau);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  function pool(x,y,rx,ry) {
-    ctx.save();
-    ctx.translate(x,y);
-    ctx.lineCap='round';
-    for (let i=0;i<24;i++) {
-      const t=(i*.618+time*(.46+.09*Math.cos(i)))%1;
-      const dx=Math.sin(i*17+time*.29)*rx*.84;
-      const dy=(t*2-1)*ry*Math.sqrt(1-(dx/rx)**2);
-      const glint=Math.sin(t*Math.PI)**2;
-      ctx.globalAlpha=glint*(.48+.29*Math.cos(time*5+i));
-      ctx.strokeStyle=i%5?'#bfffff':'#fff3b2';
-      ctx.lineWidth=unit*1.35;
-      ctx.beginPath();
-      ctx.moveTo(dx,dy);
-      ctx.lineTo(dx+rx*.2*glint,dy-unit*.55);
-      ctx.stroke();
-    }
+    ctx.scale(width/water.artWidth,height/water.artHeight);
+    source.projectGround?.(ctx);
+    renderer.draw(ctx,water,time,sprayLight);
     ctx.restore();
   }
 
   function draw() {
     ctx.clearRect(0, 0, width, height);
+    if(source && !reduced.matches) shadeWater();
     let index = 0;
     for (const [x, y] of scene.lights || []) {
       const glow = .38 + .07 * Math.sin(time * 2 + index++) + .035 * Math.sin(time * 7 + x);
@@ -163,12 +111,6 @@ function academyEffects(canvas) {
         light(mist, x * width / 100 + drift * unit, y * height / 100 - t * 78 * unit,
           (6 + 21 * t) * unit, .14 * Math.sin(Math.PI * t));
       }
-    }
-    for (const [x, y, span, drop] of scene.falls || []) {
-      waterfall(x * width / 100, y * height / 100, span * width / 100, drop * height / 100);
-    }
-    for (const [x,y,rx,ry] of scene.pools || []) {
-      pool(x*width/100,y*height/100,rx*width/100,ry*height/100);
     }
     index = 0;
     for (const [x, y] of scene.butterflies || []) {
@@ -256,7 +198,12 @@ function academyEffects(canvas) {
   return {
     setScene(next) {
       scene = next;
+      source = water = null;
       sync();
+    },
+    setWater(image,projectGround) {
+      source={image,projectGround};
+      water=null;
     },
     setActive(next) {
       if (active === next) return;

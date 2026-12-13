@@ -316,6 +316,7 @@ function mountAcademyCourt(home) {
       if (scene !== plan) return;
       model.setScene(painting,field);
       land.style.opacity = '1';
+      effects.setWater(painting,model.projectGround);
       render();
     };
     painting.src = scene.image;

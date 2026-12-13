@@ -287,5 +287,16 @@ function academyModel(canvas) {
       canvas.style.visibility='';
     }
   });
-  return {setScene,draw};
+  // Match the ground plane of the vertex shader in the water layer. With
+  // the bitmap fallback there is no camera projection to apply.
+  function projectGround(ctx) {
+    if(!mesh || gl.isContextLost()) return;
+    const {width,height}=mesh;
+    const angle=.009*yaw*Math.min(1,width/height);
+    const s=Math.sin(angle), c=Math.cos(angle), slope=Math.sin(Math.PI/6+.006*pitch);
+    ctx.translate(width*.5,height*.61);
+    ctx.transform(c,s*slope,-2*s,2*c*slope,0,0);
+    ctx.translate(-width*.5,-height*.61);
+  }
+  return {setScene,draw,projectGround};
 }
