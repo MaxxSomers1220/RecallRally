@@ -75,7 +75,7 @@ const homeJS=[
   '/* HOME_HUB_START */',
   'const HOME_HUB_ART='+JSON.stringify(homeArt)+';',
   'const ACADEMY_PAINT='+JSON.stringify(courtArt)+';',
-  read('src/academy-model.js'),read('src/courtyard-effects.js'),read('src/courtyard-paths.js'),
+  read('src/academy-model.js'),read('src/academy-water.js'),read('src/courtyard-effects.js'),read('src/courtyard-paths.js'),
   read('src/courtyard.js'),read('src/home-hub.js'),
   '/* HOME_HUB_END */'
 ].join('\n');

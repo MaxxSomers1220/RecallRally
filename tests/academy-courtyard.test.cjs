@@ -27,6 +27,20 @@ for (const field of [false, true]) {
     assert(vertices.every(Number.isFinite));
     assert(vertices.some((value, i) => i % 4 === 2 && value > 0), 'Elevated architecture');
 
+    for (const channels of [plan.drops, plan.currents]) {
+      assert(channels.length, 'Each painting needs falls and running water');
+      for (const rows of channels) {
+        assert(rows.length >= 2);
+        let previous = -1;
+        for (const [y,left,right] of rows) {
+          assert([y,left,right].every(Number.isInteger));
+          assert(previous < y && y <= height, 'Water flows downslope within the painting');
+          assert(left >= 0 && left < right && right <= width, 'Banks stay inside the painting');
+          previous = y;
+        }
+      }
+    }
+
     assert(plaza(plan.centre));
     assert.equal(plan.labels.length, field ? 4 : 5);
     assert.equal(plan.facades.length, plan.labels.length, 'Each activity has a clickable building');

@@ -5790,12 +5790,396 @@ function academyModel(canvas) {
       canvas.style.visibility='';
     }
   });
-  return {setScene,draw};
+  // Match the ground plane of the vertex shader in the water layer. With
+  // the bitmap fallback there is no camera projection to apply.
+  function projectGround(ctx) {
+    if(!mesh || gl.isContextLost()) return;
+    const {width,height}=mesh;
+    const angle=.009*yaw*Math.min(1,width/height);
+    const s=Math.sin(angle), c=Math.cos(angle), slope=Math.sin(Math.PI/6+.006*pitch);
+    ctx.translate(width*.5,height*.61);
+    ctx.transform(c,s*slope,-2*s,2*c*slope,0,0);
+    ctx.translate(-width*.5,-height*.61);
+  }
+  return {setScene,draw,projectGround};
+}
+// Academy water, in native art coordinates. Only the channels are rasterized.
+// The same surface model runs with the 3D camera and on canvas-only devices.
+function academyWater() {
+  const clamp = v => Math.min(1,Math.max(0,v));
+  const tau = Math.PI*2;
+  const pad = 6;
+  let seed = 481516;
+  function random() {
+    seed = (Math.imul(seed,1664525)+1013904223)>>>0;
+    return seed/4294967296;
+  }
+
+  // A tile of periodic wave slopes. Each component contributes both partial
+  // derivatives of a height wave, in proportion to its propagation direction.
+  // Moving two such spectra at different velocities gives crossing wave trains.
+  const slopeX = new Float32Array(65536), slopeY = new Float32Array(65536);
+  const turbulence = new Float32Array(65536);
+  const index = (x,y) => ((y&255)<<8)+(x&255);
+  function periodic(tile,x,y,mask) {
+    const i=Math.floor(x), j=Math.floor(y), u=x-i, v=y-j;
+    const left=i&mask, right=(i+1)&mask, top=(j&mask)<<8, bottom=((j+1)&mask)<<8;
+    return (tile[top+left]*(1-u)+tile[top+right]*u)*(1-v)
+          +(tile[bottom+left]*(1-u)+tile[bottom+right]*u)*v;
+  }
+  function sample(tile,x,y) {
+    return periodic(tile,x,y,255);
+  }
+  function spectrum() {
+    const cos=new Float32Array(256);
+    for(let i=0;i<256;i++) cos[i]=Math.cos(i*tau/256);
+    for(let i=0;i<28;i++) {
+      const angle=(random()-.5)*2.6, frequency=4*Math.pow(8,i/28);
+      const dx=Math.round(frequency*Math.sin(angle)), dy=Math.round(frequency*Math.cos(angle));
+      const weight=.24/(frequency*Math.sqrt(1+i*.085));
+      const phase=Math.floor(random()*256);
+      for(let y=0,k=0;y<256;y++){
+        let a=phase+dy*y;
+        for(let x=0;x<256;x++,k++,a+=dx) {
+          const slope=cos[a&255]*weight;
+          slopeX[k]+=dx*slope;
+          slopeY[k]+=dy*slope;
+        }
+      }
+    }
+    // Project refracted rays onto a shallow bed. Concentrated rays form
+    // narrow caustics, while diverging rays leave darker gaps.
+    const caustic=new Float32Array(65536);
+    for(let y=0;y<512;y++) for(let x=0;x<512;x++){
+      const u=x*.5, v=y*.5;
+      const a=u-5.5*sample(slopeX,u,v), b=v-5.5*sample(slopeY,u,v);
+      const l=Math.floor(a), t=Math.floor(b), fx=a-l, fy=b-t;
+      caustic[index(l,t)]+=.25*(1-fx)*(1-fy);
+      caustic[index(l+1,t)]+=.25*fx*(1-fy);
+      caustic[index(l,t+1)]+=.25*(1-fx)*fy;
+      caustic[index(l+1,t+1)]+=.25*fx*fy;
+    }
+    const values=Float32Array.from({length:65536},()=>random()*2-1);
+    for(let y=0,k=0;y<256;y++) for(let x=0;x<256;x++,k++) {
+      turbulence[k]=periodic(values,x*.125,y*.125,31)*.82+
+        periodic(values,x*.25,y*.25,63)*.52+periodic(values,x*.5,y*.5,127)*.32+values[k]*.17;
+      caustic[k]=Math.min(2.5,caustic[k])-.83;
+    }
+    return caustic;
+  }
+  const caustic=spectrum();
+
+  function surface(w,h) {
+    const canvas=document.createElement('canvas');
+    canvas.width=w;
+    canvas.height=h;
+    return canvas.getContext('2d',{willReadFrequently:true});
+  }
+
+  // Geometry is prepared once per painting, never read back during a frame.
+  // The atlas keeps the cost proportional to river area, not screen size.
+  function prepare(scene,image) {
+    const patches=[];
+    let w=0,h=0;
+    for(const falling of [false,true]) {
+      for(const rows of falling?scene.drops:scene.currents) {
+        const x=Math.min(...rows.map(row=>row[1]))-pad;
+        const y=rows[0][0];
+        const span=Math.max(...rows.map(row=>row[2]))-x+pad;
+        const depth=rows.at(-1)[0]-y;
+        patches.push({x,y,span,depth,rows,falling});
+        w=Math.max(w,span);
+      }
+    }
+    // Pack the small side channels next to one another. A single wide
+    // pond should not force a full pond-width upload for every waterfall.
+    let column=w, shelf=0;
+    for(const patch of [...patches].sort((a,b)=>b.depth-a.depth)) {
+      if(column+patch.span>w) {
+        column=0;
+        shelf=h;
+        h+=patch.depth+pad*2;
+      }
+      patch.column=column;
+      patch.offset=shelf+pad;
+      column+=patch.span;
+    }
+    const brush=surface(w,h);
+    const artWidth=image.naturalWidth, artHeight=image.naturalHeight;
+    for(const {x,y,span,depth,column,offset} of patches) {
+      brush.drawImage(image,x,y-pad,span,depth+2*pad,column,offset-pad,span,depth+2*pad);
+      if(y+depth+pad>artHeight) {
+        brush.drawImage(image,x,artHeight-1,span,1,column,offset+artHeight-y,span,y+depth+pad-artHeight);
+      }
+    }
+    const base=brush.getImageData(0,0,w,h).data, out=brush.createImageData(w,h);
+    // Prefilter the opposite bank for reflection. The moving surface normals
+    // select different parts of the sky, foliage, stone and sunlit arcades.
+    const ew=Math.ceil(artWidth/4), eh=Math.ceil(artHeight/4);
+    const sky=surface(ew,eh);
+    sky.imageSmoothingQuality='high';
+    sky.filter='blur(1px)';
+    sky.drawImage(image,0,0,ew,eh);
+    const env=sky.getImageData(0,0,ew,eh).data;
+    const drops=patches.filter(p=>p.falling);
+    const stride=w*4;
+    for(const patch of patches){
+      const {x,y,depth,rows,falling,column,offset}=patch;
+      const sources=falling ? [] : drops.filter(drop=>{
+        const [foot,l,r]=drop.rows.at(-1);
+        if(Math.abs(foot-y)>13 || l>=rows[0][2] || r<=rows[0][1]) return false;
+        drop.lands=true;
+        return true;
+      });
+      // A separate time-of-flight map for each lip accounts for the
+      // shallow approach, acceleration over the edge and lateral drift.
+      const lip=rows[0][2]-rows[0][1];
+      const speed=clamp(depth/85);
+      const g=240+360*speed, v0=12+14*speed;
+      const flight=(Math.sqrt(v0*v0+2*g*depth)-v0)/g;
+      const capacity=rows.slice(1).reduce((n,[end,l,r],j)=>{
+        const [start,a,b]=rows[j];
+        return n+Math.ceil((end-start)*(r-l+b-a)*.5)+Math.abs(r-l-b+a)+end-start;
+      },0);
+      const pixels=new Float32Array(capacity*(falling?6:10));
+      let n=0, length=0, axis=rows[0][1]+lip*.5;
+      for(let j=1;j<rows.length;j++){
+        const [start,l,r]=rows[j-1], [end,l2,r2]=rows[j];
+        const bend=(l2+r2-l-r)*.5/(end-start);
+        const ds=Math.hypot(1,.4*bend);
+        for(let py=start;py<end;py++,length+=ds) {
+          const t=(py-start)/(end-start), left=l+(l2-l)*t, right=r+(r2-r)*t;
+          const v=py-y, hFraction=(v+.5)/depth;
+          const travel=(Math.sqrt(v0*v0+2*g*(v+.5))-v0)/g;
+          // Keep the jet's momentum where a foreground rock hides one
+          // bank. The visible silhouette can narrow much faster than water.
+          const width=right-left;
+          if(width>=lip*.88) axis=(left+right)*.5;
+          const spread=Math.max(.94,width/lip);
+          for(let px=Math.ceil(left);px<right;px++){
+            const k=((v+offset)*w+column+px-x)*4;
+            const red=base[k], green=base[k+1], blue=base[k+2];
+            // Protect the warm stone, petals and lily pads. Let whitewater
+            // through, but exclude the pink highlights along the banks.
+            const wet=clamp((blue-red+5)/22)*clamp((blue-green+16)/16);
+            const foam=clamp((Math.min(red,green,blue)-181)/60);
+            const edge=clamp(Math.min(px-left,right-px,v+.5,depth-v-.5)/2.4);
+            const mask=Math.max(wet,foam)*edge;
+            if(!mask) continue;
+            const fade=falling && !patch.lands ? clamp((depth-v)/(depth*.16)) : 1;
+            out.data[k+3]=mask*255*fade;
+            const u=(px-left)/(right-left);
+            pixels[n++]=k;
+            if(falling) {
+              // Low-frequency transmission colour under the moving sheet.
+              // Average across the painted white threads to free them from
+              // their original positions, retaining local shadow and tint.
+              let value=0;
+              for(let a=-2;a<=2;a++) for(let b=-2;b<=2;b++){
+                value+=base[k+stride*a*2+b*8+1];
+              }
+              pixels[n++]=rows[0][1]+(px-axis)/spread;
+              pixels[n++]=travel;
+              pixels[n++]=hFraction;
+              pixels[n++]=value/(25*255);
+              pixels[n++]=clamp(Math.min(u,1-u)*9);
+            } else {
+              let sine=0,cosine=0,churn=0;
+              for(const source of sources){
+                const [foot,a,b]=source.rows.at(-1);
+                const center=(a+b)*.5;
+                const radius=Math.hypot((px-center)*.39,py-foot);
+                const phase=radius*.55+center*.17;
+                const amplitude=Math.min(1,(b-a)/40)/(1+radius*.044);
+                sine+=Math.sin(phase)*amplitude;
+                cosine+=Math.cos(phase)*amplitude;
+                churn+=clamp(1-radius/((b-a)*.26+8));
+              }
+              pixels[n++]=px;
+              pixels[n++]=py;
+              pixels[n++]=sine;
+              pixels[n++]=cosine;
+              pixels[n++]=churn;
+              pixels[n++]=length;
+              pixels[n++]=(u-.5)*Math.min(162,right-left);
+              pixels[n++]=clamp((py-y)/35);
+              pixels[n++]=clamp((blue-red)/110)*clamp((green-30)/120);
+            }
+          }
+        }
+      }
+      patch.pixels=pixels.subarray(0,n);
+      patch.flight=flight;
+    }
+    return {brush,patches,base,out,stride,artWidth,artHeight,env,ew,eh,
+      spacing:1, frames:0, cost:0};
+  }
+
+  // A waterfall is a bundle of translucent ropes. Sample noise in time of
+  // release, not screen y: a crest keeps its identity from lip to landing.
+  function curtain(water,patch,time) {
+    const {pixels,lands,flight}=patch;
+    const data=water.out.data;
+    for(let i=0;i<pixels.length;i+=6) {
+      const k=pixels[i],x=pixels[i+1],age=pixels[i+2],v=pixels[i+3];
+      const value=pixels[i+4], inside=pixels[i+5];
+      const release=age-time;
+      const surge=sample(turbulence,x*.68,release*28);
+      const meander=sample(turbulence,x*.45+21,release*17+48);
+      const u=x+1.8*surge+.9*meander+v*1.45*sample(turbulence,x,release*44);
+      const vein=sample(turbulence,u*2.2,release*51);
+      const filament=sample(turbulence,u*4.1,release*80);
+      const fine=sample(turbulence,u*6.7+34,release*118+v*v*35);
+      // Reflect sky at the rounded lip. Below it, alternate transparent
+      // shafts and bright rough faces. Entrained air whitens the tail.
+      const lip=clamp(1-Math.abs(v-.085+surge*.04)*9);
+      const bottom=lands ? clamp((age-flight+.115)*8.7+fine*.19) : v*v*.73;
+      const aeration=clamp(.135+surge*.44+vein*.68+filament*.39+fine*(.14+.18*v)
+        +lip*.47+bottom*(.58+fine*.28));
+      const rim=clamp(1-Math.abs(vein+surge*.48-.42)*4.2);
+      const glint=rim*rim*clamp(filament*1.1+.25);
+      const froth=clamp(aeration*.93+glint*.47);
+      const shadow=clamp(value*.91+surge*.17+filament*.08-.1);
+      const transmission=1-froth;
+      const white=246*froth;
+      const coverage=.78+inside*.19;
+      data[k]=water.base[k]*(1-coverage)+coverage*((4+78*shadow)*transmission+white);
+      data[k+1]=water.base[k+1]*(1-coverage)+coverage*((46+176*shadow)*transmission+white*1.045);
+      data[k+2]=water.base[k+2]*(1-coverage)+coverage*((93+140*shadow)*transmission+white*1.08);
+    }
+  }
+
+  function current(water,patch,time) {
+    const {stride,base,out,env,ew,eh,spacing}=water;
+    const {pixels,y,depth}=patch;
+    const data=out.data;
+    const sin=Math.sin(time*5.65),cos=Math.cos(time*5.65);
+    const flow=depth>100 ? 1 : 1.6;
+    let gap=1;
+    for(let i=0;i<pixels.length;i+=gap*10) {
+      const k=pixels[i],x=pixels[i+1],py=pixels[i+2],churn=pixels[i+5];
+      const down=pixels[i+6],across=pixels[i+7], open=pixels[i+8], clear=pixels[i+9];
+      // Wind runs obliquely over the bank-guided current. Flatten apparent
+      // wavelengths in the view direction for the elevated camera.
+      const a=x*.69+time*3.8, b=py*1.61-time*14;
+      const u=across*.9+time*1.7, v=down*2.18-time*32*flow;
+      const rings=pixels[i+3]*cos-pixels[i+4]*sin;
+      const sx=sample(slopeX,a,b)*.65+sample(slopeX,u,v)*.48;
+      const sy=sample(slopeY,a,b)*.68+sample(slopeY,u,v)*.47+rings*.49;
+      const sparkle=sample(turbulence,x*1.18,py*3.4-time*29);
+      const tilt=sy+.14*sparkle;
+      // The refracted bed and reflection move in opposite directions.
+      // Clamp displacement to the padded sample border, including choppy wakes.
+      const dx=Math.max(-4.99,Math.min(4.99,sx*3.7));
+      const dy=Math.max(-4.99,Math.min(4.99,sy*4.5));
+      const ix=Math.floor(dx), iy=Math.floor(dy);
+      const bed=k+ix*4+iy*stride, fx=dx-ix, fy=dy-iy;
+      const ex=Math.min(ew-1,Math.max(0,Math.round((x-46*sx)*.25)));
+      const ey=Math.min(eh-1,Math.max(0,Math.round((y-(py-y)*.83-82*sy)*.25)));
+      const mirror=(ey*ew+ex)*4;
+      const facing=clamp(.53-tilt*.49);
+      const grazing=1-facing;
+      const fresnel=.065+.57*grazing*grazing*grazing*grazing*grazing;
+      const transmission=1-fresnel;
+      const caustics=sample(caustic,x*.72+time*2.5+sy*3,py*1.47-time*5.5+sx*4);
+      const irradiance=.91+.15*sy+caustics*.24*clear;
+      const sun=clamp(1-((sx-.09)*(sx-.09)*9+(tilt-.66)*(tilt-.66)*21));
+      const specular=sun*sun*clamp(.55+sparkle*.91);
+      const crest=clamp((tilt-.44)*1.55);
+      // The bubbles carried out of the impact zone outlive the splash.
+      // Break the wave fronts into individual drifting rafts of foam.
+      const lace=clamp((rings+.29*sparkle+.19*sy-.32)*2.3);
+      let air=crest*crest*.24+lace*.66;
+      if(churn>0) {
+        const bubbles=sample(turbulence,x*1.7+sy*4,py*2.6-time*45);
+        air+=churn*clamp(.7+bubbles+sy*.39);
+      }
+      air=clamp(air);
+      const under=(1-air)*transmission*irradiance;
+      const above=(1-air)*fresnel;
+      // Clear blue skylight, warm sun glints and soft white entrained foam.
+      for(let c=0;c<3;c++) {
+        const j=bed+c;
+        const top=base[j]*(1-fx)+base[j+4]*fx;
+        const bottom=base[j+stride]*(1-fx)+base[j+stride+4]*fx;
+        const refracted=top+(bottom-top)*fy;
+        const reflect=env[mirror+c]*(.65-.22*open)+(c===0?77:c===1?123:156)*(.55+.36*open);
+        data[k+c]=under*refracted+above*reflect+air*(c===0?219:248)+
+          specular*(c===2?124:185)+clear*(c===0?0:11);
+      }
+      // On slower devices interpolate along wave crests, never across a
+      // shoreline or lily pad. Every pixel keeps its original coverage.
+      if(gap>1) {
+        const prev=k-gap*4;
+        for(let j=1;j<gap;j++) {
+          const t=j/gap;
+          for(let c=0;c<3;c++) data[prev+j*4+c]=data[prev+c]*(1-t)+data[k+c]*t;
+        }
+      }
+      const next=i+spacing*10;
+      gap=spacing>1 && pixels[next+1]===x+spacing && pixels[next+2]===py ? spacing : 1;
+    }
+  }
+
+  function spray(ctx,patch,time,mist) {
+    const [foot,left,right]=patch.rows.at(-1);
+    const width=right-left, size=Math.min(width,patch.depth);
+    if(!patch.lands) {
+      // The bottom of these falls disappears behind the painted banks.
+      // Let vapour drift up through the opening without drawing a splash.
+      if(patch.depth<50) return;
+      for(let i=0;i<7;i++) {
+        const t=(time*.6+i*.618)%1;
+        const x=left+width*(.5+Math.sin(i*13.7+t)*.36);
+        mist(x,foot-size*.35*t,size*(.25+.33*t),.22*Math.sin(t*Math.PI));
+      }
+      return;
+    }
+    for(let i=0;i<width*.72;i++){
+      const cycle=time*(1.64+.52*Math.sin(i*7.9))+i*.618+left;
+      const t=cycle-Math.floor(cycle);
+      const n=sample(turbulence,17*i,9*Math.floor(cycle));
+      const drift=Math.sin(i*16.2)*(.34+.37*t)+n*.13;
+      const x=(left+right)*.5+drift*width;
+      const lift=size*(.23+.14*n)*4*t*(1-t);
+      if(i%4===0) mist(x,foot-size*t*.28,size*(.16+.25*t),.23*Math.sin(Math.PI*t));
+      ctx.globalAlpha=.87*(1-t*t);
+      ctx.fillStyle='#e5fcff';
+      ctx.beginPath();
+      ctx.ellipse(x,foot-lift,Math.min(1.32,size*.037)*(1-t*.6),
+        Math.min(1.7,size*.048)*(1-t*.67),0,0,tau);
+      ctx.fill();
+    }
+  }
+
+  function draw(ctx,water,time,mist) {
+    const start=performance.now();
+    for(const patch of water.patches) {
+      if(patch.falling) curtain(water,patch,time);
+      else current(water,patch,time);
+    }
+    water.brush.putImageData(water.out,0,0);
+    ctx.globalAlpha=1;
+    for(const {x,y,span,depth,column,offset} of water.patches){
+      ctx.drawImage(water.brush.canvas,column,offset,span,depth,x,y,span,depth);
+    }
+    for(const patch of water.patches) if(patch.falling) spray(ctx,patch,time,mist);
+    // Leave time for the camera and hero in the 33 ms effect frame.
+    // Use sustained timings and hysteresis to avoid switching on a hiccup.
+    water.cost+=Math.min(50,performance.now()-start);
+    if(++water.frames===24) {
+      const ms=water.cost/water.frames;
+      if(ms>16 && water.spacing<3) water.spacing++;
+      else if(ms<7 && water.spacing>1) water.spacing--;
+      water.cost=water.frames=0;
+    }
+  }
+  return {prepare,draw};
 }
 // The effect layer travels with the scenery. All anchors use painting percentages.
 function academyEffects(canvas) {
   const ctx = canvas.getContext('2d');
-  if (!ctx) return { setScene() {}, setActive() {}, burst() {} };
+  if (!ctx) return { setScene() {}, setWater() {}, setActive() {}, burst() {} };
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const tau = Math.PI * 2;
@@ -5877,73 +6261,21 @@ function academyEffects(canvas) {
     ctx.restore();
   }
 
-  // Trace a curved sheet over each painted lip. Short bright crests
-  // accelerate down it, widening as the water breaks into spray.
-  function waterfall(x, y, span, drop) {
+  let source, water, renderer;
+  const sprayLight = (x,y,r,a) => light(mist,x,y,r,a);
+  function shadeWater() {
+    if(!renderer) renderer=academyWater();
+    if(!water) water=renderer.prepare(scene,source.image);
     ctx.save();
-    ctx.translate(x,y);
-    ctx.lineCap = 'round';
-    const sheet = ctx.createLinearGradient(0,0,0,drop);
-    sheet.addColorStop(0,'#edffff');
-    sheet.addColorStop(.38,'#70e0ff');
-    sheet.addColorStop(1,'#ffffff');
-    ctx.strokeStyle = sheet;
-    const lanes = Math.max(7, Math.min(21,Math.round(span/unit*.52)));
-    for (let i=0; i<lanes; i++) {
-      const lane = (i+.5)/lanes-.5;
-      const phase = (time*(1.07+.23*Math.sin(i*17)) + i*.618) % 1;
-      const head = phase*phase;
-      const tail = Math.max(0,head-.04-.29*phase);
-      const start = lane*span + Math.sin(i*9+time*3)*unit*.5;
-      const drift = span*(lane*.2+.035*Math.sin(i*5+time*4));
-      ctx.lineWidth = span/lanes*1.25;
-      ctx.globalAlpha = .14+.06*Math.sin(i+time*5);
-      ctx.beginPath();
-      ctx.moveTo(start,0);
-      ctx.quadraticCurveTo(start+drift,drop*.2,start+drift,drop);
-      ctx.stroke();
-      ctx.lineWidth = unit*(.8+phase);
-      ctx.globalAlpha = .86*Math.sin(Math.PI*phase);
-      ctx.beginPath();
-      ctx.moveTo(start+drift*Math.sqrt(tail),tail*drop);
-      ctx.lineTo(start+drift*phase,head*drop);
-      ctx.stroke();
-    }
-    for (let i=0; i<10; i++) {
-      const t = (time*.88+i*.37)%1;
-      const dx = span*Math.sin(i*13)*(.36+t*.32);
-      light(mist,dx,drop-span*.28*t,span*(.16+.21*t),.36*Math.sin(Math.PI*t));
-      ctx.globalAlpha = .75*(1-t);
-      ctx.fillStyle = '#e4ffff';
-      ctx.beginPath();
-      ctx.arc(dx,drop-span*.62*t*(1-t),unit*(1-t*.8),0,tau);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  function pool(x,y,rx,ry) {
-    ctx.save();
-    ctx.translate(x,y);
-    ctx.lineCap='round';
-    for (let i=0;i<24;i++) {
-      const t=(i*.618+time*(.46+.09*Math.cos(i)))%1;
-      const dx=Math.sin(i*17+time*.29)*rx*.84;
-      const dy=(t*2-1)*ry*Math.sqrt(1-(dx/rx)**2);
-      const glint=Math.sin(t*Math.PI)**2;
-      ctx.globalAlpha=glint*(.48+.29*Math.cos(time*5+i));
-      ctx.strokeStyle=i%5?'#bfffff':'#fff3b2';
-      ctx.lineWidth=unit*1.35;
-      ctx.beginPath();
-      ctx.moveTo(dx,dy);
-      ctx.lineTo(dx+rx*.2*glint,dy-unit*.55);
-      ctx.stroke();
-    }
+    ctx.scale(width/water.artWidth,height/water.artHeight);
+    source.projectGround?.(ctx);
+    renderer.draw(ctx,water,time,sprayLight);
     ctx.restore();
   }
 
   function draw() {
     ctx.clearRect(0, 0, width, height);
+    if(source && !reduced.matches) shadeWater();
     let index = 0;
     for (const [x, y] of scene.lights || []) {
       const glow = .38 + .07 * Math.sin(time * 2 + index++) + .035 * Math.sin(time * 7 + x);
@@ -5957,12 +6289,6 @@ function academyEffects(canvas) {
         light(mist, x * width / 100 + drift * unit, y * height / 100 - t * 78 * unit,
           (6 + 21 * t) * unit, .14 * Math.sin(Math.PI * t));
       }
-    }
-    for (const [x, y, span, drop] of scene.falls || []) {
-      waterfall(x * width / 100, y * height / 100, span * width / 100, drop * height / 100);
-    }
-    for (const [x,y,rx,ry] of scene.pools || []) {
-      pool(x*width/100,y*height/100,rx*width/100,ry*height/100);
     }
     index = 0;
     for (const [x, y] of scene.butterflies || []) {
@@ -6050,7 +6376,12 @@ function academyEffects(canvas) {
   return {
     setScene(next) {
       scene = next;
+      source = water = null;
       sync();
+    },
+    setWater(image,projectGround) {
+      source={image,projectGround};
+      water=null;
     },
     setActive(next) {
       if (active === next) return;
@@ -6067,6 +6398,7 @@ function academyEffects(canvas) {
 // Each painting uses its own paths, in percentages of the full image. The
 // first point is the plaza centre. The last point is the threshold of a room.
 // Facades trace each building from roof to steps so paths between remain walkable.
+// Water cross sections use native art pixels [row, left bank, right bank].
 function academyPlan(field, portrait) {
   if (field && portrait) return {
     image: ACADEMY_PAINT.workshopPortrait,
@@ -6086,8 +6418,36 @@ function academyPlan(field, portrait) {
       '62,60 77,53 99,55 99,73 67,74'
     ],
     lights: [[26,32],[35,31],[66,31],[75,32],[30,39],[70,39],[19,50],[82,51],[37,56],[62,56],[26,71],[70,70]],
-    falls: [[51,25,3,2],[50,31,3,3],[14,38,3,2],[87,39,3,2],[54,75,6,3],[50,79,7,5],[43,81,2,3],[57,81,2,3]],
-    pools: [[50,87,8,2.6],[50,94,10,4],[50,35,3,1.5]],
+    drops: [
+      [[284,414,435],[293,418,439],[329,420,442]],
+      [[414,470,491],[451,469,493]], [[522,457,485],[562,456,486]],
+      [[631,129,150],[667,128,153]], [[645,806,827],[677,803,826]],
+      [[1248,477,537],[1259,479,539],[1304,477,537]],
+      [[1314,448,506],[1331,444,504],[1365,441,505],[1412,440,506]],
+      [[1357,398,421],[1403,397,422]], [[1357,526,547],[1403,526,549]]
+    ],
+    currents: [
+      [[377,464,488],[386,452,508],[392,457,498]],
+      [[450,460,511],[459,446,515],[471,440,496]],
+      [[480,441,497],[494,426,521]],
+      [[561,455,495],[575,469,529],[590,476,525],[607,461,512],[620,429,503]],
+      [[567,71,88],[585,95,121],[598,117,160],[606,111,127]],
+      [[666,121,171],[681,127,163],[701,138,149]],
+      [[594,850,872],[604,831,859],[616,798,839],[625,791,802]],
+      [[676,794,836],[687,804,823],[700,806,818]],
+      [[1082,468,486],[1090,442,494],[1102,423,456],[1115,396,425],
+       [1131,392,416],[1143,396,446],[1161,411,503],[1187,430,518],[1198,479,495]],
+      [[1210,439,473],[1225,450,520],[1235,469,535],[1249,478,537]],
+      [[1303,427,552],[1311,437,532],[1316,450,507]],
+      [[1352,230,253],[1360,177,256],[1373,119,242],[1401,60,184],
+       [1421,64,164],[1441,80,141],[1452,93,106]],
+      [[1330,694,707],[1347,691,759],[1374,719,837],[1396,751,849],
+       [1423,779,857],[1445,812,841]],
+      [[1402,382,563],[1414,308,609],[1432,323,599],[1447,333,615],
+       [1460,320,639],[1484,280,696],[1501,294,695],[1524,345,674],
+       [1544,363,661],[1563,399,644],[1591,414,583],[1621,415,542],
+       [1641,489,536],[1672,532,558]]
+    ],
     butterflies: [[16,61],[79,46],[46,89]],
     secret: [51,85]
   };
@@ -6109,8 +6469,31 @@ function academyPlan(field, portrait) {
       '70,53 88,42 99,51 99,80 74,79 69,68'
     ],
     lights: [[26,29],[32,29],[68,29],[75,30],[36,43],[64,43],[41,56],[60,56],[26,72],[31,71],[70,71],[76,72]],
-    falls: [[17,41,2,3],[45,27,1.5,3],[50,34,2,3],[85,43,2,3],[55,79.5,4,4],[52.5,84,4.6,8.5],[48,88,1.8,4],[57,88,1.8,4]],
-    pools: [[52,96,6,3.2],[50,37.7,3,1]],
+    drops: [
+      [[271,679,697],[281,687,703],[305,695,712]],
+      [[268,830,849],[279,821,836],[301,817,829]],
+      [[346,755,779],[376,754,780]], [[420,253,275],[454,254,278]],
+      [[437,1293,1313],[468,1288,1312]],
+      [[811,814,878],[825,815,878],[859,812,869]],
+      [[861,783,843],[878,778,842],[903,776,842],[950,773,843]],
+      [[903,725,751],[944,723,753]], [[905,866,887],[945,864,889]]
+    ],
+    currents: [
+      [[244,671,714],[251,697,722]], [[258,851,880],[270,831,847]],
+      [[303,692,841],[310,691,828],[317,699,815],[321,711,782]],
+      [[375,742,791],[383,737,846],[393,729,851],[399,805,851]],
+      [[353,149,166],[371,177,206],[381,211,270],[389,229,251]],
+      [[453,248,293],[463,269,297]],
+      [[382,1392,1408],[395,1372,1394],[402,1285,1378],[410,1271,1349],[417,1272,1282]],
+      [[467,1263,1319],[475,1245,1307],[480,1236,1256]],
+      [[690,726,755],[699,696,722],[717,657,679],[731,628,669],[747,640,715]],
+      [[769,748,785],[784,785,826],[801,808,885],[810,812,878]],
+      [[841,888,961],[850,881,966],[863,907,946]],
+      [[916,373,427],[929,323,410],[945,301,404],[966,322,360]],
+      [[889,1093,1108],[904,1090,1140],[921,1146,1260],[949,1203,1321],
+       [971,1254,1306],[985,1290,1300]],
+      [[943,695,901],[958,632,957],[980,565,1030],[1004,603,1060],[1024,624,1050]]
+    ],
     butterflies: [[36,76],[66,25],[13,48]],
     secret: [51,83]
   };
@@ -6134,9 +6517,37 @@ function academyPlan(field, portrait) {
       '65,70 73,63 96,59 99,77 67,77'
     ],
     lights: [[41,25],[57,25],[46,30],[54,30],[40,42],[60,42],[20,43],[30,43],[74,42],[84,42],[20,56],[80,56],[39,78],[62,78]],
-    falls: [[11,29,4,4],[89,27,4,3],[65,32,3,2],[11,61,4,3],[55,67,4,3],[52,71,4,2],[18,83,7,5],[83,83,6,5]],
-    pools: [[50,46,5,1.8],[51,75,6,1.4],[54,85,6,2.4],[50,91,11,2.7]],
-    smoke: [[86,32]],
+    drops: [
+      [[485,89,128],[499,84,126],[525,80,117],[557,79,108]],
+      [[448,821,851],[457,825,854],[504,830,858]],
+      [[525,583,611],[540,587,614]], [[545,598,624],[570,600,627]],
+      [[739,452,497],[755,458,502]], [[792,442,497],[806,453,506]],
+      [[1018,75,130],[1035,80,136],[1056,83,138],[1066,84,113],[1093,85,102]],
+      [[1115,501,532],[1128,505,536],[1170,507,537]],
+      [[1183,479,518],[1194,474,514],[1219,465,494]],
+      [[1241,442,481],[1258,453,491]],
+      [[1378,150,217],[1390,141,208],[1424,133,201],[1441,132,201],
+       [1455,161,201],[1479,175,201],[1502,186,200]],
+      [[1377,745,801],[1392,752,810],[1435,760,817],[1457,762,810],[1470,761,788]]
+    ],
+    currents: [
+      [[474,88,148],[485,89,127]], [[436,834,854],[442,799,854],[448,820,851]],
+      [[516,562,589],[525,582,606]], [[540,590,630],[545,599,625]],
+      [[723,451,497],[731,436,509],[740,451,497]],
+      [[754,450,504],[763,411,508],[779,418,499],[790,437,514]],
+      [[790,503,525],[799,510,561],[810,501,543]],
+      [[1006,81,110],[1013,66,119],[1019,77,127]],
+      [[1107,496,509],[1115,497,531]],
+      [[1169,499,535],[1178,477,527],[1184,480,519]],
+      [[1217,404,495],[1227,373,540],[1238,423,523],[1244,488,517]],
+      [[1258,446,509],[1269,429,520],[1282,448,517]],
+      [[1365,180,255],[1374,157,235],[1380,149,211]],
+      [[1363,709,750],[1374,726,797],[1379,748,803]],
+      [[1333,454,508],[1348,438,536],[1364,456,513],[1386,421,531],
+       [1401,429,511],[1421,450,591],[1441,474,597],[1453,447,591],
+       [1474,397,573],[1490,346,536],[1505,345,520],[1516,349,576],
+       [1525,360,659],[1543,377,647],[1566,386,626],[1584,450,587],[1599,480,506]]
+    ],
     butterflies: [[60,59],[38,38],[11,72]],
     secret: [50,79]
   };
@@ -6161,9 +6572,22 @@ function academyPlan(field, portrait) {
       '69,60 76,54 79,45 96,33 99,71 74,71'
     ],
     lights: [[21,35],[28.5,35],[46,30],[55,30],[73.5,32],[80.4,32],[31,41],[70.4,41],[46,45],[54.5,45],[42,56],[58,56],[7.5,58],[30.5,58],[80,61],[91.5,61],[36,69],[65,69],[38,80],[60,80]],
-    falls: [[6,39,2.6,9],[15,77,2,9],[43,42,1.5,4],[51.5,54,3,3],[90,76,3,8],[81.7,84,3,10]],
-    pools: [[51,50,2,1.6],[52,57,3,.6]],
-    smoke: [[82.7,11]],
+    drops: [
+      [[365,88,127],[378,82,122],[417,77,114],[445,77,118],[456,98,119]],
+      [[726,249,271],[740,243,268],[778,236,265],[813,232,262],[821,246,260]],
+      [[380,687,710],[402,688,713]], [[413,716,737],[440,719,740]],
+      [[507,849,869],[530,849,871]], [[507,879,899],[530,879,900]],
+      [[713,1481,1520],[730,1485,1528],[775,1490,1537],[810,1501,1540]],
+      [[787,1342,1382],[804,1346,1388],[843,1351,1397],[880,1351,1400],[895,1353,1393]]
+    ],
+    currents: [
+      [[356,116,146],[365,88,128]], [[364,632,650],[379,691,707]],
+      [[401,690,722],[409,705,742],[414,718,738]],
+      [[441,826,862],[454,808,859],[468,820,872],[482,804,848],[492,816,858],[506,846,897]],
+      [[711,279,303],[717,249,284],[727,248,272]],
+      [[703,1462,1482],[713,1479,1520]],
+      [[530,834,914],[539,818,920]], [[767,1278,1309],[778,1320,1365],[788,1342,1382]]
+    ],
     butterflies: [[39,62],[59,79],[69,40],[18,79]],
     secret: [51.5,52]
   };
@@ -6542,6 +6966,7 @@ function mountAcademyCourt(home) {
       if (scene !== plan) return;
       model.setScene(painting,field);
       land.style.opacity = '1';
+      effects.setWater(painting,model.projectGround);
       render();
     };
     painting.src = scene.image;
