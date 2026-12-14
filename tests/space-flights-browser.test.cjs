@@ -34,6 +34,41 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     const box=await map.boundingBox();
     assert.equal(box.width,1366);
     assert.equal(box.height,830);
+    const trails=page.locator('[data-path]');
+    const timeline=page.locator('.trip-meter input');
+    assert.equal(await trails.locator('option').count(),10);
+    assert.equal(await trails.inputValue(),'4');
+    await page.click('[data-orbit="spacing"]');
+    assert.equal(await page.getAttribute('[data-orbit="spacing"]','aria-pressed'),'true');
+    await page.click('[data-orbit="spacing"]');
+    await timeline.press('Home');
+    await page.waitForFunction(()=>document.querySelector('.trip-meter input').value==='0');
+    await page.click('[data-orbit="ride"]');
+    await page.waitForFunction(()=>Number(document.querySelector('.trip-meter input').value)>10);
+    await page.click('[data-orbit="ride"]');
+    await page.click('.sky-scale-info');
+    assert.match(await page.locator('.distance-notes').innerText(),/7.13 billion km/);
+    await page.click('.distance-notes button');
+    // Check the exhibit actually renders a different projection after rotation.
+    const pixels=()=>map.evaluate(canvas=>canvas.toDataURL('image/jpeg',.35));
+    for(let i=0;i<9;i++){
+      await trails.selectOption(String(i));
+      const name=await trails.locator('option:checked').textContent();
+      assert.equal(await timeline.inputValue(),'1000');
+      await page.click('[data-orbit="inspect"]');
+      assert.equal(await page.locator('.craft-card h3').textContent(),name);
+      const initial=await pixels();
+      await map.press('ArrowUp');
+      await page.waitForFunction(()=>Number(document.querySelector('.solar-map').dataset.tilt)>0);
+      assert(initial!==await pixels(),name+' rotates');
+      await page.click('[data-orbit="back"]');
+      assert.equal(await trails.inputValue(),String(i));
+    }
+    await trails.selectOption('4');
+    const before=await pixels();
+    await map.press('d');
+    await page.waitForTimeout(350);
+    assert(before!==await pixels(),'Pilot moves with keyboard');
     await page.mouse.click(box.width/2,box.height/2);
     assert.equal(await page.locator('.world-info h3').textContent(),'Sun');
     await page.click('[data-orbit="home"].sky-brand');
@@ -92,6 +127,16 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     await page.waitForSelector('.solar-map');
     if(browser.browserType().name()==='chromium'){
       const session=await page.context().newCDPSession(page);
+      await trails.selectOption('4');
+      await page.locator('[data-orbit="inspect"]').tap();
+      const finger=(type,y)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:y?[{x:185,y,id:1}]:[]});
+      await finger('touchStart',640);
+      await finger('touchMove',350);
+      await page.waitForFunction(()=>Number(document.querySelector('.solar-map').dataset.tilt)>Math.PI);
+      await finger('touchMove',235);
+      await finger('touchEnd');
+      await page.waitForFunction(()=>Number(document.querySelector('.solar-map').dataset.tilt)<2);
+      await page.locator('[data-orbit="back"]').tap();
       const touch=(type,d)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:d?
         [{x:195-d,y:420,id:1},{x:195+d,y:420,id:2}]:[]});
       await touch('touchStart',22);
@@ -106,11 +151,12 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     await page.locator('[data-flight="7"]').tap();
     await page.click('[data-orbit="log"]');
     assert(await page.locator('.flight-log').isVisible());
-    await page.click('.flight-log button');
+    await page.click('[data-orbit="trace"]');
+    assert.equal(await trails.inputValue(),'7');
     await page.click('[data-atlas-switch="sea"]');
     assert(await page.locator('.sea-globe').isVisible());
     assert.deepEqual(errors,[]);
-    console.log('All nine 3D flights, 38 milestones, flat diagrams, controls and four viewport sizes passed');
+    console.log('Nine routes and rotating spacecraft, pilot, timeline, 38 milestones, flat diagrams and responsive controls passed');
   } finally {
     await browser.close();
   }

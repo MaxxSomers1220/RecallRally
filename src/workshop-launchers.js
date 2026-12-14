@@ -23,7 +23,7 @@ function bindWorkshopButtons(container) {
     const title = document.createElement('strong');
     title.textContent = mode[0];
     const sub = document.createElement('small');
-    sub.textContent = {math: '50 problems • illustrated solutions', routes: '8 voyages • 5 space missions',
+    sub.textContent = {math: '50 problems • illustrated solutions', routes: '8 voyages • 9 space missions',
       plant: 'Flower & tree • 14 structures', cell: 'Plant & animal • 8 cell parts'}[key];
     opener.replaceChildren(art, title, sub);
     opener.onclick = () => open(opener, ...mode);
