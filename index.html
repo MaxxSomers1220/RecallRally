@@ -2072,6 +2072,70 @@ dialog.rally-workshop.sky-open[open]{position:fixed;inset:0;width:100%;max-width
  .sky-open .atlas .world-info,.sky-open .atlas .flight-note,.sky-open .atlas .flight-log{animation:atlas-rise .28s ease-out}
  @keyframes atlas-rise{from{opacity:.2;transform:translateY(9px)}to{opacity:1;transform:none}}
 }
+
+/* Solar Atlas flight console */
+.sky-open .atlas .chart-key{position:absolute;top:calc(80px + env(safe-area-inset-top));left:26px;display:grid;gap:7px;justify-items:start;color:#cfedff;font:500 13px system-ui}
+.sky-open .atlas .sky-clock,.sky-open .atlas .craft-card small{font:700 12px system-ui;color:#80eff4;text-transform:uppercase;letter-spacing:1.6px}
+.sky-open .atlas .chart-key button{border-radius:7px;font-size:12px;padding:0 10px;min-height:34px}
+.sky-open .atlas :is(.trip-bar,.craft-card){display:flex;justify-content:center;align-items:center;width:fit-content;max-width:100%;margin:auto;gap:12px;padding:10px 15px;background:#08162eee;border-radius:20px;border:1px solid #7ac8e956;box-shadow:0 6px 26px #03081db0}
+.sky-open .atlas .trip-bar select{width:175px;color:#ffe1a2}
+.sky-open .atlas .trip-bar [data-orbit=ride]{background:#fbd591;color:#101c37;min-width:104px}
+.sky-open .atlas .trip-meter{display:grid;gap:3px;text-align:left;min-width:235px;font:600 13px system-ui;color:#99efff}
+.sky-open .atlas .trip-meter input{width:100%;accent-color:#6ce5ed;cursor:pointer;margin:0;min-height:22px}
+.sky-open .atlas .sky-scale-info{position:absolute;bottom:14px;left:12px;border:0;color:#c1d5f2;background:transparent;font-size:12px}
+.sky-open .atlas .craft-card h3{font:700 24px Georgia;color:#ffdfa1;margin:3px 0}
+.sky-open .atlas .craft-card p{margin:0;color:#dfedff;font:500 13px system-ui}
+.sky-open .atlas .flight-log [data-orbit=trace]{float:none;width:auto;padding:0 15px;font-size:14px}
+.sky-open .atlas .distance-notes p{margin:10px 0}
+.sky-open .atlas .sky-tools [data-orbit=play]{font-size:0}
+.sky-open .atlas .sky-tools [data-orbit=play]:before{content:'';display:inline-block;width:0;height:0;border:8px solid transparent;border-right:0;border-left:13px solid currentColor}
+.sky-open .atlas .sky-tools [data-orbit=play][aria-pressed=true]:before{width:6px;height:16px;border:none;border-inline:4px solid currentColor}
+@media(max-width:990px){
+ .sky-open .atlas .flight-note{flex-wrap:wrap;justify-content:center;gap:7px}
+ .sky-open .atlas .flight-note .journal{flex-basis:100%}
+ .sky-open .atlas .sky-scale-info{bottom:0;min-height:30px}
+ .sky-open .atlas .trip-bar{gap:6px;padding:8px}
+}
+@media(max-width:850px){
+ .sky-open .atlas .chart-key{left:auto;right:12px;justify-items:end;top:calc(77px + env(safe-area-inset-top))}
+ .sky-open .atlas .pilot-guide{display:none}
+}
+@media(max-width:720px){
+ .sky-open .atlas .trip-bar{display:grid;grid-template-columns:minmax(80px,1fr) auto auto;width:100%}
+ .sky-open .atlas .trip-bar select{min-width:0;width:100%}
+ .sky-open .atlas .trip-bar [data-orbit=ride]{min-width:80px}
+ .sky-open .atlas .trip-meter{grid-column:1/-1;grid-row:2;text-align:center;min-width:0;font-size:12px}
+ .sky-open .atlas .trip-bar [data-orbit=inspect]{grid-column:3;grid-row:1}
+ .sky-open .atlas .trip-bar button{padding-inline:7px}
+ .sky-open .atlas .trip-bar select:only-child{grid-column:1/-1}
+ .sky-open .atlas .sky-scale-info{bottom:auto;top:-10px;left:4px;font-size:11px}
+ .sky-open .atlas .chart-key{font-size:10px;top:calc(72px + env(safe-area-inset-top));gap:4px}
+ .sky-open .atlas .chart-key button{min-height:30px;font-size:11px}
+ .sky-open .atlas .sky-clock{font-size:10px;letter-spacing:.6px}
+ .sky-open .atlas .craft-card{padding:8px;gap:4px}
+ .sky-open .atlas .craft-card h3{font-size:18px}
+ .sky-open .atlas .craft-card small{font-size:10px}
+ .sky-open .atlas .craft-card p{font-size:11px}
+ .sky-open .atlas .sky-scale{font-size:8px}
+}
+@media(max-width:380px){
+ .sky-open .atlas .stellar-head{gap:3px;padding-inline:4px}
+ .sky-open .atlas .stellar-head .planet-picker{width:87px;flex:none}
+ .sky-open .atlas .stellar-head select,.sky-open .atlas .trip-bar select{padding-inline:0;letter-spacing:-.45px}
+ .sky-open .atlas .trip-bar{gap:4px;padding-inline:3px}
+}
+@media(max-height:520px){
+ .sky-open .atlas .chart-key{left:10px;right:auto;top:57px;justify-items:start}
+ .sky-open .atlas .pilot-guide{display:none}
+ .sky-open .atlas .trip-bar{display:flex;width:fit-content;padding:4px}
+ .sky-open .atlas .trip-bar select{width:172px;max-width:30vw;padding-inline:3px}
+ .sky-open .atlas .trip-meter{min-width:100px;font-size:11px}
+ .sky-open .atlas .trip-bar button{font-size:12px;padding:0 8px}
+ .sky-open .atlas .sky-scale-info{bottom:auto;top:-29px}
+ .sky-open .atlas .flight-note .journal{flex:1}
+ .sky-open .atlas .flight-note{flex-wrap:nowrap}
+ .sky-open .atlas .flight-steps{flex-wrap:nowrap}
+}
 </style>
 <style id="academy-world-styles">
 /* Panther Academy: hand-inked field atlas and matching guardian crests. */
@@ -8672,16 +8736,17 @@ function workshopRoutes(root) {
       track:stops.map(([,x,y],i)=>(i?'L':'M')+x+' '+y).join(' ')});
   }
   const system=[
-    // Name, orbital radius, starting angle, display radius, class, field note
-    ['Sun',0,0,48,'Star','Light takes about eight minutes to travel from the Sun to Earth.'],
-    ['Mercury',117,3.91,12,'Rocky planet','The smallest planet orbits the Sun in just 88 Earth days.'],
-    ['Venus',156,.36,17,'Rocky planet','A thick blanket of carbon dioxide makes Venus the hottest planet.'],
-    ['Earth',200,2.38,21,'Rocky planet','Our ocean covers about 71% of Earth’s surface. One natural satellite, the Moon, orbits us.'],
-    ['Mars',254,5.22,15,'Rocky planet','Iron minerals in the dust give Mars its rusty color. Its two moons are Phobos and Deimos.'],
-    ['Jupiter',338,.13,49,'Gas giant','Jupiter’s Great Red Spot is a storm larger than Earth. Its moon Io has active volcanoes.'],
-    ['Saturn',442,3.67,35,'Gas giant','Billions of pieces of ice and rock orbit Saturn in thin, wide rings.'],
-    ['Uranus',531,2.51,25,'Ice giant','Uranus rotates almost on its side. Each pole spends about 42 Earth years facing the Sun.'],
-    ['Neptune',619,5.76,25,'Ice giant','The outermost planet takes about 165 Earth years to circle the Sun. Voyager 2 is its only spacecraft visitor.']
+    // Name, display radius, class, field note
+    ['Sun',48,'Star','Light takes about eight minutes to travel from the Sun to Earth.'],
+    ['Mercury',12,'Rocky planet','The smallest planet orbits the Sun in just 88 Earth days.'],
+    ['Venus',17,'Rocky planet','A thick blanket of carbon dioxide makes Venus the hottest planet.'],
+    ['Earth',21,'Rocky planet','Our ocean covers about 71% of Earth’s surface. One natural satellite, the Moon, orbits us.'],
+    ['Mars',15,'Rocky planet','Iron minerals in the dust give Mars its rusty color. Its two moons are Phobos and Deimos.'],
+    ['Jupiter',49,'Gas giant','Jupiter’s Great Red Spot is a storm larger than Earth. Its moon Io has active volcanoes.'],
+    ['Saturn',35,'Gas giant','Billions of pieces of ice and rock orbit Saturn in thin, wide rings.'],
+    ['Uranus',25,'Ice giant','Uranus rotates almost on its side. Each pole spends about 42 Earth years facing the Sun.'],
+    ['Neptune',25,'Ice giant','The outermost planet takes about 165 Earth years to circle the Sun. Voyager 2 is its only spacecraft visitor.'],
+    ['Moon',17,'Natural satellite','Earth’s Moon is about 384,400 km away on average. Its slow spin keeps one side facing Earth.']
   ];
   let mode = 'sea', selected = 0, frame = 0;
   const choices = {sea:-1,space:0};
@@ -8958,101 +9023,480 @@ function workshopRoutes(root) {
   }
   let plan,apollo3d=false,apolloCamera;
   const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
-  // Build each equirectangular surface only on first visit. The renderer
-  // samples these maps from the rotated normals of the visible hemisphere.
-  const maps=new Map(),tw=768,th=384;
+  // Build each equirectangular surface only on first visit. Albedo and
+  // emissive lights stay attached to the globe when the camera turns.
+  const maps=new Map();
   function randomStream(seed){
     return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
   }
   const random=randomStream(91),grain=Float32Array.from({length:65536},random);
   function noise(x,y){
     const i=Math.floor(x),j=Math.floor(y);
-    const row=k=>((k&255)<<8),u=x-i,v=y-j;
-    const a=row(j),b=row(j+1),l=i&255,r=(i+1)&255;
+    const a=(j&255)<<8,b=((j+1)&255)<<8,l=i&255,r=(i+1)&255;
+    const u=x-i,v=y-j;
     return (grain[a+l]*(1-u)+grain[a+r]*u)*(1-v)+(grain[b+l]*(1-u)+grain[b+r]*u)*v;
   }
-  function surface(name){
-    if(maps.has(name))return maps.get(name);
-    const map=document.createElement('canvas');map.width=tw;map.height=th;
-    const g=map.getContext('2d'),pixels=g.createImageData(tw,th),data=pixels.data;
-    const earth=name==='Earth',moon=name==='Moon',rng=randomStream(135);
+  const giantColors={Jupiter:[234,198,165],Saturn:[243,210,155],Uranus:[123,221,232],Neptune:[49,113,235]};
+  const stoneColors={Mercury:[177,158,142],Mars:[222,113,70],Venus:[251,188,90],Titan:[245,154,55],Europa:[224,196,163],Enceladus:[196,228,252],Pluto:[193,146,118],Arrokoth:[171,91,72]};
+  function surface(name,detail){
+    const old=maps.get(name);
+    if(old&&(!detail||old.detail))return old;
+    const tw=detail?1024:384,th=tw>>1,rng=randomStream(486);
+    const data=new Uint8ClampedArray(tw*th*4);
+    const earth=name==='Earth',moon=name==='Moon',jupiter=name==='Jupiter';
+    const gas=giantColors[name],hazy=name==='Venus'||name==='Titan';
     if(earth)setupSeaTexture();
-    const tones={Jupiter:[237,197,155],Saturn:[244,213,160],Uranus:[124,231,234],Neptune:[52,109,233]};
-    const rock=!earth&&!moon&&!tones[name];
-    for(let y=0,i=0;y<th;y++)for(let x=0;x<tw;x++,i+=4){
-      const n=noise(x/33,y/27)*.48+noise(x/15,y/11)*.27+noise(x/6,y/5)*.15+rng()*.1;
-      let r,g,b;
+    for(let j=0,i=0;j<th;j++)for(let k=0;k<tw;k++,i+=4){
+      const x=k*768/tw,y=j*384/th;
+      const a=noise(x/57,y/48),b=noise(x/21+a,y/17+a);
+      const detailNoise=noise(x/6+b*3,y/5+a*2)*.59+noise(x/2,y/2)*.28+.13*rng();
+      const n=.38*a+.32*b+.3*detailNoise;
+      let red,green,blue;
       if(earth){
-        const lat=Math.abs(y/th-.5),ice=lat>.433+.08*(n-.5);
-        const land=seaLand?.[4*y*textureWidth+4*x]>100;
-        const sand=clamp((n+lat*.54-.52)*5,0,1);
-        r=land?40+105*n+84*sand:9+18*n;
-        g=land?89+92*n+20*sand:52+90*n;
-        b=land?52+55*n:134+80*n;
-        const cloud=noise(x/45,y/13+3*n)+.8*noise(x/15,y/5+4*n)+.5*noise(x/6,y/3)+.28*rng();
-        const k=ice ? .97 : clamp((cloud-1.39)*1.72,0,.96);
-        r+=(255-r)*k;g+=(255-g)*k;b+=(255-b)*k;
+        const lat=Math.abs(y-192)/192,index=Math.floor(y*4)*textureWidth+Math.floor(x*4);
+        const land=seaLand&&seaLand[index]>110;
+        const desert=clamp(1-Math.abs(lat-.29)*9+1.5*(n-.5),0,1);
+        const dry=desert*desert;
+        if(land){
+          red=36+119*n+97*dry;green=59+129*n+43*dry;blue=32+70*n+39*dry;
+          // Illustrative warm city clusters, restricted to temperate land.
+          if(lat<.69&&n<.74&&noise(x/13,y/10)>.58&&rng()<.18)
+            data[i+3]=74+181*rng();
+        }else{
+          const coast=seaLand&&(seaLand[index-6]||seaLand[index+6]||seaLand[index+textureWidth*6]);
+          red=6+10*n;green=26+80*n+(coast?69:0);blue=93+123*n+(coast?17:0);
+        }
+        const wave=noise(x/39+2*b,y/19+3*a+2*b);
+        const vapor=.51*wave+.31*noise(x/17+wave,y/9+wave*2+b)+.18*detailNoise;
+        const cloud=clamp((vapor-.48)*3.4,0,.96);
+        const ice=clamp(22*(lat-.84)+2*(n-.5),0,1);
+        const m=Math.max(ice,cloud);
+        red+=(251-red)*m;green+=(254-green)*m;blue+=(255-blue)*m;
+      }else if(name==='Sun'){
+        const turbulence=noise(x/8+3*b,y/7+3*a);
+        const plasma=.27*noise(x/3+2*turbulence,y/3+b)+.23*rng()+.25*n+.25*turbulence;
+        red=222+plasma*94;green=22+274*plasma;blue=clamp((plasma-.36)*350,0,192);
+        if(n<.25&&detailNoise<.36){red*=.54;green*=.34;blue*=.27;}
       }else if(moon){
-        const gray=114+n*112+40*(noise(x/48,y/33)>.4?1:0)+rng()*26;
-        r=gray;g=gray*.98;b=gray*1.04;
-      }else if(rock){
-        const colors={Mercury:[173,149,129],Mars:[224,111,66],Venus:[253,195,106],Titan:[244,153,52],Europa:[224,196,163],Enceladus:[196,228,252],Pluto:[193,146,118],Arrokoth:[171,91,72]};
-        const hazy=name==='Venus'||name==='Titan';
-        const a=noise(x/63,y/40);
-        const k=hazy ? .91+.08*Math.sin(y*.24+4*a+2*n)+.06*n:.32+.74*n+.56*a;
-        [r,g,b]=colors[name];r*=k;g*=k;b*=k;
-        const u=(x-381)/41,v=(y-186)/38;
-        if((name==='Mars'&&Math.abs(y-192)>171+n*22)||
-          (name==='Pluto'&&u*u+(v+.46*Math.sqrt(Math.abs(u)))**2<1)) {r=232;g=216;b=198;}
-        if((name==='Europa'||name==='Enceladus')&&Math.abs(Math.sin(x*.08+y*.04+5*a))<.05){r*=.56;g*=.57;b*=.66;}
+        const gray=91+detailNoise*77+n*72+clamp((a+.28*b-.56)*9,0,1)*47;
+        red=gray;green=gray*.98;blue=gray*1.01;
+      }else if(gas){
+        const t=y+(detailNoise-.5)*(jupiter?10:3)+(b-.5)*(jupiter?14:4);
+        const wave=.44*Math.sin(t*.14)+.3*Math.cos(t*.35)+.12*Math.sin(t*1.2)+.15*Math.cos(t*1.85)+(n-.5)*.95;
+        const shade=wave*(jupiter?1:name==='Uranus' ? .17:.47);
+        red=gas[0]+shade*48;green=gas[1]+shade*95;blue=gas[2]+shade*108;
+        if(jupiter||name==='Neptune'){
+          const u=(x-402)/29,v=(y-232)/13,r=Math.sqrt(u*u+v*v);
+          const swirl=Math.sin(Math.atan2(v,u)+r*18+detailNoise*5);
+          const m=clamp((1.19-r)*5,0,1);
+          red+=((jupiter?190:27)+swirl*29-red)*m;
+          green+=((jupiter?91:55)+swirl*33-green)*m;
+          blue+=((jupiter?56:148)+swirl*19-blue)*m;
+        }
       }else{
-        const j=name==='Jupiter',t=y+(n-.5)*(j?16:5)+2*Math.sin(x/35+y*.02);
-        const wave=.53*Math.sin(t*.14)+.27*Math.cos(t*.39)+.2*Math.sin(t*1.08)+n-.5;
-        const shade=wave*(j?1:name==='Uranus' ? .16 : .5);
-        [r,g,b]=tones[name];r+=shade*47;g+=shade*79;b+=shade*91;
+        const base=stoneColors[name]||stoneColors.Mercury;
+        const shade=hazy ? .92+.08*Math.sin(y*.22+4*a+2*n)+.06*n:.28+.7*n+.6*a;
+        red=base[0]*shade;green=base[1]*shade;blue=base[2]*shade;
+        const u=(x-381)/41,v=(y-186)/38;
+        if((name==='Mars'&&Math.abs(y-192)>166+n*24)||
+          (name==='Pluto'&&u*u+(v+.46*Math.sqrt(Math.abs(u)))**2<1)){red=232;green=216;blue=198;}
+        if((name==='Europa'||name==='Enceladus')&&Math.abs(Math.sin(x*.073+y*.043+4*a+b))<.074){red*=.56;green*=.57;blue*=.66;}
       }
-      data[i]=r;data[i+1]=g;data[i+2]=b;data[i+3]=255;
+      data[i]=red;data[i+1]=green;data[i+2]=blue;
     }
-    g.putImageData(pixels,0,0);
-    if(moon||['Mercury','Mars','Pluto','Arrokoth'].includes(name))for(let i=0;i<(moon?2200:430);i++){
-      const x=rng()*tw,y=rng()*th,r=.45+Math.pow(rng(),6)*10;
-      g.beginPath();g.ellipse(x,y,r*1.17,r,0,0,tau);
-      const shade=g.createLinearGradient(x-r,y-r,x+r,y+r);
-      shade.addColorStop(0,'#282545bd');shade.addColorStop(.75,'#826f880f');shade.addColorStop(1,'#fffce5be');
-      g.fillStyle=shade;g.fill();g.strokeStyle='#fffde96e';g.lineWidth=r*.09;g.stroke();
-    }
-    if(name==='Jupiter'||name==='Neptune'){
-      for(let i=0;i<9;i++){
-        g.beginPath();g.ellipse(405,232,28-2*i,12-i,-.1,0,tau);
-        g.fillStyle=name==='Jupiter'?(i%2?'#a84127ab':'#ffad72a6'):(i%2?'#13247977':'#599ef666');g.fill();
+    if(moon||['Mercury','Mars','Pluto','Arrokoth'].includes(name)){
+      // A shallow bowl and a raised rim, lit across the local horizon.
+      for(let i=0;i<(moon?2300:425);i++){
+        const cx=rng()*tw,cy=rng()*th,r=1+rng()**6*tw/74;
+        for(let y=Math.max(0,Math.floor(cy-r));y<=Math.min(th-1,cy+r);y++){
+          for(let x=Math.max(0,Math.floor(cx-r));x<=Math.min(tw-1,cx+r);x++){
+            const u=(x-cx)/r,v=(y-cy)/r,d=u*u+v*v;
+            if(d>1)continue;
+            const offset=(y*tw+x)*4,s=(u+v)*(d>.68?-.24:.24);
+            for(let c=0;c<3;c++)data[offset+c]*=.94+s;
+          }
+        }
       }
     }
-    const result=g.getImageData(0,0,tw,th).data;
-    maps.set(name,result);return result;
+    const result={data,tw,th,detail};maps.set(name,result);return result;
   }
-  let globeBuffer;
+  // During a voyage the planets move every frame but their textures
+  // only need to be projected again when the viewing angle or size changes.
+  const globeSprites=new Map();
   function drawWorld(ctx,name,x,y,r,sy,cy,sp,cp){
-    if(!globeBuffer)globeBuffer=document.createElement('canvas');
-    const map=surface(name),size=Math.min(540,Math.ceil(2*r)),h=size/2;
-    globeBuffer.width=globeBuffer.height=size;
-    const g=globeBuffer.getContext('2d'),pixels=g.createImageData(size,size),dst=pixels.data;
-    const air=name==='Earth',moon=name==='Moon';
-    for(let j=0,k=0;j<size;j++)for(let i=0;i<size;i++,k+=4){
-      const u=(i+.5-h)/h,v=(h-j-.5)/h,d=1-u*u-v*v;
-      if(d<0)continue;
-      const z=Math.sqrt(d),north=v*cp+z*sp,front=z*cp-v*sp;
-      const lon=Math.atan2(u*cy+front*sy,front*cy-u*sy);
-      const col=Math.floor((lon/tau+(air ? .32 : .5)+1)*tw)%tw;
-      const row=clamp(Math.floor((.5-Math.asin(clamp(north,-1,1))/Math.PI)*th),0,th-1);
-      const p=(row*tw+col)*4;
-      const sun=clamp(.67*z-.63*u+.38*v,0,1),light=.12+Math.sqrt(sun)*.99;
-      const rim=(1-z)**3*(moon?25:air?205:109);
-      dst[k]=map[p]*light+rim*.44;dst[k+1]=map[p+1]*light+rim*.89;
-      dst[k+2]=map[p+2]*light+rim+16;dst[k+3]=clamp(d*h*1.5,0,1)*255;
+    if(!(r>0))return;
+    const size=clamp(Math.ceil(r*(r<90?2.45:2.15)),8,560),h=size/2;
+    const key=[size,sy,cy,sp,cp,r>=84].join(',');
+    let sprite=globeSprites.get(name);
+    if(!sprite){
+      sprite={canvas:document.createElement('canvas')};
+      globeSprites.set(name,sprite);
     }
-    g.putImageData(pixels,0,0);
-    ctx.save();ctx.shadowBlur=moon?12:26;ctx.shadowColor=air?'#45bcff':'#99baff8a';
+    const globeBuffer=sprite.canvas;
+    const air=name==='Earth',star=name==='Sun',bare=name==='Moon'||name==='Mercury'||name==='Arrokoth';
+    if(sprite.key!==key){
+      const {data:map,tw,th}=surface(name,r>=84);
+      if(globeBuffer.width!==size)globeBuffer.width=globeBuffer.height=size;
+      const g=globeBuffer.getContext('2d'),pixels=g.createImageData(size,size),dst=pixels.data;
+      const phase=air ? .32:.5;
+      for(let j=0,k=0;j<size;j++)for(let i=0;i<size;i++,k+=4){
+        const u=(i+.5-h)/h,v=(h-j-.5)/h,d=1-u*u-v*v;
+        if(d<0)continue;
+        const z=Math.sqrt(d),north=v*cp+z*sp,front=z*cp-v*sp;
+        const lon=Math.atan2(u*cy+front*sy,front*cy-u*sy);
+        const col=Math.floor((lon/tau+phase+1)*tw)%tw;
+        const row=clamp(Math.floor((.5-Math.asin(clamp(north,-1,1))/Math.PI)*th),0,th-1);
+        const p=(row*tw+col)*4;
+        dst[k+3]=clamp(d*h*1.35,0,1)*255;
+        if(star){
+          dst[k]=map[p];dst[k+1]=map[p+1]*(.62+.46*z);dst[k+2]=map[p+2]*(.3+.68*z);
+          continue;
+        }
+        const sun=.59*z-.705*u+.39*v;
+        const daylight=clamp(sun+.08,0,1);
+        const lights=air?map[p+3]*clamp(-sun*8,0,1):0;
+        const light=.086+Math.sqrt(daylight)*1.01;
+        const edge=1-z;
+        const rim=edge*edge*edge*(bare?28:air?245:120)*(.32+.68*daylight);
+        dst[k]=map[p]*light+rim*.56+lights+3;
+        dst[k+1]=map[p+1]*light+rim+lights*.72+5;
+        dst[k+2]=map[p+2]*light+rim*1.5+lights*.31+18;
+      }
+      g.putImageData(pixels,0,0);
+      sprite.key=key;
+    }
+    ctx.save();
+    if(!bare&&!star){
+      const halo=ctx.createRadialGradient(x,y,r*.96,x,y,r*1.26);
+      halo.addColorStop(0,air?'#4795ffbb':'#b8d5ff75');halo.addColorStop(.32,air?'#349bf53a':'#b3d6ff14');halo.addColorStop(1,'#08133e00');
+      ctx.fillStyle=halo;ctx.fillRect(x-r*1.26,y-r*1.26,r*2.52,r*2.52);
+    }
     ctx.drawImage(globeBuffer,x-r,y-r,r*2,r*2);ctx.restore();
+  }
+  // Snapshot the current player once per workshop. Inline only vector layers,
+  // so the cockpit works offline even if the fabric swatches use hosted URLs.
+  let pilotPortrait;
+  function drawPilot(ctx,x,y,r,heading=0,thrust=0){
+    if(!pilotPortrait&&typeof renderGameHero==='function'&&typeof avatarLook!=='undefined'){
+      const art=renderGameHero(avatarLook,{idPrefix:'atlas-pilot',pose:'idle'}).replace(/<image\b[^>]*>/g,'');
+      const svg='<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="76 43 160 160">'+art+'</svg>';
+      pilotPortrait=new Image();
+      pilotPortrait.onload=()=>{if(root.isConnected)refreshSpace();};
+      pilotPortrait.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    }
+    ctx.save();
+    ctx.translate(x,y);ctx.scale(r/100,r/100);ctx.rotate(heading);
+    ctx.lineJoin='round';ctx.lineCap='round';
+    const ink='#08132b',gold='#f4be63',light='#ffedb2',aqua='#7bfffc';
+    const metal=(a,b,...colors)=>{
+      const g=ctx.createLinearGradient(0,a,0,b);
+      colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));return g;
+    };
+    const paint=(d,fill,edge=ink,w=3)=>{
+      const p=new Path2D(d);
+      if(fill){ctx.fillStyle=fill;ctx.fill(p);}
+      if(edge){ctx.strokeStyle=edge;ctx.lineWidth=w;ctx.stroke(p);}
+    };
+    const circle=(radius,fill)=>{
+      ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
+    };
+    // Swept wings and the two outboard ion drives.
+    const shell=metal(-57,57,'#9fbfd7','#fff8da','#defbff','#7796bf','#41507b');
+    const trim=metal(-61,61,'#fff3af','#e38e32','#ffc04f','#fffad3','#995123');
+    for(const side of [-1,1]){
+      ctx.save();ctx.scale(1,side);
+      paint('M53 12Q22 54-60 77L-46 34Z',shell);
+      paint('M40 26Q13 48-60 77L-54 60L-20 43Z','#0c647d',trim,3);
+      paint('M-61 77L-42 59M-40 62L-35 54',null,light,3);
+      ctx.translate(-67,31);
+      const flame=16+thrust*17;
+      const jet=ctx.createLinearGradient(0,0,-flame,0);
+      jet.addColorStop(0,'#fff');jet.addColorStop(.3,aqua);jet.addColorStop(1,'#226aff00');
+      ctx.shadowColor='#5befff';ctx.shadowBlur=(5+thrust*9)*r/50;
+      paint('M0 -9Q-14 -7 -'+flame+' 0Q-15 7 0 9Z',jet,null);
+      ctx.shadowBlur=0;
+      paint('M-2 -11L33 -13L47 5L25 13H-2Z',trim);
+      paint('M5 -10V11M14 -10V11',null,ink,4);
+      paint('M-3 -8V8',null,aqua,4);
+      ctx.restore();
+    }
+    // Tapered bow, navigation lamp and a brass canopy seal.
+    paint('M-14 -55Q41 -57 98 0Q41 57-14 55L-65 13V-13Z',shell);
+    paint('M-14 -51Q40 -51 94 0Q41 51-14 51',null,trim,4);
+    paint('M39 -30Q68 -21 88 0Q68 21 39 30Z','#0c4664',ink,2);
+    paint('M54 0L65 -10L79 0L65 10Z',aqua,gold,3);
+    ctx.translate(-7,0);
+    circle(61,ink);circle(58,trim);circle(51,'#072a46');
+    for(let i=0;i<8;i++){
+      ctx.rotate(Math.PI/4);paint('M54 -3V3',null,i%2?aqua:light,3);
+    }
+    ctx.rotate(-heading);
+    ctx.beginPath();ctx.arc(0,0,49,0,Math.PI*2);ctx.clip();
+    circle(49,metal(-49,49,'#102849','#5674aa','#62e2f8'));
+    if(pilotPortrait?.naturalWidth)ctx.drawImage(pilotPortrait,-49,-49,98,98);
+    const lens=ctx.createRadialGradient(0,0,31,0,0,50);
+    lens.addColorStop(0,'#7befff00');lens.addColorStop(.81,'#78eeff22');lens.addColorStop(1,'#79eaffc9');
+    circle(49,lens);
+    paint('M-41 -18Q-31 -43 -5 -44Q-30 -35 -41 -18Z','#ffffffe0',null);
+    paint('M40 4Q41 15 35 22',null,'#cef8ffbf',3);
+    ctx.restore();
+  }
+  // Museum models in local coordinates, with details and proportions exaggerated
+  // for small screens. Only the current craft is kept in memory.
+  let showcase;
+  function makeExhibit(name){
+    const vertices=[],faces=[],pi=Math.PI;
+    const white=0xd4e0e9,metal=0x8eabc5,chrome=0x667c97,dark=0x283348,black=0x0e1729,
+      gold=0xeea332,brass=0xb86e21,cream=0xffda80,glass=0x147ec7,ice=0x79e9ff,red=0xed441b;
+    const Y=[0,1,0],X=[1,0,0],Z=[0,0,1];
+    const add=(a,b,k=1)=>[a[0]+k*b[0],a[1]+k*b[1],a[2]+k*b[2]];
+    const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+    const unit=v=>v.map(n=>n/(Math.hypot(...v)||1));
+    const vertex=p=>vertices.push(p)-1;
+    const tri=(a,b,c,color)=>faces.push([a,b,c,color]);
+    const quad=(a,b,c,d,color)=>{tri(a,b,c,color);tri(a,c,d,color);};
+    const polar=(a,r,y)=>[r*Math.cos(a),y,r*Math.sin(a)];
+    function lathe(base,axis,profile,n=24){
+      const k=unit(axis),u=unit(cross(k,Math.abs(k[2])<.9?Z:Y)),v=cross(u,k);
+      let prev;
+      for(const [h,r,color] of profile){
+        const center=add(base,k,h);
+        const row=Array.from({length:n},(_,i)=>{
+          const t=2*pi*i/n;
+          return vertex(add(add(center,u,r*Math.cos(t)),v,r*Math.sin(t)));
+        });
+        if(prev)for(let i=0;i<n;i++){
+          const j=(i+1)%n;
+          quad(prev[i],prev[j],row[j],row[i],Array.isArray(color)?color[i%color.length]:color);
+        }
+        prev=row;
+      }
+    }
+    function tube(a,b,r,color=metal,n=8,r2=r){
+      const axis=add(b,a,-1),h=Math.hypot(...axis);
+      lathe(a,axis,[[0,0],[0,r,color],[h,r2,color],[h,0,color]],n);
+    }
+    const stack=(profile,n)=>lathe([0,0,0],Y,profile,n);
+    function ball(p,r,color,n=24){
+      lathe(p,Y,Array.from({length:n/2+1},(_,i)=>{
+        const a=pi*(i*2/n-.5);return [r*Math.sin(a),r*Math.cos(a),color];
+      }),n);
+    }
+    function box(p,w,h,d,color,angle=0){
+      const u=polar(angle,w/2,0),v=polar(angle+pi/2,d/2,0);
+      const ids=[];
+      for(const y of [-1,1])for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]])
+        ids.push(vertex(add(add(add(p,Y,y*h/2),u,a),v,b)));
+      quad(...ids.slice(0,4),color);quad(...ids.slice(4),color);
+      for(let i=0;i<4;i++){const j=(i+1)%4;quad(ids[i],ids[j],ids[j+4],ids[i+4],color);}
+    }
+    // A recessed optical barrel with concentric baffles.
+    function camera(x,y,z,r){
+      lathe([x,y,z],Z,[[0,0],[0,r,dark],[r*1.5,r,chrome],[r*1.5,r*.83,white],
+        [r*1.4,r*.83,black],[r*1.4,r*.63,black],[r*1.42,r*.45,glass],[r*1.42,0,black]],16);
+      ball([x-r*.28,y+r*.3,z+r*1.45],r*.12,ice,8);
+    }
+    // A braced parabolic reflector with a central receiver and rolled rim.
+    function dish(h,r){
+      const profile=[[h,0],[h,r*.1,white]];
+      for(let j=1;j<=8;j++)profile.push([h+r*.31*(j/8)**2,r*j/8,white]);
+      profile.push([h+r*.28,r,metal],[h+r*.26,r,chrome]);
+      for(let j=7;j>=0;j--)profile.push([h+r*(.31*(j/8)**2-.05),r*j/8,metal]);
+      stack(profile,48);
+      for(let j=0;j<16;j++){
+        const a=j*pi/8;
+        tube(polar(a,r*.13,h-r*.08),polar(a,r*.95,h+r*.21),r*.016,white,5);
+        if(j%4===0)tube(polar(a,r*.77,h+r*.18),[0,h+r*.68,0],r*.021,dark,6);
+      }
+      stack([[h,0],[h,r*.12,black],[h+r*.35,r*.04,dark],[h+r*.6,r*.06,chrome],
+        [h+r*.6,r*.17,metal],[h+r*.7,r*.155,white],[h+r*.72,r*.08,gold],[h+r*.78,r*.05,white],[h+r*.78,0,metal]],16);
+    }
+    function truss(a,b,r,steps){
+      const axis=add(b,a,-1),u=unit(cross(axis,Z)),v=unit(cross(axis,u));
+      const at=(i,j)=>add(add(add(a,axis,i/steps),u,r*Math.cos(j*2*pi/3)),v,r*Math.sin(j*2*pi/3));
+      for(let j=0;j<3;j++){
+        tube(at(0,j),at(steps,j),.46,metal,5);
+        for(let i=0;i<steps;i++)tube(at(i,j),at(i+1,j+1),.38,white,4);
+      }
+    }
+    function power(a,b,r){
+      const axis=add(b,a,-1);
+      tube(a,b,r*.75,black,12);
+      for(let i=0;i<10;i++)tube(add(a,axis,i/10),add(a,axis,i/10+.047),r,i===0||i===9?gold:chrome,12);
+    }
+    // Foil panels use small ridges to break up the highlights as the camera turns.
+    function foil(y,h,r,n){
+      const layers=[];
+      for(let i=0;i<=7;i++){
+        const rim=Array.from({length:n},(_,j)=>vertex(polar(j*2*pi/n,r*(1+.04*Math.sin(17*j+5*i)),y+h*i/7)));
+        if(i)for(let j=0;j<n;j++){
+          const k=(j+1)%n;
+          tri(layers[j],rim[j],rim[k],(5*i+2*j)%9?gold:cream);
+          tri(layers[j],rim[k],layers[k],(5*i+3*j)%7?gold:brass);
+        }
+        layers.splice(0,n,...rim);
+      }
+    }
+    let center=[0,0,0],yaw=-.43,pitch=.5,roll=-.26;
+    if(name==='Sputnik 1'){
+      center=[0,-20,0];yaw=.65;pitch=.18;roll=-.82;
+      ball([0,18,0],17,metal,64);
+      stack([[16,16.9],[16.6,17.5,white],[17.4,17.5,chrome],[17.65,17.5,black],[18.35,17.5,white],[19,17,chrome]],40);
+      for(let j=0;j<24;j++)ball(polar(pi*j/12,17.48,17.7),.43,dark,6);
+      for(let j=0;j<4;j++){
+        const a=j*pi/2+.22,b=polar(a,13,7),tip=polar(a,34+j%2*6,-54-j%2*9);
+        tube(b,tip,.58,white,8,.31);tube(b,polar(a,16,-1),1.25,chrome,10);
+        ball(b,1.9,white,10);ball(tip,.45,gold,6);
+      }
+    }else if(name==='Vostok 1'){
+      center=[0,4,0];pitch=.16;roll=-.45;
+      ball([0,23,0],24,metal,44);
+      const collar=[dark,chrome,dark,black];
+      stack([[-38,0],[-38,13,dark],[-35,15,chrome],[-35,17,white],[-11,24,collar],[-9,24,metal],
+        [-8,24,black],[5,15,collar],[6,15,white],[6,0,dark]],32);
+      for(let i=0;i<12;i++){
+        const a=i*pi/6;
+        ball(polar(a,19,3),4.6,i%2?white:metal,12);
+        tube(polar(a,24,-11),polar(a,17,-35),.53,white);
+        if(i%3===0)tube(polar(a,23,-6),polar(a,39,22),.36,white);
+      }
+      lathe([0,24,21],Z,[[0,0],[0,10,dark],[3,9.5,metal],[4,8,white],[4,7.4,black],[4,4.8,chrome],[4,0,black]]);
+      camera(0,24,23,3.1);camera(15,29,15,3.8);
+      for(let i=0;i<6;i++)tube(polar(i*.39,22.6,31),polar(i*.39,20,10),.55,chrome);
+    }else if(name==='Apollo 8'){
+      center=[0,2,0];pitch=.28;roll=-.45;
+      stack([[-48,0],[-50,13,black],[-49,14,metal],[-45,13,chrome],[-31,6,dark],[-26,6,metal],
+        [-26,19,dark],[-25,20,metal],[-24,20,white],[9,20,[metal,metal,chrome,metal]],[10,20,white],[11,20,black],
+        [12,21,metal],[14,21,white],[40,6,[white,metal,metal,white]],[41,5,chrome],[42,5,black],[43,3,white],[48,2,metal],[49,0,chrome]],40);
+      for(let j=0;j<4;j++){
+        const a=j*pi/2;
+        box(polar(a,20,3),4,5,5,dark,a);
+        tube(polar(a,21,3),polar(a,26,3),1,white,8,2);
+        for(let i=0;i<6;i++)box(polar(a+i*.095-.24,20,-15),1,13,1.8,white,a+i*.095-.24);
+      }
+      for(let j=0;j<5;j++)box(polar(j*.9,14,26),1.2,4,5,black,j*.9);
+      tube([0,-20,0],[-25,-32,8],.9,metal);
+      for(const i of [-1,1])for(const j of [-1,1])tube([-25+5*i,-32+5*j,8],[-25+5*i,-32+5*j,11],1.6,white,16,4.6);
+    }else if(name==='Apollo 11'||name==='Eagle'){
+      pitch=.22;roll=-.07;
+      stack([[-21,0],[-21,6,chrome],[-14,3,black],[-14,20,gold],[0,20,brass],[0,0,gold]],8);
+      foil(-14,14,20,8);
+      for(let i=0;i<4;i++){
+        const a=i*pi/2;
+        const joint=polar(a,30,-14),shoe=polar(a,40,-30);
+        tube(polar(a,19,-2),joint,1.6,cream);
+        tube(joint,shoe,1.25,gold);
+        tube(shoe,add(shoe,Y,1.4),4.2,gold,12,2.3);
+        for(const j of [-1,1])tube(polar(a+.49*j,18,-12),polar(a,36,-24),.82,metal);
+      }
+      for(let i=1;i<10;i++)tube([3,-3-i*2.5,22+i*1.8],[-3,-3-i*2.5,22+i*1.8],.44,white);
+      box([0,10,-6],27,19,15,chrome);
+      lathe([0,11,0],Z,[[-12,0],[-12,12,black],[10,13,metal],[13,11,white],[13,0,chrome]],10);
+      for(const side of [-1,1]){
+        box([side*13,9,3],7,11,11,side>0?white:black);
+        box([side*6,15,13],7,5,1,black);
+        box([side*6,15,13.6],5,3,1,glass);
+        tube([side*11,10,0],[side*21,12,2],1,metal);
+        box([side*20,12,2],5,5,4,dark);
+      }
+      box([0,7,13],8,8,2,white);box([0,7,14],6,6,1,chrome);
+      tube([8,16,0],[8,30,0],.75,white);
+      tube([8,27,0],[8,30,4],1,metal,18,5);
+      tube([-12,15,0],[-12,33,0],.42,white);
+      stack([[21,0],[21,5,white],[25,5,chrome],[25,0,dark]],16);
+    }else if(name==='New Horizons'){
+      center=[-6,0,0];pitch=.67;roll=.25;
+      box([0,-6,0],39,25,31,brass);foil(-17,22,23,8);
+      dish(4,24);
+      power([-20,-5,-1],[-54,-5,-1],6);
+      box([21,-6,0],7,22,18,dark);
+      camera(19,-2,10,6);camera(11,-11,17,3);
+      tube([13,-8,0],[36,-8,0],4,metal,12);
+      box([36,-8,0],3,11,10,black);
+    }else if(name==='Galileo'){
+      // Partially deployed umbrella antenna and atmospheric entry probe.
+      center=[6,0,0];pitch=.35;roll=-.14;
+      stack([[-29,0],[-25,10,brass],[-22,10,white],[-14,4,metal],[-14,12,dark],[0,12,chrome],[1,6,dark],
+        [10,6,metal],[10,4,gold],[33,12,[dark,chrome,black]],[30,0,dark]],24);
+      for(let i=0;i<12;i++)tube(polar(i*pi/6,4,10),polar(i*pi/6,13,35),.32,white,5);
+      tube([0,0,0],[0,40,0],.7,gold);
+      truss([10,-4,0],[64,-4,0],2,9);
+      truss([-10,-6,0],[-37,-6,0],3,4);
+      box([-39,-6,0],12,11,10,metal);
+      camera(-40,-6,4,4);
+      for(const k of [-1,1])power([8*k,-6,7],[22*k,-9,20],3.8);
+      foil(-4,5,12,12);
+    }else if(name.startsWith('Cassini')){
+      center=[5,-3,0];pitch=.48;roll=.22;
+      stack([[-38,0],[-38,4,chrome],[-32,3,dark],[-32,14,black],[-13,15,dark],[-12,16,metal],
+        [-3,16,chrome],[0,12,black],[16,10,gold],[17,0,white]],16);
+      foil(-10,8,16,12);foil(1,15,11,12);dish(16,25);
+      for(let i=0;i<3;i++)power(polar(i*2*pi/3,15,-21),polar(i*2*pi/3,24,-38),4.5);
+      lathe([0,-9,12],Z,[[0,0],[0,15,black],[3,16,white],[6,16,gold],[12,8,brass],[14,0,gold]]);
+      truss([11,1,0],[62,1,0],1.6,9);
+      box([-16,6,2],10,11,11,dark);camera(-16,6,7,4.5);
+      tube([-8,14,0],[-38,31,-10],.37,white);
+    }else{
+      center=[1,-3,0];pitch=.64;roll=.23;
+      stack([[-15,0],[-15,17,dark],[-13,17,metal],[-4,17,[black,dark]],[-3,17,metal],[0,7,black],[3,7,chrome]],10);
+      dish(2,31);
+      truss([12,-9,0],[49,-9,0],3.3,5);
+      box([53,-8,0],9,12,14,chrome);camera(54,-8,6,4.3);
+      truss([-12,-9,0],[-35,-9,0],3.2,3);
+      for(let i=0;i<3;i++)power([-35-i*8,-9,0],[-43-i*8,-9,0],3.8);
+      truss([0,-10,-8],[-28,-42,-54],1.8,11);
+      for(const i of [-1,1])tube([0,-10,0],[i*41,-55,20],.34,white,5,.18);
+      lathe([0,-9,16],Z,[[0,0],[0,4.6,metal],[1,4.6,gold],[1,3.9,cream],[1,0,brass]]);
+    }
+    let extent=0;
+    for(const v of vertices){
+      for(let j=0;j<3;j++)v[j]-=center[j];
+      extent=Math.max(extent,Math.hypot(...v));
+    }
+    return {name,vertices,faces,extent,yaw,pitch,roll,canvas:document.createElement('canvas')};
+  }
+  // Orthographic, double-sided triangle rasterization with a per-pixel depth
+  // buffer. Even thin antennae can pass in front of or behind the reflector.
+  function exhibitCraft(ctx,x,y,r,name,yaw,pitch){
+    if(showcase?.name!==name)showcase=makeExhibit(name);
+    const m=showcase,n=clamp(Math.ceil(r*3),300,1100);
+    const canvas=m.canvas;
+    if(canvas.width!==n||!m.image){
+      canvas.width=canvas.height=n;
+      m.image=canvas.getContext('2d').createImageData(n,n);
+      m.depth=new Float32Array(n*n);
+    }
+    const {depth,image}=m,data=image.data;
+    data.fill(0);depth.fill(-Infinity);
+    const ca=Math.cos(yaw+m.yaw),sa=Math.sin(yaw+m.yaw),cb=Math.cos(pitch+m.pitch),sb=Math.sin(pitch+m.pitch);
+    const cr=Math.cos(m.roll),sr=Math.sin(m.roll),scale=n*.495/m.extent;
+    const pts=m.vertices.map(([u,v,w])=>{
+      const a=u*ca+w*sa,b=w*ca-u*sa,c=v*cb-b*sb;
+      return [n/2+(cr*a+sr*c)*scale,n/2+(sr*a-cr*c)*scale,(v*sb+b*cb)*scale];
+    });
+    for(const [ia,ib,ic,color] of m.faces){
+      const [x0,y0,z0]=pts[ia],[x1,y1,z1]=pts[ib],[x2,y2,z2]=pts[ic];
+      const a=x1-x0,b=y1-y0,c=z1-z0,d=x2-x0,e=y2-y0,f=z2-z0;
+      const nx=b*f-c*e,ny=c*d-a*f,nz=a*e-b*d;
+      if(Math.abs(nz)<.00001)continue;
+      const inv=Math.sign(nz)/Math.hypot(nx,ny,nz);
+      const light=Math.max(0,(-nx*.42-ny*.65+nz*.63)*inv);
+      const sheen=Math.pow(Math.max(0,(-nx*.23-ny*.36+nz*.9)*inv),18)*118;
+      const rim=62*(1-nz*inv)**3,lum=.33+.83*light;
+      const red=(color>>16)*lum+sheen+rim*.32,green=((color>>8)&255)*lum+sheen+rim*.68,blue=(color&255)*lum+sheen+rim+9;
+      const right=Math.max(x0,x1,x2),bottom=Math.max(y0,y1,y2),left=Math.ceil(Math.min(x0,x1,x2));
+      for(let j=Math.ceil(Math.min(y0,y1,y2));j<=bottom;j++)for(let i=left;i<=right;i++){
+        const l=((i-x0)*e-(j-y0)*d)/nz;
+        if(l<0||l>1)continue;
+        const q=((j-y0)*a-(i-x0)*b)/nz;
+        if(q<0||l+q>1)continue;
+        const k=j*n+i,z=z0+l*c+q*f;
+        if(z<depth[k])continue;
+        depth[k]=z;data[4*k]=red;data[4*k+1]=green;data[4*k+2]=blue;data[4*k+3]=255;
+      }
+    }
+    canvas.getContext('2d').putImageData(image,0,0);
+    ctx.drawImage(canvas,x-r,y-r,2*r,2*r);
   }
   function spacecraft(ctx,x,y,name,yaw,pitch){
     const shapes=[],a=yaw+.65,b=pitch+.44;
@@ -9171,108 +9615,654 @@ function workshopRoutes(root) {
     ctx.scale(dpr,dpr);
     return {ctx,w,h};
   }
-  function sun(ctx,x,y,r){
-    const g=ctx.createRadialGradient(x,y,0,x,y,r*3.1);
-    for(const [t,c] of [[0,'#fffce3'],[.29,'#fff3a4'],[.33,'#ffb038fa'],[.41,'#ff80178c'],[.69,'#f347191d'],[1,'#f3471900']])g.addColorStop(t,c);
-    ctx.fillStyle=g;ctx.fillRect(x-3.1*r,y-3.1*r,r*6.2,r*6.2);
-    const rng=randomStream(46);
-    for(let i=0;i<700;i++){
-      const a=tau*rng(),s=r*Math.sqrt(rng()),u=Math.cos(a),v=Math.sin(a);
-      ctx.fillStyle=i%3?'#ff812b38':'#fffbe7b3';
-      ctx.beginPath();ctx.arc(x+u*s,y+v*s,r*(.01+.05*rng()),0,tau);ctx.fill();
-      if(i%3===0){
-        ctx.strokeStyle='#ffba5a44';ctx.beginPath();ctx.moveTo(x+r*u,y+r*v);
-        ctx.quadraticCurveTo(x+r*1.35*u,y+r*1.35*v,x+r*Math.cos(a+.19),y+r*Math.sin(a+.19));ctx.stroke();
+  function planet(ctx,name,x,y,r,yaw,pitch){
+    if(name==='Sun'){
+      const glow=ctx.createRadialGradient(x,y,0,x,y,3*r);
+      for(const [t,c] of [[0,'#fff6c9'],[.31,'#ffdf7d'],[.345,'#ffa941'],[.41,'#ff771c7c'],[.65,'#fe481829'],[1,'#80121700']])glow.addColorStop(t,c);
+      ctx.fillStyle=glow;ctx.fillRect(x-r*3,y-r*3,r*6,r*6);
+      const random=randomStream(44);
+      for(let i=0;i<260;i++){
+        const a=random()*tau+ yaw*.2,t=a+.12*random(),s=r*(1+random()**4*.36);
+        ctx.beginPath();ctx.moveTo(x+r*Math.cos(a),y+r*Math.sin(a));
+        ctx.quadraticCurveTo(x+s*Math.cos(a),y+s*Math.sin(a),x+r*Math.cos(t),y+r*Math.sin(t));
+        ctx.strokeStyle='#ffbc544c';ctx.stroke();
       }
     }
-  }
-  function planet(ctx,name,x,y,r,yaw,pitch){
-    if(name==='Sun'){sun(ctx,x,y,r);return;}
-    function rings(start){
+    const tilt=Math.sin(pitch+.29);
+    function rings(front){
       ctx.save();ctx.translate(x,y);ctx.rotate(-.38);
-      for(let j=0;j<62;j++){
-        const a=r*(1.2+j*.015);
-        if(j===40||j===41||j===42||j===54)continue;
-        ctx.strokeStyle=['#9d8466','#eed5ac','#ffe3b2','#d1aa84','#7a624d'][Math.floor(j/13)];
-        ctx.globalAlpha=.65+.35*Math.sin(.77*j)**2;ctx.lineWidth=Math.max(.8,r*.017);
-        ctx.beginPath();ctx.ellipse(0,0,a,a*(.22+.21*Math.sin(pitch)),0,start,start+Math.PI);ctx.stroke();
+      const start=front===(tilt>=0)?0:Math.PI;
+      for(let j=0;j<100;j++){
+        const a=r*(1.2+j*.0094);
+        if(j>=67&&j<72||j===91)continue;
+        ctx.strokeStyle=['#9d8466','#eed5ac','#ffe3b2','#d1aa84','#89745b'][Math.floor(j/20)];
+        ctx.globalAlpha=.59+.41*Math.sin(.77*j)**2;ctx.lineWidth=Math.max(.65,r*.011);
+        ctx.beginPath();ctx.ellipse(0,0,a,a*Math.abs(tilt),0,start,start+Math.PI);ctx.stroke();
       }
       ctx.restore();
     }
-    if(name==='Saturn')rings(Math.PI);
-    drawWorld(ctx,name,x,y,r,Math.sin(yaw),Math.cos(yaw),Math.sin(pitch),Math.cos(pitch));
-    if(name==='Saturn')rings(0);
+    if(name==='Saturn')rings(false);
+    ctx.save();ctx.translate(x,y);
+    if(name==='Saturn')ctx.rotate(-.38);
+    if(name==='Uranus')ctx.rotate(1.7);
+    drawWorld(ctx,name,0,0,r,Math.sin(yaw),Math.cos(yaw),Math.sin(pitch),Math.cos(pitch));
+    ctx.restore();
+    if(name==='Saturn')rings(true);
   }
-  // Earth days per orbit. Initial phases are composed for readability.
-  const periods=[Infinity,87.97,224.7,365.26,687,4332.6,10759,30687,60190];
-  let running=false,days=0,lastTick=0;
+  // JPL approximate planetary elements, Table 1 (1800–2050), J2000 ecliptic.
+  // https://ssd.jpl.nasa.gov/planets/approx_pos.html
+  // a, e, inclination, mean longitude, longitude of perihelion, node, then rates per Julian century.
+  const elements=[
+    [0.38709927, 0.20563593, 7.00497902, 252.2503235, 77.45779628, 48.33076593, 3.7e-07, 1.906e-05, -0.00594749, 149472.67411175, 0.16047689, -0.12534081],
+    [0.72333566, 0.00677672, 3.39467605, 181.9790995, 131.60246718, 76.67984255, 3.9e-06, -4.107e-05, -0.0007889, 58517.81538729, 0.00268329, -0.27769418],
+    [1.00000261, 0.01671123, -1.531e-05, 100.46457166, 102.93768193, 0.0, 5.62e-06, -4.392e-05, -0.01294668, 35999.37244981, 0.32327364, 0.0],
+    [1.52371034, 0.0933941, 1.84969142, -4.55343205, -23.94362959, 49.55953891, 1.847e-05, 7.882e-05, -0.00813131, 19140.30268499, 0.44441088, -0.29257343],
+    [5.202887, 0.04838624, 1.30439695, 34.39644051, 14.72847983, 100.47390909, -0.00011607, -0.00013253, -0.00183714, 3034.74612775, 0.21252668, 0.20469106],
+    [9.53667594, 0.05386179, 2.48599187, 49.95424423, 92.59887831, 113.66242448, -0.0012506, -0.00050991, 0.00193609, 1222.49362201, -0.41897216, -0.28867794],
+    [19.18916464, 0.04725744, 0.77263783, 313.23810451, 170.9542763, 74.01692503, -0.00196176, -4.397e-05, -0.00242939, 428.48202785, 0.40805281, 0.04240589],
+    [30.06992276, 0.00859048, 1.77004347, -55.12002969, 44.96476227, 131.78422574, 0.00026291, 5.105e-05, 0.00035372, 218.45945325, -0.32241464, -0.00508664],
+  ];
+  // NASA/JPL Horizons VECTORS, Sun center 500@10, AU-D, geometric ecliptic J2000.
+  // 12-hour samples integrated before thinning for display. Per point:
+  // days from JD 2451545, x/y/z in AU, cumulative heliocentric path in km.
+  const tracks={
+    // -32 1977-08-20 15:33_1989-08-25 23:59
+    4:[
+      [-8168.8521,0.856207,-0.538974,-8e-06,0],[-8142.8521,1.031565,0.013069,0.047369,87349233],[-8116.8521,1.026955,0.566572,0.0867,170654867],[-8090.8521,0.895563,1.055544,0.11575,246675904],
+      [-8064.8521,0.695172,1.467289,0.136175,315324590],[-8038.8521,0.461266,1.811296,0.150247,377633978],[-8012.8521,0.212659,2.100159,0.159715,434690119],[-7986.8521,-0.040795,2.344543,0.165782,487384596],
+      [-7960.8521,-0.293812,2.552674,0.169275,536409970],[-7934.8521,-0.543494,2.730801,0.17077,582301501],[-7908.8521,-0.788229,2.883701,0.17068,625477445],[-7882.8521,-1.02713,3.015083,0.169309,666269786],
+      [-7856.8521,-1.259725,3.127872,0.166887,704946324],[-7830.8521,-1.485789,3.224414,0.163589,741726456],[-7804.8521,-1.705247,3.306618,0.159555,776792615],[-7778.8521,-1.918113,3.376064,0.154894,810298424],
+      [-7752.8521,-2.124453,3.434071,0.149695,842374693],[-7726.8521,-2.324367,3.481758,0.144032,873134066],[-7700.8521,-2.517969,3.52009,0.137962,902674486],[-7674.8521,-2.705383,3.549907,0.131536,931081836],
+      [-7648.8521,-2.886738,3.571957,0.124792,958432073],[-7622.8521,-3.062163,3.586925,0.117761,984793009],[-7596.8521,-3.231789,3.595465,0.110465,1010225573],[-7570.8521,-3.395753,3.598251,0.102914,1034784817],
+      [-7544.8521,-3.554208,3.596099,0.095095,1058521153],[-7518.8521,-3.707377,3.590347,0.086938,1081483887],[-7492.8521,-3.856014,3.585306,0.078093,1103773666],[-7466.8521,-4.08739,3.517395,0.080821,1141735548],
+      [-7440.8521,-4.339765,3.353672,0.094587,1186788821],[-7414.8521,-4.581342,3.186515,0.107818,1230781823],[-7388.8521,-4.815741,3.015968,0.120772,1274191213],[-7362.8521,-5.043905,2.842286,0.133516,1317131175],
+      [-7336.8521,-5.266265,2.665769,0.146073,1359644988],[-7310.8521,-5.483093,2.486722,0.158454,1401752942],[-7284.8521,-5.694601,2.30544,0.170666,1443466313],[-7258.8521,-5.900974,2.122201,0.182713,1484792639],
+      [-7232.8521,-6.102389,1.937263,0.194599,1525737909],[-7206.8521,-6.299015,1.750866,0.206324,1566307540],[-7180.8521,-6.491021,1.563229,0.217893,1606507024],[-7154.8521,-6.678572,1.374552,0.229309,1646342178],
+      [-7128.8521,-6.861833,1.185016,0.240574,1685819158],[-7102.8521,-7.040969,0.994786,0.251691,1724944538],[-7076.8521,-7.216137,0.804006,0.262664,1763725296],[-7050.8521,-7.387494,0.612809,0.273497,1802168659],
+      [-7024.8521,-7.55519,0.421311,0.284193,1840281982],[-6998.8521,-7.719372,0.229617,0.294756,1878072780],[-6972.8521,-7.880183,0.037819,0.305189,1915548672],[-6946.8521,-8.03776,-0.153998,0.315496,1952717298],
+      [-6920.8521,-8.192236,-0.34576,0.325681,1989586478],[-6894.8521,-8.343744,-0.537405,0.335747,2026164277],[-6868.8521,-8.492412,-0.728875,0.345699,2062459023],[-6842.8521,-8.638366,-0.920123,0.355541,2098479488],
+      [-6816.8521,-8.781739,-1.111112,0.365276,2134235352],[-6790.8521,-8.92267,-1.301813,0.374911,2169738118],[-6764.8521,-9.061334,-1.492214,0.384452,2205003795],[-6738.8521,-9.198025,-1.682347,0.393912,2240063522],
+      [-6712.8521,-9.33381,-1.872501,0.403341,2275046711],[-6686.8521,-9.360644,-2.138743,0.40377,2318272390],[-6660.8521,-9.303877,-2.439635,0.398092,2364087223],[-6634.8521,-9.245104,-2.739123,0.392384,2409752663],
+      [-6608.8521,-9.184324,-3.037665,0.386603,2455338440],[-6582.8521,-9.121537,-3.335365,0.380744,2500862037],[-6556.8521,-9.056769,-3.632233,0.374805,2546326294],[-6530.8521,-8.990053,-3.928248,0.368789,2591729303],
+      [-6504.8521,-8.92143,-4.223379,0.362696,2637067172],[-6478.8521,-8.850947,-4.517588,0.356529,2682335193],[-6452.8521,-8.778653,-4.810842,0.350291,2727528468],[-6426.8521,-8.704603,-5.103107,0.343983,2772642178],
+      [-6400.8521,-8.628852,-5.394353,0.337608,2817671682],[-6374.8521,-8.551457,-5.684552,0.331171,2862612690],[-6348.8521,-8.472476,-5.973682,0.324672,2907461292],[-6322.8521,-8.391967,-6.261722,0.318115,2952213825],
+      [-6296.8521,-8.309988,-6.548655,0.311503,2996866937],[-6270.8521,-8.226598,-6.834466,0.304839,3041417636],[-6244.8521,-8.141856,-7.119145,0.298124,3085863243],[-6218.8521,-8.05582,-7.402684,0.291363,3130201409],
+      [-6192.8521,-7.968547,-7.685079,0.284557,3174430217],[-6166.8521,-7.880093,-7.966327,0.27771,3218548149],[-6140.8521,-7.790512,-8.246431,0.270823,3262553949],[-6114.8521,-7.699858,-8.525394,0.263899,3306446664],
+      [-6088.8521,-7.608182,-8.80322,0.25694,3350225614],[-6062.8521,-7.515532,-9.079917,0.249949,3393890253],[-6036.8521,-7.421958,-9.355492,0.242927,3437440216],[-6010.8521,-7.327507,-9.629955,0.235877,3480875405],
+      [-5984.8521,-7.232225,-9.903319,0.2288,3524195976],[-5958.8521,-7.136154,-10.175596,0.221699,3567402283],[-5932.8521,-7.039338,-10.446801,0.214574,3610494956],[-5906.8521,-6.941814,-10.716951,0.207428,3653474855],
+      [-5880.8521,-6.843621,-10.986062,0.200262,3696342887],[-5854.8521,-6.744794,-11.25415,0.193078,3739100028],[-5828.8521,-6.645365,-11.521231,0.185877,3781747331],[-5802.8521,-6.545368,-11.787323,0.17866,3824285845],
+      [-5776.8521,-6.444834,-12.052441,0.171428,3866716652],[-5750.8521,-6.343793,-12.316604,0.164183,3909040981],[-5724.8521,-6.242273,-12.579831,0.156926,3951260193],[-5698.8521,-6.140302,-12.842138,0.149658,3993375684],
+      [-5672.8521,-6.037905,-13.103545,0.142379,4035388935],[-5646.8521,-5.935105,-13.36407,0.135091,4077301495],[-5620.8521,-5.831924,-13.62373,0.127795,4119114828],[-5594.8521,-5.728385,-13.882543,0.120491,4160830361],
+      [-5568.8521,-5.624509,-14.140527,0.113179,4202449575],[-5542.8521,-5.520314,-14.397698,0.105862,4243973987],[-5516.8521,-5.41582,-14.654082,0.098538,4285406273],[-5490.8521,-5.311044,-14.909702,0.091209,4326748783],
+      [-5464.8521,-5.206003,-15.164563,0.083876,4368001354],[-5438.8521,-5.100711,-15.418682,0.076539,4409165594],[-5412.8521,-4.995183,-15.672073,0.069198,4450243054],[-5386.8521,-4.889431,-15.924754,0.061855,4491235249],
+      [-5360.8521,-4.78347,-16.176738,0.054508,4532143578],[-5334.8521,-4.677311,-16.42804,0.04716,4572969396],[-5308.8521,-4.570968,-16.678675,0.03981,4613714143],[-5282.8521,-4.464453,-16.928659,0.032458,4654379346],
+      [-5256.8521,-4.357776,-17.178007,0.025106,4694966551],[-5230.8521,-4.250949,-17.426735,0.017753,4735477413],[-5204.8521,-4.143979,-17.674859,0.010399,4775913709],[-5178.8521,-4.036875,-17.922395,0.003044,4816277272],
+      [-5152.8521,-3.929644,-18.169363,-0.00431,4856570320],[-5126.8521,-3.822296,-18.415791,-0.011666,4896796544],[-5100.8521,-3.714833,-18.661779,-0.019023,4936969246],[-5074.8521,-3.558592,-18.897344,-0.016492,4979711445],
+      [-5048.8521,-3.366707,-19.122317,-0.00663,5023970674],[-5022.8521,-3.174778,-19.346756,0.003229,5068173441],[-4996.8521,-2.982783,-19.570651,0.013087,5112320808],[-4970.8521,-2.790723,-19.794023,0.022943,5156415285],
+      [-4944.8521,-2.598602,-20.016888,0.032799,5200458139],[-4918.8521,-2.406427,-20.239256,0.042654,5244450142],[-4892.8521,-2.214202,-20.461138,0.052509,5288391845],[-4866.8521,-2.021936,-20.682542,0.062362,5332283785],
+      [-4840.8521,-1.829634,-20.903479,0.072213,5376126553],[-4814.8521,-1.637301,-21.123959,0.082064,5419920735],[-4788.8521,-1.444944,-21.343992,0.091913,5463666993],[-4762.8521,-1.252565,-21.563587,0.10176,5507366063],
+      [-4736.8521,-1.060169,-21.782752,0.111606,5551018584],[-4710.8521,-0.86776,-22.001496,0.121449,5594625112],[-4684.8521,-0.67534,-22.219827,0.131291,5638186171],[-4658.8521,-0.482871,-22.437838,0.141133,5681716375],
+      [-4632.8521,-0.290381,-22.655487,0.150975,5725208057],[-4606.8521,-0.097894,-22.872746,0.160815,5768655667],[-4580.8521,0.094586,-23.089621,0.170652,5812059821],[-4554.8521,0.287057,-23.306122,0.180487,5855421110],
+      [-4528.8521,0.479516,-23.522256,0.19032,5898740154],[-4502.8521,0.67196,-23.738029,0.200149,5942017593],[-4476.8521,0.864387,-23.95345,0.209976,5985253972],[-4450.8521,1.056795,-24.168524,0.2198,6028449766],
+      [-4424.8521,1.249181,-24.383259,0.229621,6071605496],[-4398.8521,1.441543,-24.597661,0.239439,6114721728],[-4372.8521,1.633878,-24.811736,0.249254,6157799025],[-4346.8521,1.826184,-25.025493,0.259067,6200838015],
+      [-4320.8521,2.018462,-25.238938,0.268876,6243839390],[-4294.8521,2.210709,-25.452077,0.278682,6286803736],[-4268.8521,2.402925,-25.664914,0.288485,6329731562],[-4242.8521,2.595109,-25.877456,0.298285,6372623348],
+      [-4216.8521,2.787259,-26.089708,0.308082,6415479505],[-4190.8521,2.979374,-26.301673,0.317876,6458300413],[-4164.8521,3.171451,-26.51336,0.327666,6501086541],[-4138.8521,3.363488,-26.724772,0.337454,6543838468],
+      [-4112.8521,3.555486,-26.935917,0.347238,6586556767],[-4086.8521,3.747444,-27.146801,0.357019,6629242058],[-4060.8521,3.939361,-27.357428,0.366797,6671894997],[-4034.8521,4.131239,-27.567804,0.376571,6714516124],
+      [-4008.8521,4.323075,-27.777933,0.386339,6757105658],[-3982.8521,4.51487,-27.987819,0.396104,6799664319],[-3956.8521,4.706624,-28.197467,0.405866,6842192612],[-3930.8521,4.898337,-28.406883,0.415625,6884691056],
+      [-3904.8521,5.090008,-28.616073,0.425381,6927160312],[-3878.8521,5.281639,-28.825042,0.435134,6969601256],[-3852.8521,5.473232,-29.0338,0.444884,7012015008],[-3826.8521,5.664792,-29.242359,0.454632,7054403566],
+      [-3800.8521,5.85634,-29.450767,0.464379,7096774188],[-3780.8521,6.001828,-29.611423,0.468045,7129464687],
+    ],
+    // -31 1977-09-05 14:00_1980-11-12 23:59
+    5:[
+      [-8152.9167,0.965085,-0.291328,-9e-06,0],[-8146.4167,1.003246,-0.147115,0.0027,22326490],[-8139.9167,1.029387,-0.001241,0.005363,44506062],[-8133.4167,1.043771,0.144662,0.007964,66447631],
+      [-8126.9167,1.047026,0.289041,0.010481,88060053],[-8120.4167,1.040081,0.430626,0.012895,109273598],[-8113.9167,1.024026,0.568462,0.015197,130039426],[-8107.4167,1.0,0.701897,0.017381,150327617],
+      [-8100.9167,0.969114,0.830538,0.019446,170123891],[-8094.4167,0.932392,0.954199,0.021394,189426020],[-8087.9167,0.890754,1.072847,0.02323,208240505],[-8081.4167,0.845,1.186556,0.024959,226579803],
+      [-8074.9167,0.795821,1.295472,0.026587,244460159],[-8068.4167,0.743804,1.399783,0.02812,261900004],[-8061.9167,0.689448,1.499704,0.029565,278918797],[-8055.4167,0.633169,1.595458,0.030928,295536239],
+      [-8048.9167,0.575322,1.687269,0.032215,311771746],[-8042.4167,0.516201,1.775359,0.03343,327644108],[-8035.9167,0.456056,1.859938,0.034579,343171294],[-8029.4167,0.395097,1.941207,0.035667,358370342],
+      [-8022.9167,0.3335,2.019356,0.036697,373257314],[-8016.4167,0.271415,2.094561,0.037673,387847293],[-8009.9167,0.208968,2.166988,0.0386,402154402],[-8003.4167,0.146267,2.23679,0.03948,416191849],
+      [-7996.9167,0.083401,2.304111,0.040316,429971970],[-7990.4167,0.02045,2.369083,0.041111,443506287],[-7983.9167,-0.042522,2.431829,0.041867,456805560],[-7977.4167,-0.105458,2.492463,0.042587,469879840],
+      [-7970.9167,-0.168309,2.551091,0.043272,482738524],[-7964.4167,-0.231036,2.607812,0.043925,495390401],[-7957.9167,-0.293603,2.662718,0.044548,507843700],[-7951.4167,-0.35598,2.715894,0.045141,520106132],
+      [-7944.9167,-0.41814,2.767419,0.045707,532184932],[-7938.4167,-0.480063,2.817368,0.046247,544086896],[-7931.9167,-0.54173,2.86581,0.046762,555818415],[-7925.4167,-0.603124,2.91281,0.047253,567385502],
+      [-7918.9167,-0.664233,2.958429,0.047722,578793825],[-7912.4167,-0.725044,3.002723,0.048169,590048729],[-7905.9167,-0.785548,3.045745,0.048596,601155263],[-7899.4167,-0.845737,3.087547,0.049004,612118199],
+      [-7892.9167,-0.905605,3.128175,0.049392,622942056],[-7886.4167,-0.965146,3.167673,0.049763,633631112],[-7879.9167,-1.024355,3.206084,0.050117,644189427],[-7873.4167,-1.083229,3.243446,0.050453,654620854],
+      [-7866.9167,-1.141765,3.279798,0.050775,664929054],[-7860.4167,-1.19996,3.315175,0.05108,675117510],[-7853.9167,-1.257815,3.349609,0.051372,685189538],[-7847.4167,-1.315326,3.383134,0.051649,695148303],
+      [-7840.9167,-1.372495,3.415778,0.051912,704996822],[-7834.4167,-1.429321,3.447571,0.052162,714737979],[-7827.9167,-1.485803,3.47854,0.0524,724374527],[-7821.4167,-1.541944,3.508711,0.052625,733909103],
+      [-7814.9167,-1.597743,3.538108,0.052839,743344230],[-7808.4167,-1.653202,3.566756,0.053041,752682328],[-7801.9167,-1.708322,3.594675,0.053232,761925718],[-7795.4167,-1.763105,3.621889,0.053413,771076628],
+      [-7788.9167,-1.817551,3.648418,0.053583,780137200],[-7782.4167,-1.871664,3.674281,0.053742,789109495],[-7775.9167,-1.925445,3.699498,0.053892,797995494],[-7769.4167,-1.978895,3.724086,0.054033,806797112],
+      [-7762.9167,-2.032018,3.748064,0.054164,815516196],[-7756.4167,-2.084814,3.771448,0.054287,824154534],[-7749.9167,-2.137287,3.794255,0.0544,832713858],[-7743.4167,-2.189439,3.816502,0.054505,841195845],
+      [-7736.9167,-2.241272,3.838202,0.054602,849602129],[-7730.4167,-2.292789,3.859372,0.05469,857934298],[-7723.9167,-2.343992,3.880026,0.05477,866193905],[-7717.4167,-2.394884,3.90018,0.054843,874382475],
+      [-7710.9167,-2.445467,3.919847,0.054908,882501506],[-7704.4167,-2.495745,3.939043,0.054965,890552483],[-7697.9167,-2.54572,3.957781,0.055015,898536886],[-7691.4167,-2.595395,3.976077,0.055057,906456201],
+      [-7684.9167,-2.644773,3.993947,0.055092,914311942],[-7678.4167,-2.693858,4.011407,0.05512,922105673],[-7671.9167,-2.742653,4.028475,0.05514,929839045],[-7665.4167,-2.791163,4.045171,0.055153,937513847],
+      [-7658.9167,-2.839393,4.061519,0.055158,945132084],[-7652.4167,-2.887347,4.077548,0.055155,952696117],[-7645.9167,-2.935035,4.093294,0.055143,960208892],[-7639.4167,-2.982465,4.108809,0.055122,967674397],
+      [-7632.9167,-3.029655,4.124173,0.05509,975098612],[-7626.4167,-3.076633,4.139519,0.055044,982491848],[-7619.9167,-3.12346,4.155127,0.054979,989875959],[-7613.4167,-3.170333,4.171787,0.054878,997318257],
+      [-7606.9167,-3.223608,4.196651,0.054877,1006131188],[-7600.4167,-3.314723,4.156274,0.059477,1021094855],[-7593.9167,-3.396041,4.115044,0.063501,1034747544],[-7587.4167,-3.4757,4.073803,0.067423,1048179514],
+      [-7580.9167,-3.554456,4.032393,0.071297,1061503287],[-7574.4167,-3.63257,3.990756,0.07514,1074757816],[-7567.9167,-3.710292,3.94884,0.078961,1087980343],[-7561.4167,-3.787666,3.906638,0.082764,1101177427],
+      [-7554.9167,-3.864624,3.864168,0.086553,1114339116],[-7548.4167,-3.941191,3.82143,0.090328,1127469130],[-7541.9167,-4.017385,3.778425,0.094091,1140569920],[-7535.4167,-4.093217,3.735156,0.097843,1153643148],
+      [-7528.9167,-4.168698,3.691628,0.101584,1166689961],[-7522.4167,-4.243834,3.647846,0.105314,1179711157],[-7515.9167,-4.318629,3.603814,0.109034,1192707296],[-7509.4167,-4.393089,3.559538,0.112744,1205678764],
+      [-7502.9167,-4.467217,3.515024,0.116445,1218625824],[-7496.4167,-4.541017,3.470278,0.120136,1231548653],[-7489.9167,-4.61449,3.425306,0.123817,1244447366],[-7483.4167,-4.687639,3.380114,0.127488,1257322027],
+      [-7476.9167,-4.760467,3.334708,0.131151,1270172672],[-7470.4167,-4.832976,3.289095,0.134803,1282999309],[-7463.9167,-4.905168,3.24328,0.138446,1295801932],[-7457.4167,-4.977045,3.197269,0.14208,1308580525],
+      [-7450.9167,-5.048609,3.151069,0.145704,1321335063],[-7444.4167,-5.119863,3.104684,0.149319,1334065523],[-7437.9167,-5.190808,3.058122,0.152925,1346771880],[-7431.4167,-5.261447,3.011388,0.156521,1359454109],
+      [-7424.9167,-5.331782,2.964487,0.160107,1372112190],[-7418.4167,-5.401815,2.917425,0.163684,1384746106],[-7411.9167,-5.471548,2.870208,0.167252,1397355846],[-7405.4167,-5.540984,2.822841,0.170811,1409941406],
+      [-7398.9167,-5.610126,2.775328,0.17436,1422502793],[-7392.4167,-5.678975,2.727676,0.177899,1435040016],[-7385.9167,-5.747534,2.679889,0.18143,1447553097],[-7379.4167,-5.815806,2.631973,0.184951,1460042062],
+      [-7372.9167,-5.883794,2.583931,0.188463,1472506947],[-7366.4167,-5.951499,2.535768,0.191966,1484947795],[-7359.9167,-6.018926,2.48749,0.195459,1497364656],[-7353.4167,-6.086075,2.439101,0.198944,1509757589],
+      [-7346.9167,-6.152951,2.390604,0.202419,1522126659],[-7340.4167,-6.219555,2.342005,0.205885,1534471939],[-7333.9167,-6.285891,2.293306,0.209342,1546793504],[-7327.4167,-6.351961,2.244513,0.212791,1559091437],
+      [-7320.9167,-6.417768,2.195629,0.21623,1571365828],[-7314.4167,-6.483315,2.146658,0.21966,1583616773],[-7307.9167,-6.548604,2.097603,0.223082,1595844373],[-7301.4167,-6.61364,2.048468,0.226495,1608048736],
+      [-7294.9167,-6.678423,1.999256,0.229899,1620229973],[-7288.4167,-6.742958,1.949971,0.233295,1632388202],[-7281.9167,-6.807247,1.900616,0.236682,1644523542],[-7275.4167,-6.871292,1.851195,0.24006,1656636120],
+      [-7268.9167,-6.935097,1.801709,0.24343,1668726065],[-7262.4167,-6.998665,1.752163,0.246791,1680793510],[-7255.9167,-7.061998,1.702558,0.250145,1692838591],[-7249.4167,-7.125099,1.652899,0.25349,1704861447],
+      [-7242.9167,-7.18797,1.603186,0.256826,1716862217],[-7236.4167,-7.250615,1.553424,0.260155,1728841044],[-7229.9167,-7.313036,1.503614,0.263475,1740798075],[-7223.4167,-7.375237,1.45376,0.266788,1752733460],
+      [-7216.9167,-7.437219,1.403862,0.270092,1764647352],[-7210.4167,-7.498985,1.353925,0.273389,1776539905],[-7203.9167,-7.560539,1.303949,0.276678,1788411276],[-7197.4167,-7.621882,1.253937,0.279959,1800261627],
+      [-7190.9167,-7.683018,1.203891,0.283233,1812091118],[-7184.4167,-7.743949,1.153813,0.286499,1823899914],[-7177.9167,-7.804678,1.103706,0.289757,1835688183],[-7171.4167,-7.865207,1.05357,0.293008,1847456094],
+      [-7164.9167,-7.92554,1.003407,0.296252,1859203818],[-7158.4167,-7.985677,0.953221,0.299488,1870931527],[-7151.9167,-8.045623,0.903011,0.302717,1882639393],[-7145.4167,-8.10538,0.852779,0.305939,1894327595],
+      [-7138.9167,-8.16495,0.802528,0.309154,1905996311],[-7132.4167,-8.224335,0.752259,0.312362,1917645726],[-7125.9167,-8.283539,0.701972,0.315563,1929276026],[-7119.4167,-8.342564,0.65167,0.318757,1940887402],
+      [-7112.9167,-8.401413,0.601354,0.321945,1952480049],[-7106.4167,-8.460087,0.551024,0.325126,1964054166],[-7099.9167,-8.51859,0.500683,0.3283,1975609960],[-7093.4167,-8.576924,0.450331,0.331468,1987147646],
+      [-7086.9167,-8.635092,0.399969,0.334629,1998667448],[-7080.4167,-8.693096,0.349599,0.337784,2010169600],[-7073.9167,-8.750939,0.299221,0.340933,2021654355],[-7067.4167,-8.808625,0.248835,0.344076,2033121981],
+      [-7060.9167,-8.866156,0.198444,0.347212,2044572777],[-7054.4167,-8.923536,0.148047,0.350343,2056007082],[-7047.9167,-8.980768,0.097645,0.353468,2067425288],[-7041.4167,-9.037856,0.047237,0.356588,2078827872],
+      [-7034.9167,-9.094807,-0.003174,0.359702,2090215436],[-7028.4167,-9.151626,-0.053591,0.362811,2101588779],[-7021.9167,-9.208323,-0.104015,0.365916,2112949048],[-7015.4167,-9.264912,-0.154446,0.369017,2124298029],
+      [-7008.9167,-9.321415,-0.204891,0.372115,2135638860],[-7002.4167,-9.377883,-0.255362,0.375213,2146978126],[-6995.9167,-9.434451,-0.305892,0.378321,2158334759],[-6989.4167,-9.492196,-0.356791,0.381559,2169860496],
+      [-6988.9167,-9.497087,-0.360893,0.381922,2170816889],
+    ],
+    // -77 1989-10-19 01:30_1996-12-19 23:59
+    6:[
+      [-3726.4375,0.89682,0.433205,0.000167,0],[-3721.4375,0.861673,0.501145,0.006287,11484785],[-3716.4375,0.819845,0.565642,0.012102,23022103],[-3711.4375,0.771854,0.625934,0.017802,34586106],
+      [-3710.9375,0.766729,0.631713,0.018365,35744647],[-3706.4375,0.718038,0.681524,0.023358,46194969],[-3701.4375,0.658733,0.731914,0.028729,57869299],[-3696.4375,0.594311,0.776628,0.033869,69630436],
+      [-3695.4375,0.58085,0.784851,0.034867,71994895],[-3691.4375,0.525196,0.815214,0.03874,81499116],[-3686.4375,0.451832,0.847205,0.043295,93496417],[-3681.4375,0.374706,0.87214,0.047487,105643442],
+      [-3679.9375,0.350913,0.878176,0.048667,109319896],[-3676.4375,0.294354,0.889562,0.051268,117961249],[-3671.4375,0.211371,0.899023,0.05459,130470792],[-3666.4375,0.126419,0.900087,0.0574,143192819],
+      [-3664.4375,0.092049,0.898068,0.05837,148345713],[-3661.4375,0.040236,0.89234,0.059647,156147737],[-3656.4375,-0.046354,0.875397,0.061278,169355194],[-3651.4375,-0.13243,0.848917,0.062239,182834541],
+      [-3648.9375,-0.174958,0.83201,0.062453,189681847],[-3646.4375,-0.216963,0.812621,0.06248,196603755],[-3641.4375,-0.298811,0.766313,0.06195,210679220],[-3636.4375,-0.376709,0.709917,0.060603,225075115],
+      [-3633.4375,-0.420982,0.671259,0.059386,233871272],[-3631.4375,-0.449274,0.643504,0.0584,239802648],[-3626.4375,-0.51501,0.567344,0.05531,254869117],[-3621.4375,-0.572334,0.481947,0.051317,270276845],
+      [-3617.9375,-0.606581,0.41709,0.047982,281263638],[-3616.4375,-0.61961,0.388115,0.046418,286022309],[-3611.4375,-0.655831,0.285818,0.041622,302284944],[-3606.4375,-0.683388,0.173639,0.041654,319576810],
+      [-3602.4375,-0.695196,0.081231,0.041056,333519616],[-3601.4375,-0.696669,0.057907,0.040818,337015914],[-3596.4375,-0.694997,-0.059048,0.039107,354527965],[-3591.4375,-0.678298,-0.174723,0.03655,372028205],
+      [-3586.9375,-0.650849,-0.275707,0.033578,387698297],[-3586.4375,-0.647104,-0.286669,0.033211,389432025],[-3581.4375,-0.602488,-0.392683,0.029184,406660550],[-3576.4375,-0.545941,-0.490944,0.024579,423644884],
+      [-3571.4375,-0.479217,-0.580082,0.019515,440328728],[-3566.4375,-0.404178,-0.659191,0.014112,456669296],[-3561.4375,-0.322665,-0.727785,0.008482,472636838],[-3556.4375,-0.236408,-0.785733,0.002727,488213226],
+      [-3555.9375,-0.227583,-0.790946,0.002148,489748955],[-3551.4375,-0.146981,-0.833172,-0.003066,503388303],[-3546.4375,-0.055796,-0.870434,-0.008821,518155280],[-3541.4375,0.036022,-0.897999,-0.014478,532527041],
+      [-3540.4375,0.054372,-0.902396,-0.015594,535354829],[-3536.4375,0.127488,-0.916419,-0.019989,546513919],[-3531.4375,0.217776,-0.926286,-0.025314,560128893],[-3526.4375,0.306206,-0.928207,-0.030422,573387021],
+      [-3524.9375,0.332286,-0.927325,-0.031908,577297299],[-3521.4375,0.392221,-0.922784,-0.03529,586304603],[-3516.4375,0.475346,-0.910609,-0.039911,598895041],[-3511.4375,0.555238,-0.892232,-0.044262,611179305],
+      [-3509.4375,0.586222,-0.883263,-0.045924,616011326],[-3506.4375,0.631605,-0.868179,-0.048332,623175365],[-3501.4375,0.704212,-0.83895,-0.052114,634900794],[-3496.4375,0.772871,-0.805011,-0.055603,646372954],
+      [-3493.9375,0.805672,-0.786415,-0.057237,652019354],[-3491.4375,0.837434,-0.766802,-0.058798,657608871],[-3486.4375,0.897784,-0.72473,-0.061696,668625420],[-3481.4375,0.95383,-0.679181,-0.064299,679438982],
+      [-3478.4375,0.985362,-0.650334,-0.065719,685836402],[-3476.4375,1.005503,-0.630515,-0.066607,690065671],[-3471.4375,1.052748,-0.57907,-0.068622,700521290],[-3466.4375,1.095525,-0.525166,-0.070345,710821357],
+      [-3462.9375,1.122796,-0.486133,-0.071379,717947032],[-3461.4375,1.133807,-0.469105,-0.071779,720981131],[-3456.4375,1.167572,-0.411175,-0.072928,731015637],[-3451.4375,1.196805,-0.351648,-0.073794,740939531],
+      [-3447.4375,1.216925,-0.303054,-0.074286,748808907],[-3446.4375,1.2215,-0.290788,-0.074381,750767545],[-3441.4375,1.241656,-0.228846,-0.074691,760514269],[-3436.4375,1.257271,-0.166066,-0.074728,770194072],
+      [-3431.9375,1.267446,-0.109046,-0.074531,778860474],[-3431.4375,1.26835,-0.102688,-0.074496,779821225],[-3426.4375,1.274898,-0.038942,-0.073997,789409923],[-3421.4375,1.276925,0.024942,-0.073236,798974304],
+      [-3416.4375,1.27444,0.088738,-0.072216,808528467],[-3411.4375,1.267454,0.152221,-0.070941,818086518],[-3406.4375,1.255983,0.215164,-0.069415,827662543],[-3401.4375,1.24004,0.277342,-0.067641,837270681],
+      [-3400.9375,1.238201,0.283508,-0.06745,838233803],[-3396.4375,1.219646,0.338523,-0.065625,846925064],[-3391.4375,1.194821,0.398473,-0.063371,856639946],[-3386.4375,1.165588,0.456953,-0.060882,866429651],
+      [-3385.4375,1.159216,0.468451,-0.060357,868397840],[-3381.4375,1.131978,0.513716,-0.058165,876308618],[-3376.4375,1.094023,0.568506,-0.055225,886291422],[-3371.4375,1.051763,0.621057,-0.052068,896392807],
+      [-3369.9375,1.038252,0.636345,-0.051079,899448574],[-3366.4375,1.005245,0.671092,-0.0487,906627718],[-3361.4375,0.954526,0.71832,-0.045129,917011318],[-3356.4375,0.899675,0.762437,-0.041362,927559009],
+      [-3354.4375,0.876596,0.77914,-0.039803,931827534],[-3351.4375,0.840775,0.803119,-0.037409,938286474],[-3346.4375,0.777925,0.840024,-0.033281,949209695],[-3341.4375,0.711248,0.872792,-0.028988,960344975],
+      [-3338.9375,0.676519,0.887505,-0.026785,965997322],[-3336.4375,0.640891,0.901038,-0.024546,971708945],[-3331.4375,0.567029,0.924352,-0.019971,983318780],[-3326.4375,0.489884,0.942302,-0.01528,995191605],
+      [-3323.4375,0.442128,0.950307,-0.012419,1002448798],[-3321.4375,0.409718,0.954429,-0.010495,1007344909],[-3316.4375,0.326853,0.960246,-0.005639,1019796422],[-3311.4375,0.241675,0.959211,-0.000736,1032564584],
+      [-3307.9375,0.172675,0.957689,-0.004235,1042916758],[-3306.4375,0.141906,0.956484,-0.006593,1047536956],[-3301.4375,0.03872,0.947334,-0.014398,1063081457],[-3296.4375,-0.064793,0.929984,-0.02208,1078828917],
+      [-3292.4375,-0.147223,0.910014,-0.028086,1091550801],[-3291.4375,-0.167711,0.904166,-0.029563,1094745935],[-3286.4375,-0.269032,0.869777,-0.036763,1110793166],[-3281.4375,-0.367721,0.826901,-0.043605,1126927205],
+      [-3276.9375,-0.453447,0.781282,-0.049394,1141483513],[-3276.4375,-0.462758,0.775816,-0.050013,1143101362],[-3271.4375,-0.553181,0.716997,-0.055922,1159267373],[-3266.4375,-0.638137,0.651088,-0.061278,1175377279],
+      [-3261.4375,-0.716919,0.578874,-0.066042,1191385263],[-3256.4375,-0.788989,0.501233,-0.070186,1207249244],[-3251.4375,-0.853987,0.41909,-0.073702,1222932076],[-3246.4375,-0.911724,0.333376,-0.07659,1238402270],
+      [-3245.9375,-0.917096,0.324643,-0.076845,1239936558],[-3241.4375,-0.962168,0.244985,-0.078866,1253634263],[-3236.4375,-1.005417,0.154754,-0.080551,1268608298],[-3231.4375,-1.041672,0.063438,-0.081677,1283310007],
+      [-3230.4375,-1.048107,0.045105,-0.081837,1286216750],[-3226.4375,-1.071213,-0.028294,-0.082275,1297729818],[-3221.4375,-1.094374,-0.119865,-0.082383,1311862277],[-3216.4375,-1.111519,-0.210783,-0.082038,1325705352],
+      [-3214.9375,-1.115546,-0.237868,-0.081852,1329801894],[-3211.4375,-1.123029,-0.300639,-0.081278,1339259811],[-3206.4375,-1.129292,-0.389093,-0.080139,1352528238],[-3201.4375,-1.130685,-0.475871,-0.078657,1365515169],
+      [-3199.4375,-1.129961,-0.510063,-0.077974,1370632498],[-3196.4375,-1.127573,-0.560758,-0.076861,1378226807],[-3191.4375,-1.120307,-0.643582,-0.074782,1390669898],[-3186.4375,-1.109214,-0.724212,-0.072448,1402851801],
+      [-3183.9375,-1.102331,-0.763673,-0.071193,1408847220],[-3181.4375,-1.094606,-0.80255,-0.069884,1414780270],[-3176.4375,-1.076771,-0.878525,-0.067113,1426463272],[-3171.4375,-1.055975,-0.952088,-0.064159,1437908858],
+      [-3168.4375,-1.042182,-0.995055,-0.062305,1444665597],[-3166.4375,-1.032469,-1.023209,-0.061039,1449125066],[-3161.4375,-1.00648,-1.091873,-0.057773,1460119841],[-3156.4375,-0.978222,-1.158076,-0.054376,1470900982],
+      [-3152.9375,-0.957195,-1.202958,-0.051929,1478324755],[-3151.4375,-0.947889,-1.221826,-0.050864,1481476105],[-3146.4375,-0.915661,-1.283136,-0.04725,1491852622],[-3141.4375,-0.881705,-1.342026,-0.043547,1502037720],
+      [-3137.4375,-0.853399,-1.387412,-0.040528,1510052659],[-3136.4375,-0.846174,-1.39852,-0.039766,1512038355],[-3131.4375,-0.80921,-1.452649,-0.035918,1521861251],[-3126.4375,-0.770944,-1.504441,-0.032012,1531512902],
+      [-3121.9375,-0.735492,-1.549085,-0.028455,1540058166],[-3121.4375,-0.731497,-1.553931,-0.028057,1540999583],[-3116.4375,-0.690982,-1.601153,-0.024061,1550327324],[-3111.4375,-0.649502,-1.646142,-0.020032,1559501963],
+      [-3106.4375,-0.607155,-1.688934,-0.015975,1568529134],[-3101.4375,-0.564037,-1.729566,-0.011896,1577413620],[-3096.4375,-0.520228,-1.768071,-0.0078,1586160955],[-3091.4375,-0.475804,-1.804488,-0.003695,1594776571],
+      [-3090.9375,-0.471331,-1.808016,-0.003284,1595631079],[-3086.4375,-0.430838,-1.83885,0.000414,1603265392],[-3081.4375,-0.385399,-1.871193,0.004522,1611632186],[-3076.4375,-0.33955,-1.901551,0.008626,1619881581],
+      [-3075.4375,-0.330336,-1.907388,0.009446,1621517770],[-3071.4375,-0.293352,-1.929957,0.012721,1628018070],[-3066.4375,-0.246862,-1.956444,0.016804,1636046023],[-3061.4375,-0.200134,-1.981043,0.02087,1643969721],
+      [-3059.9375,-0.186076,-1.98806,0.022086,1646327109],[-3044.4375,-0.040135,-2.050975,0.034531,1670185182],[-3028.9375,0.106154,-2.097,0.046692,1693209089],[-3013.4375,0.25164,-2.126926,0.058496,1715508789],
+      [-2997.9375,0.395316,-2.141473,0.069878,1737188605],[-2982.4375,0.536281,-2.141297,0.080781,1758348875],[-2966.9375,0.673715,-2.126992,0.091149,1779086900],[-2951.4375,0.806851,-2.099104,0.100936,1799497645],
+      [-2935.9375,0.934962,-2.058131,0.110093,1819674569],[-2920.4375,1.057341,-2.004534,0.118576,1839710093],[-2904.9375,1.17329,-1.938743,0.126337,1859696224],[-2889.4375,1.282105,-1.861162,0.13333,1879724608],
+      [-2873.9375,1.383063,-1.772178,0.139505,1899887090],[-2858.4375,1.475414,-1.672166,0.144812,1920276027],[-2842.9375,1.558363,-1.561504,0.149197,1940984726],[-2827.4375,1.631058,-1.440574,0.152599,1962107988],
+      [-2811.9375,1.69258,-1.309781,0.154953,1983742967],[-2796.4375,1.741913,-1.169569,0.156195,2005989187],[-2780.9375,1.777938,-1.020436,0.156243,2028950792],[-2765.4375,1.799406,-0.862964,0.155012,2052737113],
+      [-2761.4375,1.802415,-0.821055,0.154475,2059023420],[-2756.4375,1.804642,-0.767974,0.153673,2066972551],[-2751.4375,1.805116,-0.714146,0.152721,2075026963],[-2749.9375,1.804908,-0.697857,0.152406,2077464453],
+      [-2746.4375,1.803781,-0.659604,0.151617,2083190935],[-2741.4375,1.80058,-0.604379,0.150355,2091468862],[-2736.4375,1.795453,-0.548508,0.148933,2099865266],[-2734.4375,1.792849,-0.525987,0.148318,2103258040],
+      [-2731.4375,1.788337,-0.49203,0.147345,2108384780],[-2726.4375,1.779167,-0.434987,0.145588,2117032260],[-2721.4375,1.767875,-0.377425,0.143658,2125812638],[-2718.9375,1.761411,-0.348466,0.142626,2130254260],
+      [-2716.4375,1.75439,-0.319396,0.141549,2134731047],[-2711.4375,1.738637,-0.260954,0.139258,2143792779],[-2706.4375,1.720538,-0.202162,0.136779,2153003313],[-2703.4375,1.708522,-0.166731,0.135204,2158605141],
+      [-2701.4375,1.700019,-0.143049,0.134121,2162372889],[-2696.4375,1.676993,-0.083706,0.131275,2171905510],[-2691.4375,1.65137,-0.024233,0.128225,2181604405],[-2687.9375,1.63184,0.017427,0.125967,2188495925],
+      [-2686.4375,1.623059,0.035279,0.124967,2191475865],[-2681.4375,1.591966,0.094728,0.121495,2201526406],[-2676.4375,1.557995,0.154006,0.117802,2211762774],[-2672.4375,1.528678,0.201222,0.114687,2220090339],
+      [-2671.4375,1.521045,0.212988,0.113885,2222191938],[-2666.4375,1.481015,0.271538,0.109737,2232821099],[-2661.4375,1.437801,0.329502,0.105353,2243657670],[-2656.9375,1.396099,0.381029,0.101202,2253594209],
+      [-2656.4375,1.391298,0.38671,0.100728,2254709265],[-2651.4375,1.341402,0.442974,0.095858,2265983659],[-2646.4375,1.28801,0.498081,0.090738,2277488755],[-2641.4375,1.231025,0.551796,0.085364,2289232538],
+      [-2636.4375,1.170352,0.603856,0.079735,2301222966],[-2631.4375,1.105911,0.653967,0.073849,2313467878],[-2626.4375,1.037628,0.701808,0.067706,2325975670],[-2625.9375,1.030587,0.706453,0.067078,2327241090],
+      [-2621.4375,0.965462,0.747014,0.06131,2338752142],[-2616.4375,0.889387,0.78919,0.054666,2351804269],[-2611.4375,0.809414,0.827901,0.047781,2365137523],[-2610.4375,0.792956,0.835187,0.046377,2367838301],
+      [-2606.4375,0.725597,0.862673,0.04067,2378756041],[-2601.4375,0.638044,0.892995,0.03335,2392662400],[-2596.4375,0.54693,0.918324,0.025842,2406856577],[-2594.9375,0.518938,0.924865,0.023558,2411170599],
+      [-2591.4375,0.452512,0.938092,0.018178,2421335675],[-2586.4375,0.355136,0.951715,0.010394,2436093604],[-2581.4375,0.255246,0.958604,0.002528,2451121821],[-2579.4375,0.213693,0.960934,-0.000275,2457373892],
+      [-2576.4375,0.146931,0.971591,-0.002071,2467492071],[-2571.4375,0.034921,0.983281,-0.005039,2484348505],[-2566.4375,-0.077346,0.987349,-0.007966,2501163307],[-2563.9375,-0.13331,0.986554,-0.009407,2509539418],
+      [-2561.4375,-0.189024,0.983911,-0.010831,2517886544],[-2556.4375,-0.299317,0.973248,-0.013618,2534471183],[-2551.4375,-0.407521,0.955776,-0.016309,2550875604],[-2548.4375,-0.471191,0.942234,-0.017872,2560616886],
+      [-2546.4375,-0.513049,0.932007,-0.018892,2567064771],[-2541.4375,-0.615435,0.902517,-0.02136,2583010663],[-2536.4375,-0.714339,0.867908,-0.023707,2598692133],[-2532.9375,-0.781374,0.840958,-0.025276,2609503658],
+      [-2531.4375,-0.809533,0.828779,-0.02593,2614094352],[-2526.4375,-0.900885,0.785707,-0.02803,2629208034],[-2521.4375,-0.988343,0.739231,-0.030009,2644028532],[-2517.4375,-1.055513,0.699933,-0.031508,2655673138],
+      [-2516.4375,-1.07192,0.689845,-0.03187,2658554952],[-2511.4375,-1.151673,0.637992,-0.033618,2672789335],[-2506.4375,-1.227699,0.584069,-0.035256,2686736016],[-2501.9375,-1.293033,0.534058,-0.036642,2699046913],
+      [-2501.4375,-1.300116,0.528425,-0.036791,2700400919],[-2496.4375,-1.369057,0.471364,-0.038227,2713791138],[-2491.4375,-1.434666,0.413153,-0.039571,2726914502],[-2486.4375,-1.497087,0.354021,-0.040826,2739779208],
+      [-2481.4375,-1.556465,0.294165,-0.041998,2752393762],[-2476.4375,-1.612949,0.233761,-0.043092,2764766894],[-2471.4375,-1.666679,0.172955,-0.044113,2776907109],[-2470.9375,-1.671906,0.166858,-0.044211,2778108643],
+      [-2466.4375,-1.717791,0.111877,-0.045064,2788822750],[-2461.4375,-1.766414,0.050635,-0.04595,2800521929],[-2456.4375,-1.812671,-0.010676,-0.046774,2812012491],[-2455.4375,-1.821649,-0.02294,-0.046932,2814286239],
+      [-2451.4375,-1.856679,-0.071975,-0.047541,2823301984],[-2446.4375,-1.898547,-0.133192,-0.048252,2834397644],[-2441.4375,-1.93838,-0.194267,-0.048912,2845306396],[-2439.9375,-1.949947,-0.212554,-0.0491,2848543571],
+      [-2436.4375,-1.976274,-0.255148,-0.049522,2856034849],[-2424.4375,-2.059852,-0.400222,-0.050804,2881084549],[-2408.9375,-2.153887,-0.584849,-0.052116,2912085068],[-2393.4375,-2.234134,-0.765761,-0.053094,2941695818],
+      [-2377.9375,-2.302314,-0.942559,-0.053784,2970045721],[-2362.4375,-2.359856,-1.115017,-0.054226,2997245638],[-2346.9375,-2.407959,-1.283026,-0.05445,3023391286],[-2331.4375,-2.447633,-1.446552,-0.054482,3048565769],
+      [-2315.9375,-2.479737,-1.605606,-0.054341,3072841173],[-2300.4375,-2.505003,-1.760235,-0.054049,3096281490],[-2284.9375,-2.524067,-1.910507,-0.053623,3118943348],[-2269.4375,-2.537417,-2.05667,-0.053082,3140901238],
+      [-2253.9375,-2.545536,-2.198792,-0.052438,3162198260],[-2238.4375,-2.548908,-2.336808,-0.051696,3182852548],[-2222.9375,-2.547905,-2.470808,-0.050863,3202900378],[-2207.4375,-2.54286,-2.600878,-0.049949,3222374555],
+      [-2191.9375,-2.534069,-2.727107,-0.048959,3241305105],[-2176.4375,-2.521798,-2.849577,-0.047901,3259719484],[-2160.9375,-2.506284,-2.968369,-0.046781,3277642940],[-2145.4375,-2.487745,-3.083562,-0.045602,3295098770],
+      [-2129.9375,-2.466377,-3.195229,-0.044369,3312108658],[-2114.4375,-2.442357,-3.303441,-0.043087,3328692588],[-2098.9375,-2.415849,-3.408263,-0.041761,3344869306],[-2083.4375,-2.387002,-3.509761,-0.040391,3360656368],
+      [-2067.9375,-2.355953,-3.607993,-0.038983,3376070299],[-2052.4375,-2.32283,-3.703017,-0.037538,3391126692],[-2036.9375,-2.287748,-3.794887,-0.036059,3405840284],[-2021.4375,-2.250817,-3.883651,-0.034549,3420225072],
+      [-2005.9375,-2.212138,-3.96936,-0.03301,3434294390],[-1990.4375,-2.171807,-4.052056,-0.031444,3448060989],[-1974.9375,-2.12991,-4.131783,-0.029852,3461537119],[-1959.4375,-2.086532,-4.20858,-0.028238,3474734579],
+      [-1943.9375,-2.041751,-4.282486,-0.026601,3487664746],[-1928.4375,-1.99564,-4.353534,-0.024944,3500338642],[-1912.9375,-1.94827,-4.421759,-0.023269,3512766977],[-1897.4375,-1.899705,-4.487191,-0.021575,3524960192],
+      [-1881.9375,-1.850009,-4.54986,-0.019866,3536928490],[-1866.4375,-1.799241,-4.609792,-0.018141,3548681861],[-1850.9375,-1.747459,-4.667012,-0.016402,3560230074],[-1835.4375,-1.694717,-4.721543,-0.01465,3571582733],
+      [-1819.9375,-1.641069,-4.773407,-0.012885,3582749275],[-1804.4375,-1.586564,-4.822623,-0.011109,3593738976],[-1788.9375,-1.531254,-4.869209,-0.009322,3604560999],[-1773.4375,-1.475187,-4.913181,-0.007524,3615224351],
+      [-1757.9375,-1.418409,-4.954553,-0.005717,3625737881],[-1742.4375,-1.36097,-4.993338,-0.003901,3636110285],[-1726.9375,-1.302916,-5.029547,-0.002075,3646350095],[-1711.4375,-1.244295,-5.063191,-0.00024,3656465634],
+      [-1695.9375,-1.185155,-5.094277,0.001604,3666465003],[-1680.4375,-1.125546,-5.122812,0.003457,3676355961],[-1664.9375,-1.065519,-5.1488,0.00532,3686145825],[-1649.4375,-1.005131,-5.172244,0.007194,3695841317],
+      [-1633.9375,-0.944442,-5.193144,0.009081,3705448338],[-1618.4375,-0.883525,-5.211471,0.010981,3714969683],[-1602.9375,-0.822563,-5.226736,0.012892,3724376025],[-1587.4375,-0.761547,-5.239442,0.014824,3733704790],
+      [-1571.9375,-0.700608,-5.249566,0.016786,3742951525],[-1556.4375,-0.639923,-5.257096,0.01879,3752105016],[-1540.9375,-0.579771,-5.261999,0.020854,3761139387],[-1525.4375,-0.520643,-5.264222,0.023016,3769997754],
+      [-1509.9375,-0.463605,-5.263669,0.025359,3778539034],[-1494.4375,-0.412266,-5.260174,0.028165,3786250279],[-1478.9375,-0.329109,-5.291713,0.026725,3801123547],[-1463.4375,-0.181819,-5.314287,0.020568,3823447531],
+      [-1447.9375,-0.04502,-5.323697,0.015746,3843976687],[-1432.4375,0.085864,-5.325634,0.011625,3863570345],[-1416.9375,0.21226,-5.321709,0.008012,3882497263],[-1401.4375,0.334767,-5.312634,0.004823,3900881900],
+      [-1385.9375,0.453811,-5.298443,0.002005,3918824261],[-1370.4375,0.570736,-5.277098,-0.000551,3936610562],[-1354.9375,0.683701,-5.251266,-0.002715,3953950500],[-1339.4375,0.792163,-5.220982,-0.004446,3970800572],
+      [-1323.9375,0.895128,-5.18619,-0.005659,3987062844],[-1308.4375,0.990523,-5.146784,-0.006174,4002507294],[-1292.9375,1.072425,-5.102946,-0.005487,4016416137],[-1277.4375,1.152079,-5.098749,-0.005968,4030666527],
+      [-1261.9375,1.298261,-5.075983,-0.011086,4052875400],[-1246.4375,1.423347,-5.033108,-0.014273,4072676580],[-1230.9375,1.530444,-4.980254,-0.016075,4090558425],[-1215.4375,1.609029,-4.922212,-0.016059,4105220568],
+      [-1199.9375,1.724857,-4.915693,-0.018705,4124199611],[-1184.4375,1.855256,-4.865949,-0.021014,4145113585],[-1168.9375,1.96189,-4.802778,-0.023013,4163678609],[-1153.4375,2.031936,-4.735959,-0.025165,4178260474],
+      [-1137.9375,2.160831,-4.710107,-0.02803,4199377416],[-1122.4375,2.270416,-4.639278,-0.030043,4218945125],[-1107.9375,2.323749,-4.587889,-0.033334,4231478280],
+    ],
+    // -82 1997-10-15 09:28_2005-07-14 23:59
+    7:[
+      [-808.1056,0.923762,0.37506,-3e-06,0],[-803.1056,0.897595,0.447436,0.001742,11522045],[-798.1056,0.864413,0.516826,0.003409,23035505],[-793.1056,0.824932,0.582493,0.005045,34504877],
+      [-791.6056,0.811914,0.601399,0.005528,37939723],[-788.1056,0.779512,0.643986,0.006642,45948197],[-783.1056,0.728505,0.700876,0.00819,57385229],[-778.1056,0.672278,0.752746,0.009684,68835573],
+      [-775.1056,0.636194,0.781295,0.010548,75720920],[-773.1056,0.611212,0.799202,0.011109,80320201],[-768.1056,0.545706,0.839857,0.012452,91859649],[-763.1056,0.476183,0.87433,0.013703,103474444],
+      [-758.6056,0.410547,0.899765,0.014741,114009180],[-758.1056,0.403091,0.902252,0.014851,115185154],[-753.1056,0.326912,0.923261,0.015885,127012372],[-748.1056,0.248161,0.937004,0.016794,138976703],
+      [-743.1056,0.167399,0.943142,0.017566,151098735],[-742.1056,0.151057,0.943427,0.017703,153543874],[-738.1056,0.085231,0.941346,0.01819,163398998],[-733.1056,0.002322,0.93131,0.018655,175897903],
+      [-728.1056,-0.080604,0.912752,0.018949,188615643],[-725.6056,-0.121828,0.9002,0.019028,195062797],[-723.1056,-0.16275,0.885428,0.019061,201572062],[-718.1056,-0.243241,0.849137,0.018979,214786450],
+      [-713.1056,-0.321116,0.803743,0.018694,228277267],[-709.1056,-0.380828,0.760836,0.018313,239280605],[-708.1056,-0.395322,0.749194,0.018196,242061779],[-703.1056,-0.464714,0.685545,0.017477,256155562],
+      [-698.1056,-0.528052,0.612989,0.01653,270571881],[-693.1056,-0.584014,0.531893,0.015353,285320894],[-692.6056,-0.589151,0.523335,0.015222,286814368],[-688.1056,-0.631213,0.442841,0.013946,300408674],
+      [-683.1056,-0.668233,0.34667,0.012314,315836058],[-678.1056,-0.693678,0.244518,0.01047,331597341],[-676.1056,-0.700318,0.202299,0.009677,337992595],[-673.1056,-0.706246,0.13785,0.008432,347678916],
+      [-668.1056,-0.704819,0.028473,0.006228,364058019],[-663.1056,-0.688572,-0.081482,0.003893,380701840],[-659.6056,-0.668139,-0.157517,0.002205,392487279],[-658.1056,-0.657089,-0.189615,0.001473,397567147],
+      [-653.1056,-0.610456,-0.293361,-0.000981,414600850],[-648.1056,-0.549338,-0.390136,-0.003412,431741600],[-643.1056,-0.474978,-0.477503,-0.005759,448922440],[-638.1056,-0.389154,-0.553349,-0.007968,466074249],
+      [-633.1056,-0.294052,-0.616025,-0.009986,483129526],[-628.1056,-0.192118,-0.664429,-0.011772,500025948],[-626.6056,-0.160585,-0.676074,-0.012257,505055539],[-623.1056,-0.085881,-0.698036,-0.013293,516709293],
+      [-618.1056,0.02221,-0.716868,-0.014526,533135981],[-613.1056,0.133698,-0.715288,-0.017473,549912583],[-610.1056,0.202868,-0.701016,-0.021287,560495835],[-608.1056,0.248222,-0.68883,-0.02375,567531600],
+      [-603.1056,0.358056,-0.649455,-0.029579,585018068],[-598.1056,0.461434,-0.598355,-0.034875,602296619],[-593.6056,0.547788,-0.543586,-0.039135,617613574],[-593.1056,0.556955,-0.537042,-0.039577,619299862],
+      [-588.1056,0.643646,-0.467187,-0.043651,635973927],[-583.1056,0.720942,-0.390485,-0.047088,652279180],[-578.1056,0.788631,-0.308556,-0.049897,668189269],[-577.1056,0.801018,-0.291675,-0.050385,671322378],
+      [-573.1056,0.84678,-0.222872,-0.052102,683689288],[-568.1056,0.895657,-0.13473,-0.053736,698773624],[-563.1056,0.93567,-0.045238,-0.054838,713443838],[-560.6056,0.952503,-0.000284,-0.055202,720625630],
+      [-558.1056,0.967308,0.044672,-0.055449,727706789],[-553.1056,0.991105,0.134232,-0.05561,741573078],[-548.1056,1.007607,0.222814,-0.055362,755055824],[-544.1056,1.015919,0.292631,-0.054894,765575714],
+      [-543.1056,1.017353,0.309911,-0.054743,768169727],[-538.1056,1.020865,0.395116,-0.053788,780930379],[-533.1056,1.018638,0.478106,-0.05253,793353768],[-528.1056,1.011136,0.558627,-0.051,805455931],
+      [-527.6056,1.010113,0.566535,-0.050834,806649092],[-523.1056,0.998794,0.636478,-0.049227,817252719],[-518.1056,0.982012,0.711505,-0.047234,828759645],[-513.1056,0.961165,0.78359,-0.045046,839991794],
+      [-511.1056,0.951765,0.811579,-0.04412,844411002],[-508.1056,0.936594,0.852643,-0.042683,850963765],[-503.1056,0.908616,0.918598,-0.040165,861689660],[-498.1056,0.877525,0.981408,-0.037509,872183079],
+      [-494.6056,0.854055,1.023486,-0.035577,879397190],[-493.1056,0.843591,1.041041,-0.034732,882457135],[-488.1056,0.807064,1.097477,-0.031847,892524479],[-483.1056,0.768176,1.150705,-0.02887,902397325],
+      [-478.1056,0.727142,1.20072,-0.025812,912087487],[-473.1056,0.684163,1.247526,-0.022685,921606407],[-468.1056,0.639427,1.29113,-0.019499,930965191],[-463.1056,0.593109,1.331541,-0.016266,940174641],
+      [-461.6056,0.57893,1.343043,-0.015288,942909936],[-458.1056,0.545374,1.368772,-0.012993,949245286],[-453.1056,0.496377,1.402837,-0.009691,958187411],[-448.1056,0.446265,1.433754,-0.006366,967011084],
+      [-445.1056,0.415721,1.450799,-0.004364,972252546],[-443.1056,0.395177,1.461538,-0.003028,975726181],[-438.1056,0.343247,1.486206,0.000317,984342413],[-433.1056,0.2906,1.507776,0.003661,992869344],
+      [-428.6056,0.242707,1.524554,0.006665,1000475032],[-428.1056,0.23736,1.526265,0.006998,1001316412],[-423.1056,0.183643,1.54169,0.010321,1009692950],[-418.1056,0.129562,1.554068,0.013623,1018008197],
+      [-413.1056,0.075229,1.563415,0.016899,1026271319],[-412.1056,0.064341,1.564922,0.01755,1027918490],[-408.1056,0.02075,1.569746,0.020142,1034491417],[-403.1056,-0.033769,1.573076,0.023347,1042677545],
+      [-398.1056,-0.088223,1.57342,0.026507,1050838716],[-395.6056,-0.115395,1.572476,0.028069,1054912751],[-393.1056,-0.142224,1.570807,0.029595,1058940656],[-388.1056,-0.19495,1.565292,0.032548,1066884736],
+      [-383.1056,-0.247309,1.556829,0.03544,1074832012],[-379.1056,-0.288865,1.547942,0.037706,1081198805],[-378.1056,-0.299201,1.545427,0.038265,1082792411],[-373.1056,-0.350526,1.531097,0.041018,1090775874],
+      [-368.1056,-0.401183,1.513846,0.043692,1098792369],[-363.1056,-0.451068,1.493684,0.046283,1106851904],[-362.6056,-0.45601,1.491507,0.046537,1107660612],[-358.1056,-0.500075,1.470615,0.048783,1114964540],
+      [-353.1056,-0.548096,1.444648,0.051187,1123140414],[-348.1056,-0.59502,1.415789,0.053489,1131389734],[-346.1056,-0.613456,1.403436,0.054379,1134712334],[-343.1056,-0.64073,1.384042,0.055681,1139722817],
+      [-338.1056,-0.685106,1.349415,0.057758,1148150103],[-333.1056,-0.728023,1.311915,0.059711,1156682177],[-329.6056,-0.757122,1.283952,0.061002,1162722915],[-328.1056,-0.769339,1.271533,0.061536,1165330261],
+      [-323.1056,-0.808916,1.228281,0.063226,1174105499],[-318.1056,-0.846616,1.182179,0.064769,1183018716],[-313.1056,-0.882284,1.133242,0.066156,1192081386],[-308.1056,-0.915756,1.081484,0.067379,1201305288],
+      [-303.1056,-0.946853,1.026924,0.068427,1210702560],[-298.1056,-0.975389,0.969587,0.06929,1220285735],[-296.6056,-0.98342,0.951849,0.069511,1223198867],[-293.1056,-1.00116,0.909504,0.069957,1230067799],
+      [-288.1056,-1.023949,0.846714,0.070415,1240062243],[-283.1056,-1.043521,0.781265,0.070652,1250283116],[-280.1056,-1.053615,0.740745,0.070682,1256530403],[-278.1056,-1.059621,0.71322,0.070654,1260745091],
+      [-273.1056,-1.071975,0.642655,0.070406,1271463516],[-268.1056,-1.080284,0.56967,0.069893,1282454476],[-263.6056,-1.084037,0.502012,0.069189,1292593283],[-263.1056,-1.084225,0.494384,0.069097,1293734841],
+      [-258.1056,-1.083448,0.416951,0.068,1305322305],[-253.1056,-1.077571,0.337561,0.066583,1317235408],[-248.1056,-1.066183,0.25645,0.064826,1329493520],[-247.1056,-1.063206,0.240046,0.064432,1331988303],
+      [-243.1056,-1.048843,0.173913,0.062707,1342116777],[-238.1056,-1.025078,0.090319,0.060205,1355125941],[-233.1056,-0.994387,0.006124,0.057295,1368542149],[-230.6056,-0.976283,-0.036027,0.055681,1375409503],
+      [-228.1056,-0.956252,-0.078106,0.053957,1382386492],[-223.1056,-0.910145,-0.161672,0.050169,1396679436],[-218.1056,-0.855555,-0.243714,0.045914,1411439634],[-214.1056,-0.805461,-0.307556,0.042164,1423594877],
+      [-213.1056,-0.792019,-0.323188,0.041179,1426682729],[-208.1056,-0.719166,-0.398836,0.035959,1442419344],[-203.1056,-0.636794,-0.469175,0.030265,1458652489],[-198.1056,-0.544949,-0.532497,0.02412,1475374375],
+      [-197.6056,-0.535255,-0.538372,0.023483,1477072739],[-193.1056,-0.44403,-0.586912,0.017575,1492563324],[-188.1056,-0.33412,-0.639666,0.014026,1510829999],[-183.1056,-0.21738,-0.68886,0.01338,1529791417],
+      [-181.1056,-0.169362,-0.704798,0.013046,1537360865],[-178.1056,-0.096401,-0.724606,0.012486,1548673053],[-173.1056,0.026404,-0.746731,0.011455,1567349858],[-168.1056,0.14877,-0.755662,0.010221,1585713099],
+      [-164.6056,0.233112,-0.754577,0.00926,1598334805],[-163.1056,0.268763,-0.752386,0.008829,1603678831],[-158.1056,0.384897,-0.738207,0.007316,1621188601],[-153.1056,0.496129,-0.714564,0.005708,1638207194],
+      [-148.1056,0.601845,-0.682818,0.004029,1654726052],[-143.1056,0.701692,-0.644333,0.002306,1670739612],[-138.1056,0.795557,-0.60032,0.000596,1686253851],[-133.1056,0.886887,-0.542126,-0.000863,1702483309],
+      [-131.6056,0.91364,-0.522347,-0.001256,1707460839],[-128.1056,0.974037,-0.475073,-0.002172,1718936350],[-123.1056,1.055528,-0.405248,-0.003469,1734993175],[-118.1056,1.131622,-0.33332,-0.004748,1750659933],
+      [-115.1056,1.174811,-0.289406,-0.005505,1759875172],[-113.1056,1.202618,-0.259881,-0.006005,1765943069],[-108.1056,1.268837,-0.185402,-0.007239,1780854132],[-103.1056,1.330604,-0.110266,-0.008447,1795406762],
+      [-98.6056,1.382648,-0.042339,-0.009512,1808209801],[-98.1056,1.388234,-0.034782,-0.009629,1809615651],[-93.1056,1.442027,0.040802,-0.010784,1823495880],[-88.1056,1.492266,0.116289,-0.011913,1837062484],
+      [-83.1056,1.539211,0.191523,-0.013016,1850330146],[-82.1056,1.548226,0.206528,-0.013233,1852949061],[-78.1056,1.583104,0.26638,-0.014093,1863313015],[-73.1056,1.624164,0.340762,-0.015144,1876024593],
+      [-68.1056,1.662595,0.414594,-0.016172,1888477681],[-65.6056,1.680882,0.451286,-0.016676,1894611094],[-63.1056,1.69858,0.487819,-0.017175,1900684357],[-58.1056,1.732288,0.56039,-0.018155,1912655980],
+      [-53.1056,1.763872,0.632276,-0.019114,1924403212],[-49.1056,1.787704,0.689275,-0.019865,1933646172],[-48.1056,1.793471,0.703452,-0.02005,1935936045],[-43.1056,1.821215,0.773901,-0.020966,1947263841],
+      [-32.6056,1.873945,0.919433,-0.022826,1970423133],[-16.1056,1.943515,1.141482,-0.025584,2005239658],[0.3944,1.999364,1.35552,-0.028163,2038336376],[16.8944,2.043753,1.561822,-0.030581,2069909370],
+      [33.3944,2.078448,1.76074,-0.032854,2100120084],[49.8944,2.104847,1.95265,-0.034997,2129102889],[66.3944,2.124078,2.137921,-0.03702,2156970864],[82.8944,2.137058,2.31691,-0.038935,2183820111],
+      [99.3944,2.144548,2.489951,-0.040751,2209733083],[115.8944,2.14718,2.657352,-0.042475,2234781114],[132.3944,2.145491,2.8194,-0.044114,2259026416],[148.8944,2.139936,2.97636,-0.045674,2282523665],
+      [165.3944,2.130909,3.128474,-0.04716,2305321308],[181.8944,2.118754,3.275971,-0.048575,2327462852],[198.3944,2.103767,3.419058,-0.049925,2348986755],[214.8944,2.086214,3.557929,-0.051216,2369928107],
+      [231.3944,2.066333,3.692767,-0.052451,2390318920],[247.8944,2.04434,3.823748,-0.053633,2410188766],[264.3944,2.020439,3.951042,-0.054767,2429565431],[280.8944,1.994826,4.074821,-0.055857,2448475779],
+      [297.3944,1.967707,4.195275,-0.056908,2466947346],[313.8944,1.939319,4.312639,-0.057925,2485011933],[330.3944,1.909992,4.427294,-0.058922,2502717012],[346.8944,1.880308,4.540186,-0.059922,2520180003],
+      [363.3944,1.850495,4.655568,-0.060966,2538008613],[379.8944,1.812008,4.777684,-0.061801,2557169226],[396.3944,1.766262,4.897191,-0.062394,2576313762],[412.8944,1.717797,5.013159,-0.062889,2595116943],
+      [429.3944,1.667694,5.125977,-0.063323,2613584185],[445.8944,1.616352,5.235885,-0.063712,2631732085],[462.3944,1.563983,5.343048,-0.06406,2649575564],[478.8944,1.510722,5.447584,-0.064372,2667127033],
+      [495.3944,1.456671,5.549592,-0.064651,2684397351],[511.8944,1.401911,5.649156,-0.064899,2701396259],[528.3944,1.34651,5.74635,-0.065117,2718132663],[544.8944,1.290526,5.841242,-0.065308,2734614773],
+      [561.3944,1.234013,5.933892,-0.065472,2750850220],[577.8944,1.177015,6.024359,-0.065611,2766846134],[594.3944,1.119577,6.112696,-0.065726,2782609210],[610.8944,1.061736,6.198953,-0.065818,2798145795],
+      [627.3944,1.00353,6.283178,-0.065888,2813461908],[643.8944,0.94499,6.365416,-0.065937,2828563268],[660.3944,0.886149,6.445711,-0.065965,2843455329],[676.8944,0.827035,6.524102,-0.065973,2858143282],
+      [693.3944,0.767674,6.60063,-0.065963,2872632117],[709.8944,0.708093,6.675332,-0.065933,2886926629],[726.3944,0.648315,6.748243,-0.065886,2901031410],[742.8944,0.588361,6.819397,-0.065822,2914950865],
+      [759.3944,0.528253,6.888827,-0.065741,2928689209],[775.8944,0.46801,6.956565,-0.065644,2942250489],[792.3944,0.407651,7.02264,-0.065531,2955638619],[808.8944,0.347194,7.087081,-0.065402,2968857367],
+      [825.3944,0.286655,7.149915,-0.065259,2981910387],[841.8944,0.226039,7.211129,-0.065103,2994798052],[858.3944,0.165381,7.270828,-0.064926,3007530216],[874.8944,0.104688,7.328999,-0.064735,3020106800],
+      [891.3944,0.043973,7.385665,-0.06453,3032531013],[907.8944,-0.01675,7.440848,-0.064313,3044805975],[924.3944,-0.077469,7.494573,-0.064084,3056934723],[940.8944,-0.138172,7.546859,-0.063842,3068920189],
+      [957.3944,-0.198848,7.597729,-0.063589,3080765234],[973.8944,-0.259485,7.647201,-0.063324,3092472655],[990.3944,-0.320073,7.695296,-0.063048,3104045162],[1006.8944,-0.380602,7.742031,-0.062762,3115485385],
+      [1023.3944,-0.441063,7.787424,-0.062464,3126795860],[1039.8944,-0.501445,7.831493,-0.062157,3137979049],[1056.3944,-0.56174,7.874255,-0.061839,3149037369],[1072.8944,-0.621938,7.915726,-0.061512,3159973184],
+      [1089.3944,-0.68203,7.955922,-0.061176,3170788805],[1105.8944,-0.742009,7.994858,-0.06083,3181486492],[1122.3944,-0.801865,8.032549,-0.060475,3192068453],[1138.8944,-0.86159,8.069011,-0.060112,3202536886],
+      [1155.3944,-0.921178,8.104257,-0.05974,3212893965],[1171.8944,-0.980619,8.138303,-0.05936,3223141829],[1188.3944,-1.039908,8.17116,-0.058973,3233282577],[1204.8944,-1.099038,8.202843,-0.058577,3243318247],
+      [1221.3944,-1.157997,8.233367,-0.058174,3253250605],[1237.8944,-1.216776,8.262746,-0.057763,3263081310],[1254.3944,-1.275374,8.290989,-0.057346,3272812810],[1270.8944,-1.333785,8.318105,-0.056921,3282446981],
+      [1287.3944,-1.392002,8.344107,-0.05649,3291985641],[1303.8944,-1.450018,8.369007,-0.056053,3301430554],[1320.3944,-1.507826,8.392815,-0.055611,3310783465],[1336.8944,-1.565418,8.415543,-0.055162,3320046078],
+      [1353.3944,-1.622788,8.437202,-0.054708,3329220084],[1369.8944,-1.679927,8.457804,-0.05425,3338307050],[1386.3944,-1.736813,8.477368,-0.053789,3347306647],[1402.8944,-1.793454,8.495896,-0.053325,3356222150],
+      [1419.3944,-1.849841,8.5134,-0.052856,3365054926],[1435.8944,-1.905964,8.529892,-0.052385,3373806205],[1452.3944,-1.961814,8.545384,-0.051911,3382477046],[1468.8944,-2.017378,8.559889,-0.051436,3391068259],
+      [1485.3944,-2.072642,8.573422,-0.050959,3399580344],[1501.8944,-2.12759,8.585999,-0.050484,3408013391],[1518.3944,-2.1822,8.59764,-0.05001,3416366869],[1534.8944,-2.236449,8.608369,-0.049543,3424639903],
+      [1551.3944,-2.290288,8.618222,-0.049082,3432828255],[1567.8944,-2.343664,8.627246,-0.048634,3440926812],[1584.3944,-2.396473,8.635499,-0.04821,3448923117],[1600.8944,-2.448552,8.643157,-0.047824,3456798138],
+      [1617.3944,-2.499561,8.650441,-0.047386,3464506701],[1633.8944,-2.547955,8.658601,-0.047089,3471850177],[1650.3944,-2.636121,8.653333,-0.050472,3486071591],[1666.8944,-2.749458,8.617253,-0.047176,3503872361],
+      [1683.3944,-2.851361,8.583248,-0.042668,3519957534],[1699.8944,-2.945856,8.549959,-0.037176,3534970237],[1716.3944,-3.033064,8.515895,-0.029881,3549018824],[1732.8944,-3.113725,8.484139,-0.022624,3562032270],
+      [1749.3944,-3.185619,8.457384,-0.016171,3573549802],[1765.8944,-3.269268,8.446301,-0.019793,3586827238],[1782.3944,-3.372703,8.396559,-0.009925,3604063740],[1798.8944,-3.45173,8.359148,-0.002475,3617194121],
+      [1815.3944,-3.541855,8.336222,-0.001999,3631894351],[1831.8944,-3.627908,8.289272,0.007481,3646635408],[1848.3944,-3.721524,8.261071,0.006951,3662091402],[1864.8944,-3.804433,8.213914,0.015632,3676428396],
+      [1881.3944,-3.893016,8.178864,0.01896,3691615024],[1897.8944,-3.980434,8.143665,0.020502,3706573010],[1914.3944,-4.056127,8.109498,0.019941,3719774648],[1930.8944,-4.147562,8.068056,0.024593,3735667720],
+      [1947.3944,-4.23001,8.018385,0.029155,3750317801],[1963.8944,-4.319069,7.970331,0.034551,3766228060],[1980.3944,-4.407378,7.923652,0.039594,3782058369],[1996.8944,-4.494789,7.877353,0.044369,3797752660],
+      [2013.3944,-4.581312,7.831129,0.048938,3813301884],[2021.3944,-4.612617,7.822769,0.047085,3818653941],
+    ],
+    // -98 2006-01-19 19:52_2019-01-01 23:59
+    8:[
+      [2210.3278,-0.484949,0.856206,-4.9e-05,0],[2238.3278,-1.01035,0.430217,0.010043,101640436],[2266.3278,-1.36828,-0.077102,0.0186,194727358],[2294.3278,-1.60191,-0.582615,0.02551,278113901],
+      [2322.3278,-1.758795,-1.062323,0.031215,353650267],[2350.3278,-1.867672,-1.513954,0.036074,423165495],[2378.3278,-1.944866,-1.940359,0.040325,488001292],[2406.3278,-2.000035,-2.345041,0.044122,549107194],
+      [2434.3278,-2.039217,-2.731128,0.047567,607166273],[2462.3278,-2.066385,-3.101218,0.050733,662683492],[2490.3278,-2.084273,-3.457437,0.053673,716043018],[2518.3278,-2.094842,-3.801536,0.056424,767546042],
+      [2546.3278,-2.099565,-4.134995,0.059021,817437850],[2574.3278,-2.099637,-4.459167,0.061492,865935007],[2602.3278,-2.09652,-4.77596,0.063884,913330228],[2630.3278,-2.055554,-5.117716,0.071906,965088362],
+      [2658.3278,-1.974039,-5.460688,0.083624,1017855240],[2686.3278,-1.889637,-5.796029,0.095183,1069615271],[2714.3278,-1.80313,-6.125058,0.106624,1120539059],[2742.3278,-1.71493,-6.448434,0.117961,1170711383],
+      [2770.3278,-1.625339,-6.766654,0.129199,1220195843],[2798.3278,-1.534595,-7.080134,0.140345,1269045602],[2826.3278,-1.442893,-7.389232,0.151403,1317306548],[2854.3278,-1.350421,-7.694257,0.162392,1365016879],
+      [2882.3278,-1.257277,-7.995502,0.173301,1412215711],[2910.3278,-1.163572,-8.293218,0.184132,1458935619],[2938.3278,-1.069397,-8.587633,0.194889,1505205886],[2966.3278,-0.974831,-8.878952,0.205576,1551053032],
+      [2994.3278,-0.879941,-9.167359,0.216195,1596501163],[3022.3278,-0.784785,-9.453024,0.22675,1641572282],[3050.3278,-0.689414,-9.736103,0.237242,1686286661],[3078.3278,-0.593868,-10.016737,0.247675,1730662973],
+      [3106.3278,-0.498184,-10.295058,0.25805,1774718348],[3134.3278,-0.402394,-10.571185,0.268371,1818468593],[3162.3278,-0.306524,-10.845228,0.278639,1861928286],[3190.3278,-0.210598,-11.117289,0.288856,1905110827],
+      [3218.3278,-0.114638,-11.387461,0.299024,1948028715],[3246.3278,-0.018663,-11.655834,0.309144,1990693703],[3274.3278,0.077312,-11.92249,0.31922,2033116779],[3302.3278,0.173272,-12.187506,0.329252,2075308254],
+      [3330.3278,0.269208,-12.450953,0.339241,2117277816],[3358.3278,0.365108,-12.712898,0.34919,2159034373],[3386.3278,0.460966,-12.973401,0.359099,2200586183],[3414.3278,0.556772,-13.23252,0.36897,2241941003],
+      [3442.3278,0.652519,-13.490309,0.378804,2283106077],[3470.3278,0.748199,-13.746819,0.388603,2324088296],[3498.3278,0.843806,-14.0021,0.398367,2364894327],[3526.3278,0.939336,-14.256197,0.408098,2405530507],
+      [3554.3278,1.034784,-14.509156,0.417797,2446002824],[3582.3278,1.130147,-14.761016,0.427464,2486316960],[3610.3278,1.225424,-15.011817,0.4371,2526478208],[3638.3278,1.320612,-15.261593,0.446707,2566491480],
+      [3666.3278,1.415708,-15.51038,0.456285,2606361499],[3694.3278,1.51071,-15.758211,0.465835,2646092806],[3722.3278,1.605616,-16.005117,0.475359,2685689714],[3750.3278,1.700425,-16.251128,0.484856,2725156419],
+      [3778.3278,1.795136,-16.496273,0.494327,2764496946],[3806.3278,1.889749,-16.740578,0.503773,2803714990],[3834.3278,1.984264,-16.984069,0.513195,2842814070],[3862.3278,2.078679,-17.226776,0.522593,2881798414],
+      [3890.3278,2.172994,-17.468716,0.531968,2920670238],[3918.3278,2.267207,-17.70991,0.541321,2959432657],[3946.3278,2.361318,-17.950382,0.550651,2998088817],[3974.3278,2.455327,-18.190154,0.559961,3036641730],
+      [4002.3278,2.549235,-18.429244,0.569249,3075094301],[4030.3278,2.643043,-18.667674,0.578518,3113449311],[4058.3278,2.736753,-18.905459,0.587766,3151709259],[4086.3278,2.830366,-19.142617,0.596995,3189876448],
+      [4114.3278,2.92388,-19.379164,0.606205,3227953144],[4142.3278,3.017297,-19.615114,0.615396,3265941534],[4170.3278,3.110616,-19.850484,0.62457,3303843780],[4198.3278,3.203838,-20.08529,0.633726,3341662096],
+      [4226.3278,3.296963,-20.319546,0.642864,3379398620],[4254.3278,3.389993,-20.553265,0.651986,3417055323],[4282.3278,3.48293,-20.786462,0.661091,3454634093],[4310.3278,3.575773,-21.019148,0.67018,3492136713],
+      [4338.3278,3.668524,-21.251335,0.679252,3529564850],[4366.3278,3.761183,-21.483035,0.68831,3566920228],[4394.3278,3.85375,-21.714261,0.697352,3604204614],[4422.3278,3.946228,-21.945024,0.706379,3641419683],
+      [4450.3278,4.038617,-22.175335,0.715392,3678567067],[4478.3278,4.13092,-22.405205,0.72439,3715648316],[4506.3278,4.22314,-22.634643,0.733375,3752664843],[4534.3278,4.315275,-22.863655,0.742345,3789617666],
+      [4562.3278,4.407326,-23.092251,0.751301,3826508000],[4590.3278,4.499294,-23.320441,0.760244,3863337203],[4618.3278,4.591179,-23.548233,0.769174,3900106564],[4646.3278,4.682982,-23.775637,0.778092,3936817484],
+      [4674.3278,4.774704,-24.002662,0.786996,3973471279],[4702.3278,4.866348,-24.229316,0.795889,4010069172],[4730.3278,4.957915,-24.455606,0.804769,4046612327],[4758.3278,5.049406,-24.68154,0.813637,4083101741],
+      [4786.3278,5.140823,-24.907123,0.822493,4119538350],[4814.3278,5.232166,-25.132362,0.831338,4155923147],[4842.3278,5.323437,-25.357265,0.840171,4192257137],[4870.3278,5.414635,-25.581838,0.848993,4228541302],
+      [4898.3278,5.505763,-25.806088,0.857804,4264776657],[4926.3278,5.596822,-26.03002,0.866605,4300964146],[4954.3278,5.687812,-26.253639,0.875394,4337104308],[4982.3278,5.778735,-26.47695,0.884173,4373197962],
+      [5010.3278,5.869591,-26.699959,0.892941,4409246043],[5038.3278,5.960381,-26.922672,0.901699,4445249303],[5066.3278,6.051105,-27.145094,0.910448,4481208608],[5094.3278,6.141765,-27.367233,0.919186,4517124913],
+      [5122.3278,6.232362,-27.589093,0.927915,4552999063],[5150.3278,6.322898,-27.81068,0.936634,4588831835],[5178.3278,6.413375,-28.031996,0.945344,4624623921],[5206.3278,6.503795,-28.253047,0.954044,4660375823],
+      [5234.3278,6.594158,-28.473834,0.962736,4696088021],[5262.3278,6.684463,-28.694362,0.971418,4731761101],[5290.3278,6.774711,-28.914635,0.980091,4767395662],[5318.3278,6.864905,-29.134664,0.988758,4802993217],
+      [5346.3278,6.955047,-29.354457,0.997418,4838555230],[5374.3278,7.045136,-29.574008,1.00607,4874080751],[5402.3278,7.135171,-29.793322,1.014714,4909570304],[5430.3278,7.225154,-30.0124,1.023349,4945024401],
+      [5458.3278,7.315086,-30.23125,1.031976,4980443797],[5486.3278,7.404967,-30.449869,1.040595,5015828395],[5514.3278,7.494797,-30.668263,1.049206,5051179029],[5542.3278,7.584577,-30.886437,1.05781,5086496305],
+      [5570.3278,7.674307,-31.104379,1.066407,5121778488],[5598.3278,7.763988,-31.322103,1.074996,5157027849],[5626.3278,7.853625,-31.539614,1.083579,5192245215],[5654.3278,7.943214,-31.756912,1.092152,5227430323],
+      [5682.3278,8.032709,-31.973995,1.100741,5262580528],[5710.3278,8.122062,-32.190867,1.109371,5297693618],[5738.3278,8.21137,-32.407537,1.117994,5332776122],[5766.3278,8.300631,-32.624008,1.12661,5367828549],
+      [5794.3278,8.390351,-32.840253,1.135126,5402875383],[5822.3278,8.48043,-33.056281,1.14356,5437912395],[5850.3278,8.570468,-33.272118,1.151987,5472920765],[5878.3278,8.660465,-33.487768,1.160407,5507900811],
+      [5906.3278,8.750423,-33.703228,1.168821,5542852448],[5934.3278,8.84034,-33.918506,1.177227,5577776485],[5962.3278,8.930217,-34.133601,1.185628,5612672968],[5990.3278,9.020054,-34.348515,1.194021,5647542277],
+      [6018.3278,9.109852,-34.563253,1.202409,5682384770],[6046.3278,9.199611,-34.777814,1.21079,5717200823],[6074.3278,9.289332,-34.992202,1.219164,5751990705],[6102.3278,9.379016,-35.206418,1.227533,5786754593],
+      [6130.3278,9.468663,-35.420462,1.235895,5821492717],[6158.3278,9.558271,-35.634338,1.244251,5856205372],[6186.3278,9.647842,-35.848048,1.252601,5890892868],[6214.3278,9.737375,-36.061594,1.260946,5925555622],
+      [6242.3278,9.826872,-36.274979,1.269285,5960194079],[6270.3278,9.91634,-36.488205,1.277619,5994808791],[6298.3278,10.005774,-36.701272,1.285948,6029399666],[6326.3278,10.095175,-36.914181,1.294271,6063966846],
+      [6354.3278,10.184543,-37.126932,1.302589,6098510370],[6382.3278,10.273876,-37.339528,1.310901,6133030360],[6410.3278,10.363174,-37.55197,1.319207,6167527092],[6438.3278,10.452437,-37.76426,1.327509,6202000849],
+      [6466.3278,10.541665,-37.976401,1.335805,6236451961],[6494.3278,10.630858,-38.188395,1.344095,6270880779],[6522.3278,10.720019,-38.400242,1.35238,6305287524],[6550.3278,10.809147,-38.611945,1.36066,6339672324],
+      [6578.3278,10.898243,-38.823525,1.368938,6374038583],[6606.3278,10.987308,-39.034965,1.377212,6408383409],[6634.3278,11.076339,-39.246262,1.38548,6442706786],[6662.3278,11.165337,-39.457421,1.393743,6477009000],
+      [6690.3278,11.254303,-39.668441,1.402002,6511290318],[6718.3278,11.343238,-39.879324,1.410256,6545550902],[6746.3278,11.432141,-40.090071,1.418505,6579790891],[6774.3278,11.521014,-40.300682,1.426749,6614010355],
+      [6802.3278,11.609855,-40.511158,1.434989,6648209304],[6830.3278,11.698663,-40.721499,1.443224,6682387840],[6858.3278,11.787439,-40.931718,1.451455,6716547676],[6886.3278,11.87619,-41.14183,1.459684,6750691147],
+      [6914.3278,11.964907,-41.351816,1.46791,6784815373],[6940.3278,12.047265,-41.546701,1.475547,6816486810],
+    ],
+  };
+  // Solve Kepler's equation, then rotate the orbital plane into J2000 XYZ.
+  function orbitAt(i,day){
+    const row=elements[i-1];
+    const [a,e,inc,L,peri,node]=row.slice(0,6).map((v,k)=>(v+row[k+6]*day/36525)*(k<2?1:Math.PI/180));
+    const c=Math.cos(node),s=Math.sin(node),p=Math.cos(peri-node),q=Math.sin(peri-node);
+    const ci=Math.cos(inc),si=Math.sin(inc),minor=a*Math.sqrt(1-e*e);
+    function at(E){
+      const u=a*(Math.cos(E)-e),v=minor*Math.sin(E),x=p*u-q*v,y=q*u+p*v;
+      return [c*x-s*ci*y,s*x+c*ci*y,si*y];
+    }
+    const M=(L-peri)%tau;
+    let E=M;
+    for(let k=0;k<6;k++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+    return {at,point:at(E)};
+  }
+  // A logarithmic radial map keeps the inner solar system legible. The
+  // distance mode instead uses a single AU scale on all three axes.
+  const epoch=Date.UTC(2000,0,1,12),dayMs=86400000;
+  let days=-5216,running=false,lastTick=0,trace=4,linear=false,inspecting=-1;
+  let riding=false,aboard=false,progress=0,ship=null,course=null,craftTarget=null,modelReturn=null;
+  const kmText=km=>km>=1e9?(km/1e9).toFixed(2)+' billion km':km>=1e6?(km/1e6).toFixed(2)+' million km':Math.round(km).toLocaleString('en-US')+' km';
+  const dates=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+  const trackEnd=i=>tracks[i].at(-1);
+  const localTrips=[
+    ['~43,900 km / orbit','Sputnik 1 orbited Earth many times. The distance shown is one approximate orbit.'],
+    ['~41,800 km / orbit','Vostok 1 made a single trip around Earth.'],
+    ['~933,000 km','Apollo 8 traveled 579,606.9 miles including ten lunar orbits.'],
+    ['~953,000 km','Approximate round trip including time in lunar orbit.']
+  ];
+  const badge=['Radio satellite','Crew capsule','Command & service module','Eagle lunar module','Deep-space probe','Deep-space probe','Jupiter orbiter','Saturn orbiter & Titan probe','Kuiper Belt probe'];
+  const fmtDate=day=>dates.format(epoch+day*dayMs);
+  const homeScreen=()=>mode==='space'&&focus<0&&choices.space<0&&inspecting<0;
+  const nearby=()=>trace>=0&&trace<4;
+  function seek(t){
+    progress=clamp(t,0,1);
+    const data=tracks[trace];
+    if(data)days=data[0][0]+progress*(trackEnd(trace)[0]-data[0][0]);
+  }
+  // The milestone view draws a lunar loop and the return leg separately.
+  // Join them with a half orbit so Eagle's landing is visited only once.
+  function lunarRoute({legs,stops}){
+    const [departure,,,arrival]=legs.at(-2);
+    const halfOrbit=stops.length===5
+      ? [arrival,[72,91,48],[66,-90,42],departure]
+      : legs[1];
+    return [...legs.slice(0,-1),halfOrbit,legs.at(-1)];
+  }
+  function travelPoint(data,t){
+    const day=data[0][0]+t*(data.at(-1)[0]-data[0][0]);
+    let k=1;
+    while(k<data.length-1&&data[k][0]<day)k++;
+    const a=data[k-1],b=data[k],u=(day-a[0])/(b[0]-a[0]);
+    return {pt:a.map((v,i)=>v+(b[i]-v)*u),k};
+  }
+  function routeDock(){
+    return `<div class="trip-bar">
+      <select aria-label="Trace a voyage" data-path><option value="-1">No trail</option>${space.map((v,i)=>`<option value="${i}" ${i===trace?'selected':''}>${v.name}</option>`).join('')}</select>
+      ${trace<0?'':`<button type="button" data-orbit="ride">Ride path</button>
+        <label class="trip-meter"><span></span><input type="range" aria-label="Voyage timeline" min="0" max="1000" value="0"></label>
+        <button type="button" data-orbit="inspect">See craft</button>`}
+      </div>
+      <button type="button" class="sky-scale-info" data-orbit="info">About distances</button>`;
+  }
+  function notePanel(){
+    return `<section class="flight-log distance-notes" hidden>
+      <button type="button" data-orbit="info" aria-label="Close notes">×</button>
+      <h3>How far did they fly?</h3>
+      <p>Each probe trail ends at the last encounter in this atlas. Distances estimate travel around the Sun, using straight segments between 12-hour NASA/JPL samples. The glowing line is the part already traveled.</p>
+      ${Array.from([4,5,6,7,8],i=>`<p><strong>${space[i].name} · ${kmText(trackEnd(i)[4])}</strong><br>${fmtDate(tracks[i][0][0])} – ${fmtDate(trackEnd(i)[0])}
+      <span style="display:block;margin:4px 0 8px;height:4px;background:#8ce7ed;width:${100*trackEnd(i)[4]/trackEnd(4)[4]}%"></span></p>`).join('')}
+      <p>Earth and Moon flights use local illustrations and approximate distances relative to Earth. Their timelines show route progress, not elapsed time.</p>
+      <p>True spacing uses the same distance scale in every direction before projection. Atlas spacing compresses outer orbits. Worlds and ships are enlarged in both views. Planet positions use approximate elliptical orbits, with the Earth–Moon center representing Earth.</p>
+      <a href="https://ssd.jpl.nasa.gov/horizons/" target="_blank" rel="noopener">JPL Horizons ›</a>
+      <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">JPL planetary elements ›</a></section>`;
+  }
+  function statusTrip(km){
+    const time=local('.sky-clock');
+    const stamp=nearby()?'Earth frame · schematic':fmtDate(days);
+    if(time.textContent!==stamp)time.textContent=stamp;
+    if(trace<0)return;
+    const label=local('.trip-meter span'),data=tracks[trace];
+    const txt=data?kmText(km)+' of '+kmText(trackEnd(trace)[4]):localTrips[trace][0]+' · '+Math.round(100*progress)+'%';
+    if(label.textContent!==txt)label.textContent=txt;
+    local('.trip-meter input').value=Math.round(progress*1000);
+    const ride=local('[data-orbit=ride]');
+    const action=riding?'Pause ride':progress>=1?'Replay':'Ride path';
+    if(ride.textContent!==action)ride.textContent=action;
+  }
   function paintSystem(){
     const canvas=local('.solar-map');if(!canvas)return;
     const frame=prepare(canvas);if(!frame)return;
-    const {ctx,w,h}=frame,vertical=h>w*1.15;
-    canvas.dataset.zoom=String(magnification);
-    canvas.dataset.rotation=String(solarYaw);
-    const bottom=local('.stellar-foot').offsetHeight,top=local('.stellar-head').offsetHeight;
-    const height=Math.max(120,h-top-bottom),cx=w/2,cy=top+height/2;
-    const scale=Math.min((vertical?height:w)/1340,(vertical?w:height)/700);
-    const size=clamp(scale,.57,1.65);
-    targets=[];
+    const {ctx,w,h}=frame,vertical=h>w*1.1;
+    canvas.dataset.zoom=String(magnification);canvas.dataset.rotation=String(solarYaw);
+    canvas.dataset.tilt=String(solarTilt);
+    const bottom=local('.stellar-foot').offsetHeight,top=local('.stellar-head').offsetHeight+(w<=610?44:0);
+    const height=Math.max(120,h-top-bottom),now=performance.now();
+    let cx=w/2,cy=top+height/2;
+    const size=clamp(Math.min(w/1130,height/620),.54,1.5);
+    const previousCraft=craftTarget;
+    targets=[];craftTarget=null;
+    if(inspecting>=0){
+      const radius=Math.min(w*.44,height*.48)*magnification;
+      const halo=ctx.createRadialGradient(cx,cy,0,cx,cy,radius*1.36);
+      halo.addColorStop(0,'#41657ba6');halo.addColorStop(1,'#16264e00');
+      ctx.fillStyle=halo;ctx.fillRect(0,0,w,h);
+      ctx.beginPath();ctx.arc(cx,cy,radius*.87,0,tau);
+      ctx.setLineDash([1,9]);ctx.strokeStyle='#78cbff66';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
+      exhibitCraft(ctx,cx,cy,radius,space[inspecting].name,solarYaw,solarTilt);
+      return;
+    }
     if(focus>=0){
       const [name]=system[focus];
       const radius=Math.min(w/(name==='Saturn'?5:2.7),height*.396)*magnification;
-      if(approach){
-        const t=clamp((performance.now()-approach.start)/460,0,1);
-        const f=1-(1-t)**3;
-        const blend=(a,b)=>a+(b-a)*f;
-        planet(ctx,name,blend(approach.x,cx),blend(approach.y,cy),blend(approach.r,radius),solarYaw,solarTilt-.38);
-        if(t<1)refreshSpace();else approach=null;
-      }else planet(ctx,name,cx,cy,radius,solarYaw,solarTilt-.38);
+      const t=approach?clamp((now-approach.start)/650,0,1):1;
+      const f=1-(1-t)**3;
+      const blend=(a,b)=>a+(b-a)*f;
+      planet(ctx,name,blend(approach?.x??cx,cx),blend(approach?.y??cy,cy),blend(approach?.r??radius,radius),solarYaw,solarTilt);
+      const x=cx-Math.min(w*.33,radius*1.08),y=cy+Math.min(height*.29,radius*.8);
+      drawPilot(ctx,blend(approach?.shipX??x,x),blend(approach?.shipY??y,y),clamp(w*.071,35,65),-.3,1-t);
+      if(t<1)refreshSpace();else approach=null;
       return;
     }
-    const pos=(d,angle)=>{
-      const t=angle+solarYaw,z=d*Math.sin(t),k=scale*magnification*1800/(1800-z*.45);
-      const a=d*Math.cos(t)*k,b=z*Math.sin(solarTilt)*k;
-      return [cx+(vertical?-b:a),cy+(vertical?a:b),z];
-    };
-    for(const [,d] of system.slice(1)){
-      ctx.beginPath();
-      for(let j=0;j<=150;j++){const [x,y]=pos(d,j*tau/150);ctx.lineTo(x,y);}
-      ctx.lineWidth=1;ctx.strokeStyle='rgba(160,199,255,.31)';ctx.stroke();
-    }
-    const rng=randomStream(89);
-    for(let i=0;i<1450;i++){
-      const [x,y]=pos(276+rng()*35,tau*rng());
-      ctx.fillStyle=i%4?'#a3cbff65':'#ffd89988';ctx.fillRect(x,y,1+rng(),1+rng());
-    }
-    if(running){
-      const now=performance.now();
-      days+=Math.min(100,now-lastTick)*.009;lastTick=now;
+    const dt=Math.min(100,now-lastTick);lastTick=now;
+    if(riding||running){
+      if(riding){
+        seek(progress+dt/19000);
+        if(progress>=1)riding=false;
+      }else{
+        days+=dt*.009;
+        if(days>18261)days=0;
+      }
       refreshSpace();
     }
-    const worlds=system.map(([name,d,t,r],i)=>{
-      const [x,y,z]=pos(d,t+tau*days/periods[i]);
-      return {name,x,y,z,i,r:r*size*Math.sqrt(magnification)*(1+z/3000)};
-    });
-    ctx.font='600 '+(w<600?12:15)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+    const localView=nearby(),axis=solarYaw;
+    const ca=Math.cos(axis),sa=Math.sin(axis),st=Math.sin(solarTilt),ct=Math.cos(solarTilt);
+    const span=trace===8?45:31;
+    const major=(vertical?height:w)*.463,minor=(vertical?w:height)*.462;
+    const extent=Math.min(major,minor/Math.max(.28,Math.abs(st)))*magnification;
+    const distance=r=>linear?r/span:Math.log1p(4.6*r)/Math.log1p(4.6*span);
+    function project([x,y,z]){
+      const r=Math.hypot(x,y,z),s=r?extent*distance(r)/r:0;
+      const u=(ca*x-sa*y)*s,b=(sa*x+ca*y)*s,v=-b*st-z*s*ct;
+      return [cx+(vertical?-v:u),cy+(vertical?u:v),b*ct-z*s*st];
+    }
+    function line(points,color,width){
+      ctx.beginPath();
+      for(const p of points)ctx.lineTo(p[0],p[1]);
+      ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+    }
+    let path=[],k=0,head,km=0;
+    // Keep the pilot in view when zoomed into a ride. At 1× the
+    // camera stays centered on the Sun (or Earth for a local trip).
+    const follow=aboard&&magnification>1?1-1/magnification**1.5:0;
+    const worlds=[];
+    if(localView){
+      // Geocentric inset on the same canvas for sub-pixel Earth missions.
+      const moon=trace>=2;
+      const basis=flightPlan(space[trace]);
+      const factor=Math.min((vertical?height:w)/620,(vertical?w:height)/390)*magnification;
+      const place=([x,y,z])=>{
+        const a=(x*Math.cos(solarYaw)-z*Math.sin(solarYaw))*factor;
+        const b=((x*Math.sin(solarYaw)+z*Math.cos(solarYaw))*st-y*ct)*factor;
+        return [cx+(vertical?-b:a),cy+(vertical?a:b),z];
+      };
+      for(const b of basis.bodies){
+        const [x,y,z]=place(b.at);
+        worlds.push({x,y,z,r:b.r*factor,name:b.name,i:b.name==='Earth'?3:9});
+      }
+      if(moon){
+        for(const [a,b,c,d] of lunarRoute(basis)){
+          for(let j=0;j<=48;j++){
+            const u=j/48,v=1-u;
+            path.push(place(a.map((n,i)=>v**3*n+3*u*v*v*b[i]+3*u*u*v*c[i]+u**3*d[i])));
+          }
+        }
+      }else for(let j=0;j<=160;j++){
+        const a=tau*j/160;
+        path.push(place([245*Math.cos(a),-125*Math.sin(a),155*Math.sin(a)]));
+      }
+      const step=progress*(path.length-1);
+      k=Math.min(path.length-1,Math.floor(step)+1);
+      head=path[k-1].map((v,i)=>v+(path[k][i]-v)*(step-k+1));
+      if(follow){
+        const dx=(cx-head[0])*follow,dy=(cy-head[1])*follow;
+        for(const pt of [...path,head]){pt[0]+=dx;pt[1]+=dy;}
+        for(const p of worlds){p.x+=dx;p.y+=dy;}
+      }
+    }else{
+      if(trace>=4){
+        const data=tracks[trace],sample=travelPoint(data,progress);
+        const here=sample.pt.slice(1,4);
+        const [x,y]=project(here);
+        cx+=(cx-x)*follow;cy+=(cy-y)*follow;
+        path=data.map(p=>project(p.slice(1,4)));head=project(here);km=sample.pt[4];k=sample.k;
+      }
+      worlds.push({i:0,x:cx,y:cy,z:0,r:(linear?14:43)*size*Math.sqrt(magnification),name:'Sun'});
+      for(let i=1;i<=8;i++){
+        const {at,point}=orbitAt(i,days),[x,y,z]=project(point);
+        line(Array.from({length:161},(_,j)=>project(at(j*tau/160))),'#a4ceff55',1);
+        const r=system[i][1]*size*Math.sqrt(magnification)*(linear&&i<=4 ? .31 : 1);
+        worlds.push({i,x,y,z,r,name:system[i][0]});
+      }
+      const rng=randomStream(89);
+      for(let j=0;j<900;j++){
+        const a=tau*rng(),r=2.15+1.09*rng();
+        const [x,y]=project([r*Math.cos(a),r*Math.sin(a),.24*(rng()-.5)]);
+        ctx.fillStyle=j%4?'#a3cbff65':'#ffd89988';ctx.fillRect(x,y,1.3,1.3);
+      }
+    }
+    statusTrip(km);
+    if(head){
+      ctx.save();ctx.setLineDash([4,6]);line(path,'#fdd193ce',1.6);ctx.setLineDash([]);
+      ctx.shadowBlur=9;ctx.shadowColor='#30efff';
+      line([...path.slice(0,k),head],'#71f7ff',2.3);ctx.restore();
+    }
     for(const p of worlds.sort((a,b)=>a.z-b.z)){
       const {x,y,r,name}=p;
       if(x<-2*r||y<-2*r||x>w+2*r||y>h+2*r)continue;
       planet(ctx,name,x,y,r,solarYaw,solarTilt-.41);targets.push(p);
     }
-    const labels=[];
-    for(const p of targets){
+    if(head){
+      const [x,y]=head;
+      ctx.save();ctx.beginPath();ctx.arc(x,y,7,0,tau);ctx.strokeStyle='#ffedbf';ctx.stroke();ctx.restore();
+      // Place the thumbnail beside the route, clear of the destination.
+      const scale=clamp(size,.59,1),gap=scale*41;
+      let best=-Infinity;
+      for(let j=0;j<8;j++){
+        const a=j*tau/8;
+        const tx=clamp(x+Math.cos(a)*gap*2,gap,w-gap);
+        const ty=clamp(y+Math.sin(a)*gap*2,top+gap,h-bottom-gap);
+        const clearance=Math.min(Math.hypot(tx-x,ty-y)-gap,...targets.map(t=>
+          Math.hypot(tx-t.x,ty-t.y)-t.r*(t.name==='Saturn'?2:1)));
+        const stable=previousCraft?.side===j?gap*.5:0;
+        const score=Math.min(clearance,gap)-Math.hypot(tx-x,ty-y)*.09+stable;
+        if(score>best){best=score;craftTarget={x:tx,y:ty,side:j};}
+      }
+      const {x:tx,y:ty}=craftTarget;
+      line([head,[tx,ty]],'#ffdaa399',1);
+      ctx.save();ctx.translate(tx,ty);ctx.scale(scale,scale);
+      spacecraft(ctx,0,0,space[trace].name,solarYaw*.24,solarTilt*.22);
+      ctx.restore();
+    }
+    ctx.font='600 '+(w<600?12:15)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+    const labels=craftTarget?[{...craftTarget,half:26}]:[];
+    for(const p of targets.slice().reverse()){
       const {x,y,r,name}=p;
-      const half=ctx.measureText(name).width/2+6;
-      const gap=r*(name==='Saturn'?1.21:1)+16;
-      const lx=clamp(x,half,w-half);
-      for(const ly of [y+gap,y-gap,y+gap+22,y-gap-22]){
-        if(ly<top||ly>h-bottom+5||labels.some(l=>Math.abs(l.x-lx)<half+l.half&&Math.abs(l.y-ly)<20))continue;
-        if(targets.some(q=>q!==p&&Math.abs(q.x-lx)<q.r+half&&Math.abs(q.y-ly)<q.r+8))continue;
+      if(x<0||x>w||y<top||y>h-bottom)continue;
+      const half=ctx.measureText(name).width/2+5;
+      const gap=r*(name==='Saturn'?1.22:1)+15;
+      const positions=[[x,y+gap],[x,y-gap],[x,y+gap+21],[x,y-gap-21],
+        [x-half-r-5,y],[x+half+r+5,y]];
+      for(const [px,ly] of positions){
+        const lx=clamp(px,half,w-half);
+        if(ly===y&&Math.abs(x-lx)<half+r)continue;
+        if(ly<top||ly>h-bottom+5||labels.some(l=>Math.abs(l.x-lx)<half+l.half&&Math.abs(l.y-ly)<19))continue;
+        if(targets.some(q=>q!==p&&Math.abs(q.x-lx)<q.r+half&&Math.abs(q.y-ly)<q.r+7))continue;
         ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#030b1e';ctx.strokeText(name,lx,ly);
         ctx.fillStyle=name==='Sun'?'#ffd587':'#edf5ff';ctx.fillText(name,lx,ly);
         labels.push({x:lx,y:ly,half});p.label=[lx,ly,half];break;
       }
     }
+    if(!ship||ship.width!==w||ship.height!==h){
+      ship={x:w*(vertical ? .12 : .16),y:top+height*(vertical ? .69 : .77),heading:-.3,width:w,height:h};
+      course=null;
+    }
+    if(aboard&&head){
+      const after=path[Math.min(k+1,path.length-1)],before=path[Math.max(k-1,0)];
+      ship={width:w,height:h,x:head[0],y:head[1],heading:Math.atan2(after[1]-before[1],after[0]-before[0])};
+    }else if(course){
+      const dx=clamp(course.x,26,w-26)-ship.x,dy=clamp(course.y,top+22,h-bottom-18)-ship.y;
+      const d=Math.hypot(dx,dy);
+      const u=Math.min(1,Math.max(5,dt*.8)/Math.max(d,1));
+      ship.x+=dx*u;ship.y+=dy*u;ship.heading=Math.atan2(dy,dx);
+      if(u===1)course=null;else refreshSpace();
+    }
+    ship.x=clamp(ship.x,26,w-26);ship.y=clamp(ship.y,top+22,h-bottom-18);
+    drawPilot(ctx,ship.x,ship.y,clamp(size*54,32,66),ship.heading,course||riding?1:.14);
   }
   function refreshSpace(){
     if(mode!=='space'||spaceFrame)return;
@@ -9282,16 +10272,25 @@ function workshopRoutes(root) {
     });
   }
   function resetSky(){
-    solarYaw=0;solarTilt=.51;magnification=1;fingers.clear();
-    running=false;days=0;approach=null;
+    solarYaw=homeScreen()&&!nearby()?1.2:0;solarTilt=homeScreen() ? .59 : 0;magnification=1;fingers.clear();
+    riding=false;aboard=false;course=null;ship=null;craftTarget=null;
+    running=false;approach=null;
+    if(homeScreen()&&tracks[trace])seek(progress);
     const play=local('[data-orbit=play]');
     if(play){play.textContent='▶︎';play.setAttribute('aria-pressed','false');}
   }
+  function inspect(index){
+    modelReturn={index:choices.space,focus,selected,solarYaw,solarTilt,magnification,ship,aboard};
+    inspecting=index;choices.space=-1;focus=-1;
+    picker.value='-1';resetSky();render();
+  }
   function explore(index=-1,world=-1){
+    inspecting=-1;
+    const pilot=ship;
     const from=choices.space===-1&&focus<0&&!reduced.matches?targets.find(p=>p.i===world):null;
     choices.space=index;focus=world;picker.value=String(index);
     resetSky();
-    if(from)approach={...from,start:performance.now()};
+    if(from)approach={...from,shipX:pilot?.x,shipY:pilot?.y,start:performance.now()};
     render();
   }
   function renderSpace(body,v){
@@ -9306,18 +10305,25 @@ function workshopRoutes(root) {
       <button type="button" data-orbit="exit" aria-label="Close Solar Atlas">×</button>`;
     local('.flight-slot').append(picker);
     picker.setAttribute('aria-label','Space flights');
-    const foot=flights?`<div class="flight-note"><div class="journal" aria-live="polite"></div>
+    const overview=homeScreen();
+    const foot=inspecting>=0?`<div class="craft-card"><button type="button" data-orbit="back">‹ Back</button>
+        <div><small>${badge[inspecting]}</small><h3>${space[inspecting].name}</h3><p>Drag to turn · Pinch or scroll to zoom</p></div>
+        <button type="button" data-flight="${inspecting}">Mission ›</button></div>`:flights?`<div class="flight-note"><div class="journal" aria-live="polite"></div>
       <div class="flight-steps"><button type="button" data-orbit="prev" aria-label="Previous milestone">‹</button>
       ${v.stops.map(([name],i)=>`<button type="button" data-stop="${i}" aria-label="${name}" title="${name}">${i+1}</button>`).join('')}
       <button type="button" class="sail" aria-label="Next milestone">›</button></div>
-      <button type="button" data-orbit="log">Flight log</button></div>`:
-      focus<0?`<div class="sky-hint">Select a world to explore <span>·</span> Drag to rotate <span>·</span> Scroll or pinch to zoom</div>`:worldInfo();
-    body.innerHTML=`<canvas class="${flights?'apollo-scene':'solar-map'}" tabindex="0" aria-label="${flights?v.name:'Solar system'} in 3D. Use arrow keys to turn, plus or minus to zoom and Home to reset."></canvas>
-      <div class="sky-tools">${!flights&&focus<0?'<button type="button" data-orbit="play" aria-pressed="false" aria-label="Animate planetary orbits" title="Play or pause orbits">▶︎</button>':''}<button type="button" data-orbit="in" aria-label="Zoom in">+</button><button type="button" data-orbit="out" aria-label="Zoom out">−</button>
+      <button type="button" data-orbit="inspect">See craft</button><button type="button" data-orbit="log">Flight log</button></div>`:
+      focus<0?routeDock():worldInfo();
+    body.innerHTML=`<canvas class="${flights?'apollo-scene':'solar-map'}" tabindex="0" aria-label="${flights?v.name:inspecting>=0?space[inspecting].name:'Solar system'} in 3D. Use arrow keys to turn, plus or minus to zoom and Home to reset.${overview?' Tap open space or use W A S D to fly.':''}"></canvas>
+      ${overview?`<div class="chart-key"><span class="sky-clock"></span>
+        ${nearby()?'':`<button type="button" data-orbit="spacing" aria-pressed="${linear}">${linear?'True spacing':'Atlas spacing'}</button>`}
+        <span class="pilot-guide">Tap to fly · Drag to rotate</span></div>${notePanel()}`:''}
+      <div class="sky-tools">${overview&&!nearby()?'<button type="button" data-orbit="play" aria-pressed="false" aria-label="Animate planetary orbits" title="Play or pause orbits">▶︎</button>':''}<button type="button" data-orbit="in" aria-label="Zoom in">+</button><button type="button" data-orbit="out" aria-label="Zoom out">−</button>
       <button type="button" data-apollo-turn="reset" aria-label="Reset view" title="Reset view">↺</button></div>
-      <div class="stellar-foot">${foot}<div class="sky-scale">Illustrative model · not to scale</div></div>
+      <div class="stellar-foot">${foot}<div class="sky-scale">${overview?(nearby()?'Illustrative route':linear?'Linear AU · bodies enlarged':'Compressed AU · bodies enlarged'):'Illustrative model · not to scale'}</div></div>
       ${flights?`<section class="flight-log" hidden><button type="button" data-orbit="log" aria-label="Close flight log">×</button>
         <h3>${v.name}</h3><p>${v.years} · ${v.patron}</p><p>${v.meaning}</p><p class="flight-story"></p>
+        <button type="button" data-orbit="trace">Trace path on atlas ›</button>
         <a href="${v.source[1]}" target="_blank" rel="noopener">${v.source[0]} ›</a>
         ${v.more?`<a href="${v.more[1]}" target="_blank" rel="noopener">${v.more[0]} ›</a>`:''}</section>
         <div class="sky-views"><button type="button" data-apollo-view="3d" aria-pressed="true">3D flight</button><button type="button" data-apollo-view="flat" aria-pressed="false">Flat diagram</button></div>
@@ -9328,16 +10334,48 @@ function workshopRoutes(root) {
     body.querySelector('canvas').focus({preventScroll:true});
   }
   function worldInfo(){
-    const [name,,,,kind,note]=system[focus];
+    const [name,,kind,note]=system[focus];
     const related=space.map((v,i)=>{
-      const visits=v.kind==='earth'||v.kind==='moon'?name==='Earth':v.stops.some(s=>s[0]===name||name==='Earth');
+      const visits=name==='Moon'?v.kind==='moon':v.kind==='earth'||v.kind==='moon'?name==='Earth':v.stops.some(s=>s[0]===name||name==='Earth');
       return visits?`<button type="button" data-flight="${i}">${v.name} ›</button>`:'';
     }).join('');
     return `<div class="world-info"><button type="button" data-orbit="home">‹ All worlds</button><div><small>${kind}</small><h3>${name}</h3><p>${note}</p></div>
       ${name==='Earth'?`<button type="button" data-orbit="flights">Choose flight ›</button>`:`<div class="related">${related}</div>`}</div>`;
   }
   function skyAction(key){
+    if(key==='trace'){trace=choices.space;seek(1);explore();return;}
+    if(key==='inspect'){inspect(choices.space>=0?choices.space:trace);return;}
+    if(key==='back'){
+      const view=modelReturn;
+      explore(view.index,view.focus);
+      if(view.index>=0)selectStop(view.selected,false);
+      else{
+        ({solarYaw,solarTilt,magnification,ship,aboard}=view);
+        refreshSpace();
+      }
+      return;
+    }
+    if(key==='spacing'){
+      linear=!linear;
+      const toggle=local('[data-orbit=spacing]');
+      toggle.textContent=linear?'True spacing':'Atlas spacing';
+      toggle.setAttribute('aria-pressed',String(linear));
+      local('.sky-scale').textContent=linear?'Linear AU · bodies enlarged':'Compressed AU · bodies enlarged';
+      refreshSpace();return;
+    }
+    if(key==='info'){
+      const notes=local('.distance-notes');notes.hidden=!notes.hidden;
+      (notes.hidden?local('.sky-scale-info'):notes.querySelector('button')).focus();return;
+    }
+    if(key==='ride'){
+      running=false;course=null;aboard=true;riding=!riding;
+      const play=local('[data-orbit=play]');
+      if(play){play.textContent='▶︎';play.setAttribute('aria-pressed','false');}
+      if(progress===1)seek(0);
+      lastTick=performance.now();refreshSpace();return;
+    }
     if(key==='play'){
+      if(trace>=4){trace=-1;const day=days;explore();days=day;}
       running=!running;lastTick=performance.now();
       const play=local('[data-orbit=play]');
       play.textContent=running?'Ⅱ':'▶︎';play.setAttribute('aria-pressed',String(running));
@@ -9365,9 +10403,9 @@ function workshopRoutes(root) {
   }
   function rotateSpace(dx,dy){
     if(apollo3d){
-      apolloCamera[0]=(apolloCamera[0]+dx)%tau;apolloCamera[1]=clamp(apolloCamera[1]+dy,-1.27,1.27);
+      apolloCamera[0]=(apolloCamera[0]+dx)%tau;apolloCamera[1]=(apolloCamera[1]+dy)%tau;
     }else{
-      solarYaw=(solarYaw+dx)%tau;solarTilt=clamp(solarTilt+dy,focus<0 ? .16 : -1,1.35);
+      solarYaw=(solarYaw+dx)%tau;solarTilt=(solarTilt+dy)%tau;
     }
     refreshSpace();
   }
@@ -9385,18 +10423,28 @@ function workshopRoutes(root) {
     const distance=fingers.size===2?pinchDistance(fingers.values()):0;
     p.x=e.clientX;p.y=e.clientY;p.moved=true;
     if(distance)zoomSpace(pinchDistance(fingers.values())/distance);
-    else rotateSpace(dx*.008,-dy*.005);
+    else{
+      const speed=tau/clamp(e.target.clientWidth*.88,265,940);
+      rotateSpace(dx*speed,-dy*speed);
+    }
   }
   function skyUp(e){
     const p=fingers.get(e.pointerId);fingers.delete(e.pointerId);
-    if(!p||p.moved||e.type!=='pointerup'||!e.target.matches('.solar-map')||focus>=0)return;
+    if(!p||p.moved||e.type!=='pointerup'||!e.target.matches('.solar-map')||!homeScreen())return;
     const rect=e.target.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
     const hit=targets.slice().reverse().find(t=>Math.hypot(x-t.x,y-t.y)<Math.max(20,t.r)||
       (t.label&&Math.abs(x-t.label[0])<t.label[2]&&Math.abs(y-t.label[1])<14));
     if(hit)explore(-1,hit.i);
+    else if(craftTarget&&Math.hypot(x-craftTarget.x,y-craftTarget.y)<38)inspect(trace);
+    else{riding=false;aboard=false;course={x,y};refreshSpace();}
   }
   function skyKeys(e){
     if(!skyTarget(e)||e.ctrlKey||e.metaKey||e.altKey)return;
+    const steer={w:[0,-1],a:[-1,0],s:[0,1],d:[1,0]}[e.key.toLowerCase()];
+    if(homeScreen()&&ship&&steer){
+      riding=false;aboard=false;course={x:clamp(ship.x+steer[0]*65,30,e.target.clientWidth-30),y:clamp(ship.y+steer[1]*65,local('.stellar-head').offsetHeight+72,e.target.clientHeight-local('.stellar-foot').offsetHeight-25)};
+      e.preventDefault();refreshSpace();return;
+    }
     const motion={ArrowLeft:[-.16,0],ArrowRight:[.16,0],ArrowUp:[0,.11],ArrowDown:[0,-.11]}[e.key];
     if(motion)rotateSpace(...motion);
     else if(['Home','0','+','=','-'].includes(e.key))skyAction(e.key==='-'?'out':'+='.includes(e.key)?'in':'reset');
@@ -9884,7 +10932,10 @@ function workshopRoutes(root) {
     const head=local('.stellar-head');
     if(mode==='sea'){
       local('.atlas-label').append(picker);picker.removeAttribute('aria-label');head.innerHTML='';
-    }else{choices.space=-1;focus=-1;resetSky();}
+    }else{
+      choices.space=-1;focus=-1;inspecting=-1;linear=false;trace=4;
+      progress=(-5216-tracks[4][0][0])/(trackEnd(4)[0]-tracks[4][0][0]);resetSky();
+    }
     local('.atlas').dataset.atlasMode=mode;
     const sea=mode==='sea';
     local('.atlas-banner-title').textContent=sea?'The Map Room':'The Star Atlas';
@@ -9920,8 +10971,17 @@ function workshopRoutes(root) {
     if(event.target.closest('.sail'))selectStop((selected+1)%entry().stops.length,true);
   };
   picker.addEventListener('change',change);root.addEventListener('click',click);
-  const worldChange=e=>{if(e.target.matches('.planet-picker'))explore(-1,Number(e.target.value));};
-  const apolloEvents=[['pointerdown',skyDown],['pointermove',skyMove],['pointerup',skyUp],['pointercancel',skyUp],['lostpointercapture',skyUp],['keydown',skyKeys],['wheel',skyWheel],['change',worldChange]];
+  function worldChange(e){
+    if(e.target.matches('.planet-picker'))explore(-1,Number(e.target.value));
+    if(e.target.matches('[data-path]')){
+      trace=Number(e.target.value);seek(1);explore();
+    }
+  }
+  function scrub(e){
+    if(!e.target.matches('.trip-meter input'))return;
+    riding=false;course=null;seek(Number(e.target.value)/1000);refreshSpace();
+  }
+  const apolloEvents=[['pointerdown',skyDown],['pointermove',skyMove],['pointerup',skyUp],['pointercancel',skyUp],['lostpointercapture',skyUp],['keydown',skyKeys],['wheel',skyWheel],['change',worldChange],['input',scrub]];
   window.addEventListener('resize',refreshSpace);
   const seaEvents=[['wheel',seaWheel],['pointerdown',seaDown],['pointermove',seaMove],['pointerup',seaUp],['pointercancel',seaUp],['lostpointercapture',seaUp],['keydown',seaKeys]];
   seaEvents.forEach(([name,fn])=>root.addEventListener(name,fn));
@@ -10685,7 +11745,7 @@ function bindWorkshopButtons(container) {
     const title = document.createElement('strong');
     title.textContent = mode[0];
     const sub = document.createElement('small');
-    sub.textContent = {math: '50 problems • illustrated solutions', routes: '8 voyages • 5 space missions',
+    sub.textContent = {math: '50 problems • illustrated solutions', routes: '8 voyages • 9 space missions',
       plant: 'Flower & tree • 14 structures', cell: 'Plant & animal • 8 cell parts'}[key];
     opener.replaceChildren(art, title, sub);
     opener.onclick = () => open(opener, ...mode);

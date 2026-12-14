@@ -146,3 +146,67 @@ dialog.rally-workshop.sky-open[open]{position:fixed;inset:0;width:100%;max-width
  .sky-open .atlas .world-info,.sky-open .atlas .flight-note,.sky-open .atlas .flight-log{animation:atlas-rise .28s ease-out}
  @keyframes atlas-rise{from{opacity:.2;transform:translateY(9px)}to{opacity:1;transform:none}}
 }
+
+/* Solar Atlas flight console */
+.sky-open .atlas .chart-key{position:absolute;top:calc(80px + env(safe-area-inset-top));left:26px;display:grid;gap:7px;justify-items:start;color:#cfedff;font:500 13px system-ui}
+.sky-open .atlas .sky-clock,.sky-open .atlas .craft-card small{font:700 12px system-ui;color:#80eff4;text-transform:uppercase;letter-spacing:1.6px}
+.sky-open .atlas .chart-key button{border-radius:7px;font-size:12px;padding:0 10px;min-height:34px}
+.sky-open .atlas :is(.trip-bar,.craft-card){display:flex;justify-content:center;align-items:center;width:fit-content;max-width:100%;margin:auto;gap:12px;padding:10px 15px;background:#08162eee;border-radius:20px;border:1px solid #7ac8e956;box-shadow:0 6px 26px #03081db0}
+.sky-open .atlas .trip-bar select{width:175px;color:#ffe1a2}
+.sky-open .atlas .trip-bar [data-orbit=ride]{background:#fbd591;color:#101c37;min-width:104px}
+.sky-open .atlas .trip-meter{display:grid;gap:3px;text-align:left;min-width:235px;font:600 13px system-ui;color:#99efff}
+.sky-open .atlas .trip-meter input{width:100%;accent-color:#6ce5ed;cursor:pointer;margin:0;min-height:22px}
+.sky-open .atlas .sky-scale-info{position:absolute;bottom:14px;left:12px;border:0;color:#c1d5f2;background:transparent;font-size:12px}
+.sky-open .atlas .craft-card h3{font:700 24px Georgia;color:#ffdfa1;margin:3px 0}
+.sky-open .atlas .craft-card p{margin:0;color:#dfedff;font:500 13px system-ui}
+.sky-open .atlas .flight-log [data-orbit=trace]{float:none;width:auto;padding:0 15px;font-size:14px}
+.sky-open .atlas .distance-notes p{margin:10px 0}
+.sky-open .atlas .sky-tools [data-orbit=play]{font-size:0}
+.sky-open .atlas .sky-tools [data-orbit=play]:before{content:'';display:inline-block;width:0;height:0;border:8px solid transparent;border-right:0;border-left:13px solid currentColor}
+.sky-open .atlas .sky-tools [data-orbit=play][aria-pressed=true]:before{width:6px;height:16px;border:none;border-inline:4px solid currentColor}
+@media(max-width:990px){
+ .sky-open .atlas .flight-note{flex-wrap:wrap;justify-content:center;gap:7px}
+ .sky-open .atlas .flight-note .journal{flex-basis:100%}
+ .sky-open .atlas .sky-scale-info{bottom:0;min-height:30px}
+ .sky-open .atlas .trip-bar{gap:6px;padding:8px}
+}
+@media(max-width:850px){
+ .sky-open .atlas .chart-key{left:auto;right:12px;justify-items:end;top:calc(77px + env(safe-area-inset-top))}
+ .sky-open .atlas .pilot-guide{display:none}
+}
+@media(max-width:720px){
+ .sky-open .atlas .trip-bar{display:grid;grid-template-columns:minmax(80px,1fr) auto auto;width:100%}
+ .sky-open .atlas .trip-bar select{min-width:0;width:100%}
+ .sky-open .atlas .trip-bar [data-orbit=ride]{min-width:80px}
+ .sky-open .atlas .trip-meter{grid-column:1/-1;grid-row:2;text-align:center;min-width:0;font-size:12px}
+ .sky-open .atlas .trip-bar [data-orbit=inspect]{grid-column:3;grid-row:1}
+ .sky-open .atlas .trip-bar button{padding-inline:7px}
+ .sky-open .atlas .trip-bar select:only-child{grid-column:1/-1}
+ .sky-open .atlas .sky-scale-info{bottom:auto;top:-10px;left:4px;font-size:11px}
+ .sky-open .atlas .chart-key{font-size:10px;top:calc(72px + env(safe-area-inset-top));gap:4px}
+ .sky-open .atlas .chart-key button{min-height:30px;font-size:11px}
+ .sky-open .atlas .sky-clock{font-size:10px;letter-spacing:.6px}
+ .sky-open .atlas .craft-card{padding:8px;gap:4px}
+ .sky-open .atlas .craft-card h3{font-size:18px}
+ .sky-open .atlas .craft-card small{font-size:10px}
+ .sky-open .atlas .craft-card p{font-size:11px}
+ .sky-open .atlas .sky-scale{font-size:8px}
+}
+@media(max-width:380px){
+ .sky-open .atlas .stellar-head{gap:3px;padding-inline:4px}
+ .sky-open .atlas .stellar-head .planet-picker{width:87px;flex:none}
+ .sky-open .atlas .stellar-head select,.sky-open .atlas .trip-bar select{padding-inline:0;letter-spacing:-.45px}
+ .sky-open .atlas .trip-bar{gap:4px;padding-inline:3px}
+}
+@media(max-height:520px){
+ .sky-open .atlas .chart-key{left:10px;right:auto;top:57px;justify-items:start}
+ .sky-open .atlas .pilot-guide{display:none}
+ .sky-open .atlas .trip-bar{display:flex;width:fit-content;padding:4px}
+ .sky-open .atlas .trip-bar select{width:172px;max-width:30vw;padding-inline:3px}
+ .sky-open .atlas .trip-meter{min-width:100px;font-size:11px}
+ .sky-open .atlas .trip-bar button{font-size:12px;padding:0 8px}
+ .sky-open .atlas .sky-scale-info{bottom:auto;top:-29px}
+ .sky-open .atlas .flight-note .journal{flex:1}
+ .sky-open .atlas .flight-note{flex-wrap:nowrap}
+ .sky-open .atlas .flight-steps{flex-wrap:nowrap}
+}

@@ -40,7 +40,7 @@ for(const flag of ['data-ce-view="flat"','data-ce-view="cutaway"','data-ce3d-pee
 }
 console.log('All nine 3D missions and cell models preserve their flat study paths');
 
-const seaGeometry=routes3d.replace('  const allSea =','  return {geoVector,seaProject,sampleSeaLeg,seaTracks,shipModel,seaColors};\n  const allSea =');
+const seaGeometry=routes3d.replace('  const allSea =','  return {tracks,orbitAt,lunarRoute,geoVector,seaProject,sampleSeaLeg,seaTracks,shipModel,seaColors};\n  const allSea =');
 const mockRouteRoot={querySelector(){return {};}};
 const geo=vm.runInNewContext(seaGeometry+'\nworkshopRoutes(root)',{root:mockRouteRoot,matchMedia:()=>({matches:false})});
 const near=(got,want)=>assert.ok(Math.abs(got-want)<.000001,'expected '+got+' ≈ '+want);
@@ -62,3 +62,33 @@ for(const hook of ['data-sea-view="globe"','data-sea-view="flat"','data-sea-voya
   assert(routes3d.includes(hook),hook);
 }
 console.log('Sea globe: orthographic coordinates, horizon, dateline, all eight unique route tracks and controls verified.');
+
+// Near perihelion at J2000, Earth is just under 1 AU from the Sun.
+assert(Math.abs(Math.hypot(...geo.orbitAt(3,0).point)-.9833)<.0001);
+for(const [offset,expected] of [7.13,2.17,4.23,3.82,6.82].entries()){
+ const data=geo.tracks[4+offset];
+ assert.equal(data[0][4],0);
+ for(let i=1;i<data.length;i++){
+  assert(data[i].every(Number.isFinite));
+  assert(data[i][0]>data[i-1][0] && data[i][4]>data[i-1][4]);
+ }
+ const final=data.at(-1);
+ assert(Math.abs(final[4]/1e9-expected)<.01);
+ // Endpoints of these encounter tracks should be near the host planet.
+ const planet=[8,6,5,6][offset];
+ if(planet){
+  const xyz=geo.orbitAt(planet,final[0]).point;
+  assert(Math.hypot(...xyz.map((v,i)=>v-final[1+i]))<.1);
+ }
+}
+console.log('Solar Atlas orbital elements, encounter positions and five probe distances verified.');
+
+for(const i of [2,3]){
+ const route=geo.lunarRoute(plans[i]);
+ const stops=plans[i].stops;
+ assert.equal(route[0][0],stops[0]);
+ assert.equal(route.at(-1)[3],stops.at(-1));
+ for(let j=1;j<route.length;j++)assert.equal(route[j-1][3],route[j][0]);
+ if(i===3)assert.equal(route.filter(leg=>leg[3]===stops[2]).length,1);
+}
+console.log('Apollo routes are continuous with one Eagle landing.');
