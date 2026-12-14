@@ -339,7 +339,7 @@ function workshopRoutes(root) {
   .atlas .sea-source-note{padding:.36rem .55rem}
   @media(max-width:450px){.atlas .sea-globe-plate{letter-spacing:.025em}.atlas .sea-key strong{font-size:.73rem}.atlas .sea-view-picker [data-sea-all]{margin-left:0}}
   </style><section class="atlas" data-atlas-mode="sea">
-  <div class="ocean-title">⚓ &nbsp;Ocean Atlas<button type="button" data-mariner="exit" aria-label="Close atlas">×</button></div>
+  <div class="ocean-title">⚓ &nbsp;Ocean Atlas</div>
   <div class="atlas-banner"><div><p class="eyebrow">Panther Academy · Navigation wing</p><h3 class="atlas-banner-title">The Map Room</h3></div><span class="banner-mark">${shipIcon}</span></div>
   <div class="atlas-content"><div class="stellar-head"></div><div class="atlas-nav"><div class="atlas-modes" role="group" aria-label="Choose an exploration atlas">
   <button type="button" data-atlas-switch="sea" aria-pressed="true">Sea voyages</button><button type="button" data-atlas-switch="space" aria-pressed="false">Space missions</button></div>
@@ -2625,7 +2625,6 @@ function workshopRoutes(root) {
   const change=event=>{const index=Number(event.target.value);if(mode==='sea')chooseSea(index,'dropdown');else explore(index);};
   const click=event=>{
     const actionSea=event.target.closest('[data-mariner]')?.dataset.mariner;
-    if(actionSea==='exit'){root.closest('dialog').close();return;}
     if(actionSea==='inspect'){
       pauseSea();inspector=!inspector;turnHull=[0,0];hullZoom=1;
       local('.sea-globe-shell').classList.toggle('show-ship',inspector);

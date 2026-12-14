@@ -214,17 +214,20 @@ dialog.rally-workshop.sky-open[open]{position:fixed;inset:0;width:100%;max-width
 /* Ocean Atlas */
 .ocean-title{display:none}
 dialog.rally-workshop.ocean-open[open]{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0;margin:0;padding:0;overflow:hidden;background:#051729}
-.ocean-open .workshop-head,.ocean-open .atlas :is(.atlas-banner,.atlas-titleline,.atlas-label span,.atlas-fixture,.sea-source-note,.legend,.sea-globe-plate,.sea-compass,.atlas-links,.atlas-brief,.sea-manifest p,[data-atlas-switch=sea],.sea-help),.ocean-open .atlas-body>details{display:none!important}
+.rally-workshop.ocean-open .workshop-head{display:contents}
+.ocean-open .workshop-head>div{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ocean-open .atlas :is(.atlas-banner,.atlas-titleline,.atlas-label span,.atlas-fixture,.sea-source-note,.legend,.sea-globe-plate,.sea-compass,.atlas-links,.atlas-brief,.sea-manifest p,[data-atlas-switch=sea],.sea-help),.ocean-open .atlas-body>details{display:none!important}
 .ocean-open .workshop-page{position:absolute;inset:0;padding:0;background:none}
 .ocean-open .atlas .atlas-content,.ocean-open .atlas .atlas-nav,.ocean-open .atlas .atlas-modes,.ocean-open .atlas .chart-table,.ocean-open .atlas .atlas-figure,.ocean-open .atlas .sea-globe-shell:not([hidden]){display:contents}
 .ocean-open .atlas[data-atlas-mode=sea]{--rail:clamp(291px,27vw,390px);position:absolute;inset:0;border:0;margin:0;max-width:none;padding:0;overflow:hidden;border-radius:0;color:#f6e5bb;background:radial-gradient(ellipse at 32% 50%,#145877,#08273b 43%,#041525 80%)}
 .ocean-open .atlas .atlas-body{position:static;margin:0}
 .ocean-open .atlas .ocean-title{display:block;position:absolute;top:19px;left:24px;font:700 26px Georgia;color:#ffdb96}
-.ocean-open .atlas .ocean-title button,.ocean-open .atlas [data-atlas-switch=space],.ocean-open .atlas .atlas-label{position:fixed;top:14px;right:15px;z-index:6}
+.ocean-open .workshop-head button.secondary,.ocean-open .atlas [data-atlas-switch=space],.ocean-open .atlas .atlas-label{position:fixed;top:14px;right:15px;z-index:6}
 .ocean-open .atlas .atlas-label{right:70px;width:220px}
 .ocean-open .atlas [data-atlas-switch=space]{right:302px}
 .ocean-open .atlas :is(button,select){min-height:44px;padding:0 13px;background:#0a293d;border:1px solid #95c9df55;color:#e6f6ff;font:600 14px system-ui;border-radius:24px;box-shadow:none}
-.ocean-open .atlas .ocean-title button{width:44px;font-size:24px}
+.ocean-open .workshop-head button.secondary{width:44px;height:44px;padding:0;font-size:0;border:1px solid #95c9df55;border-radius:50%;color:#e6f6ff;background:#0a293d}
+.ocean-open .workshop-head button.secondary::before{content:'×';font:600 24px system-ui}
 .ocean-open .atlas .sea-globe-table{position:absolute;inset:72px var(--rail) 85px 0;container-type:size;width:auto;max-width:none;background:none;border:none;box-shadow:none}
 .ocean-open .atlas canvas.sea-globe{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(164cqw,153cqh);max-width:none;height:auto;aspect-ratio:680/445}
 .ocean-open .atlas .sea-view-picker,.ocean-open .atlas .sea-turnbar,.ocean-open .atlas .helm{position:absolute;left:0;right:var(--rail);bottom:16px;justify-content:center;display:flex;align-items:center;gap:7px;margin:0}
@@ -260,7 +263,7 @@ dialog.rally-workshop.ocean-open[open]{position:fixed;inset:0;width:100%;max-wid
  .ocean-open .atlas .ocean-title{font-size:0}
  .ocean-open .atlas .atlas-label{width:39vw;right:57px}
  .ocean-open .atlas [data-atlas-switch=space]{right:auto;left:7px;font-size:12px;padding:0 8px}
- .ocean-open .atlas .ocean-title button{right:6px}
+ .ocean-open .workshop-head button.secondary{right:6px}
  .ocean-open .atlas .sea-view-picker{top:65px;flex-direction:row;left:10px}
  .ocean-open .atlas :is(.sea-manifest,.atlas-logs){top:auto;bottom:8px;left:10px;width:calc(100% - 20px);height:138px}
  .ocean-open .atlas .sea-manifest h4{font-size:16px;margin:0 0 6px}
