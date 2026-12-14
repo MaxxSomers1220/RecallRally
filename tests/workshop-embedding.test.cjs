@@ -40,7 +40,7 @@ for(const flag of ['data-ce-view="flat"','data-ce-view="cutaway"','data-ce3d-pee
 }
 console.log('All nine 3D missions and cell models preserve their flat study paths');
 
-const seaGeometry=routes3d.replace('  const allSea =','  return {tracks,orbitAt,lunarRoute,geoVector,seaProject,sampleSeaLeg,seaTracks,shipModel,seaColors};\n  const allSea =');
+const seaGeometry=routes3d.replace('  const allSea =','  return {courses,tracks,orbitAt,lunarRoute,geoVector,seaProject,sampleSeaLeg,seaTracks,shipModel,seaColors};\n  const allSea =');
 const mockRouteRoot={querySelector(){return {};}};
 const geo=vm.runInNewContext(seaGeometry+'\nworkshopRoutes(root)',{root:mockRouteRoot,matchMedia:()=>({matches:false})});
 const near=(got,want)=>assert.ok(Math.abs(got-want)<.000001,'expected '+got+' ≈ '+want);
@@ -56,6 +56,12 @@ assert.equal(new Set(geo.seaColors).size,8);
 assert.equal(geo.seaTracks.length,8);
 geo.seaTracks.forEach((legs,index)=>{
   assert.equal(legs.length,sea[index].stops.length-1);
+  const course=geo.courses[index];
+  assert.equal(course.ports.length,legs.length+1);
+  assert.equal(course.ports[0],0);
+  assert(course.ports.every((km,i)=>!i||km>course.ports[i-1]));
+  assert(course.km>1000&&course.km<90000);
+  assert.equal(course.nodes.at(-1).km,course.km);
   legs.forEach(leg=>assert(leg.filter(Boolean).every(p=>p.every(Number.isFinite))));
 });
 for(const hook of ['data-sea-view="globe"','data-sea-view="flat"','data-sea-voyage','data-sea-turn="reset"','choices = {sea:-1']){
