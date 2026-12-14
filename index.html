@@ -1968,6 +1968,110 @@ dialog.rally-workshop[data-chapter=cell]{--chapter-dark:#252043;--chapter-edge:#
 .rally-workshop .workshop-page{background:linear-gradient(175deg,#e4e6e9,#f6f8fb 6.4rem,#f0f2f5)}
 .rally-workshop.field-dialog-fallback[open]{box-shadow:0 0 0 100vmax rgba(20,18,31,.75)}
 .rally-workshop[data-chapter=cell] .ce>h3,.rally-workshop[data-chapter=plant] .plant-station>h3{display:none}
+
+/* Full-viewport orrery. The native workshop dialog retains Escape and focus handling. */
+dialog.rally-workshop.sky-open[open]{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#040819}
+.sky-open .workshop-head,.atlas[data-atlas-mode=space] :is(.atlas-banner,.atlas-label,[data-atlas-switch=space]),.atlas[data-atlas-mode=sea] .stellar-head{display:none}
+.sky-open .workshop-page{padding:0;background:none}
+.sky-open .atlas[data-atlas-mode=space]{position:absolute;inset:0;max-width:none;margin:0;border:none;border-radius:0;padding:0;overflow:hidden;background:#040819;color:#fff}
+.sky-open .atlas .atlas-content,.sky-open .atlas .atlas-nav,.sky-open .atlas .atlas-modes{display:contents}
+.sky-open .atlas .atlas-body{position:absolute;inset:0;margin:0}
+.sky-open .atlas canvas{position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;aspect-ratio:auto;touch-action:none;cursor:grab;outline-offset:-3px}
+.sky-open .atlas canvas:active{cursor:grabbing}
+.sky-open .atlas :is(button,select){min-height:44px;min-width:44px;border:1px solid #a8cfff4d;background:#0b1731e8;color:#edf6ff;text-align:center;font:600 14px/1.2 system-ui,sans-serif;padding:0 15px;border-radius:24px;box-shadow:none;cursor:pointer}
+.sky-open .atlas :is(button,select):hover,.sky-open .atlas button[aria-pressed=true]{background:#fde2a7;border-color:#ffeac1;color:#17172a}
+.sky-open .atlas :focus-visible{outline:2px solid #ffdb87}
+.sky-open .atlas .stellar-head{position:absolute;z-index:4;top:0;left:0;right:0;background:linear-gradient(#030716ed,transparent);display:flex;align-items:center;gap:10px;padding:calc(18px + env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) 16px max(22px,env(safe-area-inset-left))}
+.sky-open .atlas .sky-brand{margin-right:auto;display:flex;align-items:center;gap:10px;background:none;border:none;padding:0;color:#ffe2a2;font:700 27px Georgia,serif}
+.sky-open .atlas .sky-brand svg{width:39px;height:39px}
+.sky-open .atlas .flight-slot{display:flex;min-width:0}
+.sky-open .atlas .stellar-head select{width:auto;max-width:100%;background:#101931eb;color:#fff6da}
+.sky-open .atlas [data-atlas-switch=sea]{position:absolute;z-index:3;top:calc(22px + env(safe-area-inset-top));left:245px;min-height:38px;background:none;color:#cbdaf5;border:none}
+.sky-open .atlas [data-atlas-switch=sea]::before{content:'‹  '}
+.sky-open .atlas .sky-tools,.sky-open .atlas .sky-views{display:flex;gap:5px;position:absolute;right:20px;top:49%;transform:translateY(-50%);flex-direction:column;z-index:2}
+.sky-open .atlas .sky-views{flex-direction:row;top:calc(83px + env(safe-area-inset-top));transform:none}
+.sky-open .atlas :is(.sky-tools button,[data-orbit=prev],[data-orbit=exit],.sail,.flight-log button){font-size:23px;padding:0;width:44px;margin:0}
+.sky-open .atlas .stellar-foot{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#040819e6 45%);padding:24px 20px max(14px,env(safe-area-inset-bottom));text-align:center;color:#ecf4ff}
+.sky-open .atlas .sky-scale{color:#a6b7d3;margin-top:10px;font:600 10px system-ui;letter-spacing:2px;text-transform:uppercase}
+.sky-open .atlas .sky-hint{font:500 14px system-ui;letter-spacing:.25px}
+.sky-open .atlas .sky-hint span{color:#ffdb96;padding:0 9px}
+.sky-open .atlas :is(.flight-note,.world-info){display:flex;gap:20px;justify-content:space-between;align-items:center;margin:auto;max-width:1080px;padding:14px 20px;text-align:left;background:#09132bdb;border:1px solid #849fd559;border-radius:20px;backdrop-filter:blur(14px)}
+.sky-open .atlas :is(.journal,.world-info div){flex:1;min-width:0;color:#fff;background:none;border:0;box-shadow:none;padding:0;margin:0}
+.sky-open .atlas :is(.flight-note,.world-info,.flight-log) h3{font:700 23px Georgia,serif;color:#fff1ce;margin:2px 0}
+.sky-open .atlas :is(.flight-note,.world-info,.flight-log) p{color:#d6e4ff;font:400 14px/1.45 system-ui;margin:4px 0}
+.sky-open .atlas :is(.flight-note,.world-info) small{font:700 11px system-ui;letter-spacing:1.5px;text-transform:uppercase;color:#92e7ff}
+.sky-open .atlas :is(.flight-steps,.related){display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.sky-open .atlas .related:empty{display:none}
+.sky-open .atlas .flight-steps button{padding:0}
+.sky-open .atlas .flight-log{position:absolute;inset:15% 8% auto;margin:auto;max-width:530px;max-height:74%;overflow:auto;padding:22px;background:#0b1531fa;border:1px solid #a8cfff69;border-radius:18px;z-index:5;box-shadow:0 10px 90px #000}
+.sky-open .atlas .flight-log button{float:right}
+.sky-open .atlas .flight-log a{display:block;margin-top:12px;color:#ffdc9d}
+.sky-open .atlas .sky-flat{position:absolute;inset:22% 4% 28%;display:grid;place-items:center}
+.sky-open .atlas .sky-flat svg{height:100%;width:100%;max-height:100%}
+@media(max-width:850px){
+ .sky-open .atlas [data-atlas-switch=sea]{top:calc(74px + env(safe-area-inset-top));left:8px}
+ .sky-open .atlas :is(.flight-note,.world-info){gap:8px;flex-wrap:wrap;padding:10px 14px}
+ .sky-open .atlas .world-info div:not(.related),.sky-open .atlas .flight-note .journal{flex-basis:100%;order:-1}
+ .sky-open .atlas .stellar-foot{padding-inline:8px}
+ .sky-open .atlas :is(.flight-note,.world-info) h3{font-size:18px}
+ .sky-open .atlas .sky-tools{right:6px}
+}
+@media(max-width:610px){
+ .sky-open .atlas .sky-brand span{display:none}
+ .sky-open .atlas [data-atlas-switch=sea]{top:auto;left:auto;right:8px;bottom:max(1px,env(safe-area-inset-bottom));font-size:11px;padding:0 2px;min-height:32px}
+ .sky-open .atlas .sky-scale{text-align:left;letter-spacing:1px}
+ .sky-open .atlas .stellar-head{padding-inline:8px;gap:5px}
+ .sky-open .atlas :is(button,select){font-size:12px;padding:0 9px}
+ .sky-open .atlas .stellar-head select{max-width:40vw}
+ .sky-open .atlas .sky-hint{font-size:12px;max-width:280px;margin:auto}
+ .sky-open .atlas .sky-hint span{padding:0 3px}
+ .sky-open .atlas .sky-views{top:calc(72px + env(safe-area-inset-top));right:8px}
+ .sky-open .atlas .sky-tools{top:calc(72px + env(safe-area-inset-top));left:8px;right:auto;transform:none;flex-direction:row}
+ .sky-open .atlas .flight-steps{gap:1px}
+ .sky-open .atlas .flight-note{justify-content:center;padding:8px;gap:4px}
+ .sky-open .atlas .world-info .related{flex-wrap:nowrap;overflow:auto;justify-content:start}
+ .sky-open .atlas .related button{white-space:nowrap}
+ .sky-open .atlas .sky-scale{font-size:9px}
+}
+@media(max-height:520px){
+ .sky-open .atlas .stellar-head{padding-block:3px}
+ .sky-open .atlas [data-atlas-switch=sea]{top:6px;left:208px;bottom:auto;right:auto}
+ .sky-open .atlas .sky-views{top:56px;right:5px}
+ .sky-open .atlas .stellar-foot{padding-block:3px}
+ .sky-open .atlas .sky-scale,.sky-open .atlas .journal p{display:none}
+ .sky-open .atlas :is(.flight-note,.world-info){max-height:30dvh;overflow:auto;padding:5px}
+ .sky-open .atlas .flight-note .journal{flex-basis:auto}
+}
+
+.sky-open .atlas .stellar-head .sky-brand:hover{background:none;color:#fff0cb}
+.sky-open .atlas [data-orbit=play]{font-size:16px}
+.sky-open .atlas [data-atlas-switch=sea]{z-index:5}
+.sky-open .atlas .sky-tools button,.sky-open .atlas .flight-steps button{padding:0}
+.sky-open .atlas .flight-steps .sail{font-size:23px}
+.sky-open .atlas .sky-flat{overflow:hidden}
+@media(max-width:360px){
+ .sky-open .atlas .sky-views button{padding-inline:5px}
+ .sky-open .atlas .flight-steps button{width:39px;min-width:39px}
+ .sky-open .atlas .sky-tools{gap:2px}
+}
+@media(max-height:520px){
+ .sky-open .atlas .world-info{display:grid;grid-template-columns:auto minmax(0,1fr) auto;max-height:none;gap:8px}
+ .sky-open .atlas .world-info .related{max-width:42vw;gap:3px}
+ .sky-open .atlas .world-info div:not(.related){order:0}
+ .sky-open .atlas .world-info p{font-size:12px;line-height:1.25}
+ .sky-open .atlas .world-info small{display:none}
+ .sky-open .atlas .world-info button{padding-inline:7px;font-size:12px}
+ .sky-open .atlas .flight-note .journal p:last-of-type{display:none}
+}
+@media(max-height:520px) and (max-width:690px){
+ .sky-open .atlas [data-atlas-switch=sea]{left:55px}
+ .sky-open .atlas .sky-brand span{display:none}
+ .sky-open .atlas .world-info .related{flex-wrap:nowrap;overflow:auto;justify-content:start}
+}
+@media(prefers-reduced-motion:no-preference){
+ .sky-open .atlas .world-info,.sky-open .atlas .flight-note,.sky-open .atlas .flight-log{animation:atlas-rise .28s ease-out}
+ @keyframes atlas-rise{from{opacity:.2;transform:translateY(9px)}to{opacity:1;transform:none}}
+}
 </style>
 <style id="academy-world-styles">
 /* Panther Academy: hand-inked field atlas and matching guardian crests. */
@@ -8509,13 +8613,13 @@ function workshopRoutes(root) {
     }
   ];
   const space = [
-    {name:'Sputnik 1',years:'October 1957 – January 1958',patron:'Soviet Union',emblem:'Soviet satellite program',kind:'earth',
+    {name:'Sputnik 1',has3d:true,years:'October 1957 – January 1958',patron:'Soviet Union',emblem:'Soviet satellite program',kind:'earth',
       meaning:'The first artificial satellite showed that people could put an object into orbit. Its radio beeps could be heard by listeners on Earth.',
       stops:[['Liftoff',95,186,'October 4, 1957','Sputnik 1 launched from the site now known as Baikonur Cosmodrome.'],['Earth orbit',215,78,'October 1957','Sputnik 1 took about 98 minutes to circle Earth.'],['Radio signal',409,96,'October 1957','Observers used its radio signal to track the small satellite.'],['Reentry',550,178,'January 1958','The satellite burned up when its orbit brought it back into the atmosphere.']],
       track:'M95 186C115 111 162 84 215 78C300 53 367 68 409 96C482 102 541 128 550 178',
       source:['NASA · Sputnik 1','https://www.nasa.gov/image-article/sputnik-1/'],
       more:['NASA · Sputnik chronology','https://www.nasa.gov/history/sputnik/chronology.html']},
-    {name:'Vostok 1',years:'April 12, 1961',patron:'Soviet Union',emblem:'Soviet human spaceflight program',kind:'earth',
+    {name:'Vostok 1',has3d:true,years:'April 12, 1961',patron:'Soviet Union',emblem:'Soviet human spaceflight program',kind:'earth',
       meaning:'Yuri Gagarin became the first human to travel into space and orbit Earth.',
       stops:[['Liftoff',95,186,'April 12, 1961','Yuri Gagarin launched aboard Vostok 1.'],['One orbit',314,61,'April 12, 1961','The spacecraft completed one orbit around Earth.'],['Return to Earth',550,178,'April 12, 1961','Gagarin came back safely, landing by parachute after leaving his capsule.']],
       track:'M95 186C119 102 223 59 314 61C413 59 524 89 550 178',
@@ -8526,19 +8630,62 @@ function workshopRoutes(root) {
       stops:[['Earth departure',126,120,'December 21','The crew launched from Florida and left Earth orbit.'],['Lunar orbit',510,79,'December 24','The crew entered orbit and could see the far side of the Moon.'],['Earthrise',565,159,'December 24','Bill Anders photographed Earth rising above the lunar landscape.'],['Pacific splashdown',140,226,'December 27','The capsule returned to Earth and splashed down in the Pacific Ocean.']],
       track:'M126 120C195 58 361 37 510 79C567 87 587 119 565 159C544 211 364 274 140 226',
       source:['NASA · Apollo 8 mission details','https://www.nasa.gov/missions/apollo/apollo-8-mission-details/']},
-    {name:'Apollo 11',years:'July 16–24, 1969',patron:'United States · NASA',emblem:'NASA’s Apollo program',kind:'moon',
+    {name:'Apollo 11',has3d:true,years:'July 16–24, 1969',patron:'United States · NASA',emblem:'NASA’s Apollo program',kind:'moon',
       meaning:'Apollo 11 made the first crewed Moon landing. Neil Armstrong and Buzz Aldrin walked on its surface while Michael Collins stayed in lunar orbit.',
       stops:[['Launch',126,120,'July 16','Apollo 11 launched from Florida.'],['Lunar orbit',510,79,'July 19','The astronauts entered orbit around the Moon.'],['Sea of Tranquility',510,155,'July 20','The lunar module Eagle landed on the Moon’s Sea of Tranquility.'],['Rejoin in orbit',565,159,'July 21','Armstrong and Aldrin lifted off and rejoined Collins in lunar orbit.'],['Pacific splashdown',140,226,'July 24','The crew returned to Earth in the command module Columbia.']],
       track:'M126 120C195 58 361 37 510 79Q570 98 510 155Q537 160 565 159C544 211 364 274 140 226',
       source:['NASA · Apollo 11 mission overview','https://www.nasa.gov/missions/apollo/apollo-11/apollo-11-mission-overview/']},
-    {name:'Voyager 2',years:'Launched August 20, 1977',patron:'United States · NASA / JPL',emblem:'NASA’s Voyager program',kind:'giants',
+    {name:'Voyager 2',has3d:true,years:'Launched August 20, 1977',patron:'United States · NASA / JPL',emblem:'NASA’s Voyager program',kind:'giants',
       meaning:'Voyager 2 passed all four giant planets. It is the only spacecraft to have visited Uranus and Neptune.',
       stops:[['Launch from Earth',69,184,'1977','Voyager 2 launched from Florida.'],['Jupiter',194,145,'1979','Voyager 2 photographed Jupiter and some of its moons.'],['Saturn',316,157,'1981','The probe studied the rings and moons of Saturn.'],['Uranus',443,127,'1986','The probe made the first spacecraft visit to Uranus.'],['Neptune',562,104,'1989','Voyager 2 flew past Neptune and its large moon Triton.']],
       track:'M69 184Q121 188 194 145T316 157T443 127T562 104',
       source:['NASA Science · Voyager 2','https://science.nasa.gov/mission/voyager/voyager-2/']}
   ];
+  // The 2D and 3D probe routes share one chronological list of encounters.
+  const probes=[
+    ['Voyager 1','1977–1980','voyager/voyager-1','The first Voyager to reach Jupiter later became the first spacecraft to enter interstellar space.',[
+      ['Earth','1977','Voyager 1 launched on September 5, after Voyager 2. Its faster route took it past its twin.'],
+      ['Jupiter','1979','Images of Io revealed active volcanoes on a moon for the first time.'],
+      ['Saturn','1980','Voyager 1 resolved the rings into thousands of narrow ringlets.'],
+      ['Titan','1980','The close pass by Titan revealed a thick atmosphere and bent the flight path out of the plane of the planets.']]],
+    ['Galileo','1989–2003','galileo','Galileo was the first spacecraft to orbit Jupiter. It carried a probe into the planet’s atmosphere.',[
+      ['Earth','1989','Space shuttle Atlantis carried Galileo into space.'],
+      ['Venus','1990','A gravity assist at Venus helped Galileo gain speed for its long trip.'],
+      ['Jupiter','1995','After two more gravity assists at Earth, Galileo entered orbit around Jupiter.'],
+      ['Europa','1996','Close images of cracked ice helped scientists investigate a possible ocean below the surface.']]],
+    ['Cassini–Huygens','1997–2017','cassini','The NASA, ESA and Italian Space Agency mission studied Saturn, its rings and its moons.',[
+      ['Earth','1997','Cassini launched with the European Huygens probe attached.'],
+      ['Jupiter','2000','After gravity assists at Venus and Earth, Cassini flew past Jupiter on its way to Saturn.'],
+      ['Saturn','2004','Cassini became the first spacecraft to orbit Saturn.'],
+      ['Titan','2005','Huygens descended through orange haze to land on Titan. Cassini relayed its data to Earth.'],
+      ['Enceladus','2005','Cassini found jets of icy material spraying from the south polar region.']]],
+    ['New Horizons','2006–2019','new-horizons','New Horizons made the first close flyby of Pluto and explored the Kuiper Belt beyond Neptune.',[
+      ['Earth','2006','New Horizons left Earth on a journey of more than nine years to Pluto.'],
+      ['Jupiter','2007','Jupiter’s gravity boosted the spacecraft and shortened the trip to Pluto.'],
+      ['Pluto','2015','The flyby revealed a bright heart-shaped region and mountains of water ice on this dwarf planet.'],
+      ['Arrokoth','2019','The spacecraft photographed a small Kuiper Belt object made of two connected lobes.']]]
+  ];
+  for(const [name,years,slug,meaning,encounters] of probes){
+    const stops=encounters.map(([world,year,text],i)=>[world,65+i*508/(encounters.length-1),i%2?76:155,year,text]);
+    space.push({name,years,meaning,stops,has3d:true,kind:'probe',patron:name==='Cassini–Huygens'?'NASA · ESA · ASI':'NASA',
+      emblem:'Robotic exploration',source:['NASA Science · '+name,'https://science.nasa.gov/mission/'+slug+'/'],
+      track:stops.map(([,x,y],i)=>(i?'L':'M')+x+' '+y).join(' ')});
+  }
+  const system=[
+    // Name, orbital radius, starting angle, display radius, class, field note
+    ['Sun',0,0,48,'Star','Light takes about eight minutes to travel from the Sun to Earth.'],
+    ['Mercury',117,3.91,12,'Rocky planet','The smallest planet orbits the Sun in just 88 Earth days.'],
+    ['Venus',156,.36,17,'Rocky planet','A thick blanket of carbon dioxide makes Venus the hottest planet.'],
+    ['Earth',200,2.38,21,'Rocky planet','Our ocean covers about 71% of Earth’s surface. One natural satellite, the Moon, orbits us.'],
+    ['Mars',254,5.22,15,'Rocky planet','Iron minerals in the dust give Mars its rusty color. Its two moons are Phobos and Deimos.'],
+    ['Jupiter',338,.13,49,'Gas giant','Jupiter’s Great Red Spot is a storm larger than Earth. Its moon Io has active volcanoes.'],
+    ['Saturn',442,3.67,35,'Gas giant','Billions of pieces of ice and rock orbit Saturn in thin, wide rings.'],
+    ['Uranus',531,2.51,25,'Ice giant','Uranus rotates almost on its side. Each pole spends about 42 Earth years facing the Sun.'],
+    ['Neptune',619,5.76,25,'Ice giant','The outermost planet takes about 165 Earth years to circle the Sun. Voyager 2 is its only spacecraft visitor.']
+  ];
   let mode = 'sea', selected = 0, frame = 0;
   const choices = {sea:-1,space:0};
+  const tau=2*Math.PI;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const local = selector => root.querySelector(selector);
   const point = ([lon,lat]) => [lon + 180,85 - lat];
@@ -8630,20 +8777,6 @@ function workshopRoutes(root) {
   .atlas[data-atlas-mode=space] .sail{background:linear-gradient(#bcebff,#92c7ec);color:#17274c;border-color:#91bdf0;box-shadow:0 2px 0 #264471}
   .atlas .atlas-links{margin-top:.8rem}
   .atlas [hidden]{display:none!important}
-  .atlas .apollo-view-picker,.atlas .apollo-controls{display:flex;flex-wrap:wrap;gap:.4rem}
-  .atlas .apollo-view-picker{margin:.05rem 0 .55rem}
-  .atlas .apollo-deck{scroll-margin-top:.55rem}
-  .atlas .apollo-shortcut{display:block;margin:.1rem 0 .5rem;border-color:#a5e3f1;color:#d9f7ff;font-weight:750}
-  .atlas .apollo-controls{margin:.42rem 0 .55rem}
-  .atlas .apollo-controls button{min-width:44px;text-align:center}
-  .atlas .apollo-screen{position:relative;overflow:hidden;background:#0b1533;border:1px solid #7c92cd;border-radius:9px;box-shadow:0 0 9px #0005}
-  .atlas .apollo-scene{display:block;width:100%;aspect-ratio:780/460;height:auto;touch-action:none;cursor:grab}
-  .atlas .apollo-scene:active{cursor:grabbing}
-  .atlas .apollo-scene:focus-visible{outline-offset:-3px}
-  .atlas .apollo-stamp{position:absolute;top:.38rem;left:.48rem;border-radius:4px;color:#e0edff;background:#0d1a3ce6;padding:.22rem .37rem;pointer-events:none;letter-spacing:.075em;font-size:.65rem;font-weight:800}
-  .atlas .apollo-help,.atlas .apollo-status{font-size:.83rem;color:#d9e5fd}
-  .atlas .apollo-status{display:grid;gap:.15rem;padding:.5rem .25rem .1rem}
-  .atlas .apollo-status strong{color:#fff0c7}
   .atlas summary,.atlas button{min-height:44px}
   .atlas summary{padding:.65em .2em;cursor:pointer}
   .atlas .waypoint.is-picked .atlas-point-disc{filter:drop-shadow(0 0 .5px #ffd385)}
@@ -8699,7 +8832,7 @@ function workshopRoutes(root) {
   @media(max-width:450px){.atlas .sea-globe-plate{letter-spacing:.025em}.atlas .sea-key strong{font-size:.73rem}.atlas .sea-view-picker [data-sea-all]{margin-left:0}}
   </style><section class="atlas" data-atlas-mode="sea">
   <div class="atlas-banner"><div><p class="eyebrow">Panther Academy · Navigation wing</p><h3 class="atlas-banner-title">The Map Room</h3></div><span class="banner-mark">${shipIcon}</span></div>
-  <div class="atlas-content"><div class="atlas-nav"><div class="atlas-modes" role="group" aria-label="Choose an exploration atlas">
+  <div class="atlas-content"><div class="stellar-head"></div><div class="atlas-nav"><div class="atlas-modes" role="group" aria-label="Choose an exploration atlas">
   <button type="button" data-atlas-switch="sea" aria-pressed="true">Sea voyages</button><button type="button" data-atlas-switch="space" aria-pressed="false">Space missions</button></div>
   <label class="atlas-label"><span>Choose a voyage</span><select></select></label></div><div class="atlas-body"></div></div></section>`;
   const picker=local('select');
@@ -8735,6 +8868,11 @@ function workshopRoutes(root) {
     const moon = `<g transform="translate(512 144)"><circle r="43" fill="#d1d8fd" opacity=".11"/><circle r="37" fill="url(#rr-moon-sphere)"/><g fill="#626d89" opacity=".43"><circle cx="10" cy="-8" r="10"/><circle cx="-16" cy="13" r="8"/><circle cx="15" cy="18" r="5"/><circle cx="-9" cy="-17" r="5"/></g></g>`;
     const gas=(x,y,r,type)=>`<g transform="translate(${x} ${y})"><circle r="${r+4}" fill="${type==='saturn'?'#e5cb97':'#a0c6ff'}" opacity=".14"/><circle r="${r}" fill="url(#rr-${type}-sphere)"/>${type==='saturn'?'<ellipse rx="43" ry="10" transform="rotate(-18)" fill="none" stroke="#efcd92" stroke-width="3.5"/>':''}</g>`;
     let bodies=v.kind==='earth'?earth(320,175,78):v.kind==='moon'?earth(103,181,42)+moon:earth(66,207,17)+gas(192,181,30,'jupiter')+gas(315,192,25,'saturn')+gas(439,161,17,'uranus')+gas(557,142,20,'neptune');
+    if(v.kind==='probe')bodies=v.stops.map(([name,x,y])=>{
+      const sphere=name==='Earth'?earth(x,y+39,17):['Jupiter','Saturn'].includes(name)?gas(x,y+39,23,name.toLowerCase()):
+        `<circle cx="${x}" cy="${y+39}" r="16" fill="${name==='Titan'||name==='Venus'?'#e8ac64':'#cbcada'}"/>`;
+      return sphere+`<text x="${x}" y="${y+78}" text-anchor="middle" fill="#f8ebbc" font-size="14">${name}</text>`;
+    }).join('');
     return `<svg class="chart space-chart" role="img" aria-label="Space mission schematic, not to scale. Use the buttons below to explore each milestone." viewBox="0 0 640 286">
     <defs><radialGradient id="rr-space-deep" cx=".72" cy=".22" r=".81"><stop stop-color="#29366d"/><stop offset="1" stop-color="#070f24"/></radialGradient>
     <radialGradient id="rr-earth-sphere" cx=".28" cy=".27" r=".8"><stop stop-color="#609de2"/><stop offset=".62" stop-color="#2670ac"/><stop offset="1" stop-color="#13284c"/></radialGradient>
@@ -8750,144 +8888,632 @@ function workshopRoutes(root) {
     <g class="atlas-pins">${v.stops.map(([name,x,y],i)=>waypoint([x,y],i,4,name)).join('')}</g><circle class="ship-position" r="12.5" fill="none" stroke="#fff7cc" stroke-width="2" pointer-events="none"/>
     <text x="24" y="259" fill="#cad6ee" font-size="12" font-weight="700" letter-spacing="2.8">SCHEMATIC • NOT TO SCALE</text></svg>`;
   }
-  // Hand-drawn Earth–Moon schematic in 3D coordinates, not flight data.
-  const apolloPresets=[
-    [.23,-.34,1,'Outbound view','Follow the arc from Earth toward the Moon.'],
-    [-.57,.42,1.07,'Lunar orbit view','Tilt across the loop around the Moon.'],
-    [1.33,.085,1.45,'Earthrise view','Look past the lunar horizon toward Earth. This is an illustrative angle.'],
-    [.72,-.32,1.02,'Homeward view','Follow the return arc back to Earth.']
-  ];
-  const apolloStops=[[-133,57,39],[161,41,42],[147,-52,23],[-146,-56,31]];
-  const apolloBodies=[[-145,0,0], [145,0,0]];
-  const apolloSurface=[
-    [[-92,48,31,17],[-78,31,20,13],[-103,59,16,12],[-63,-6,17,26],[-50,-25,9,12],[14,48,24,14],[15,19,25,25],[31,-8,16,20],[50,-20,6,9],[72,45,26,16],[101,42,28,15],[97,17,14,10],[133,-27,17,11],[-43,68,11,10]],
-    [[-24,19,12],[16,-13,10],[-51,-23,15],[29,34,11],[50,0,10],[68,-20,8],[-70,40,6],[101,10,11],[126,-20,13],[144,35,9],[-144,-30,10],[-120,42,9]]
-  ];
-  const apolloCurves=[
-    [apolloStops[0],[-43,127,48],[77,124,3],apolloStops[1],0],
-    [apolloStops[1],[185,52,59],[216,-30,-11],apolloStops[2],1],
-    [apolloStops[2],[93,-57,-21],[81,20,-56],apolloStops[1],1],
-    [apolloStops[2],[44,-126,62],[-88,-107,-12],apolloStops[3],2]
-  ];
-  let apollo3d=false, apolloCamera=apolloPresets[0].slice(0,3), apolloDrag=null;
-  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
-  function apolloMarkup(){
-    return '<div class="apollo-view-picker" role="group" aria-label="Apollo 8 diagram view"><button type="button" data-apollo-view="flat" aria-pressed="true">Flat diagram</button><button type="button" data-apollo-view="3d" aria-pressed="false">3D Earth–Moon</button></div>'+
-      '<div class="apollo-deck" id="rr-apollo-3d" hidden><div class="apollo-screen"><canvas class="apollo-scene" width="780" height="460" tabindex="0" aria-label="Rotatable 3D Apollo 8 schematic, not to scale" aria-describedby="rr-apollo-angle rr-apollo-help">Use the flat diagram or the milestone descriptions if the 3D image is unavailable.</canvas><span class="apollo-stamp">SCHEMATIC • NOT TO SCALE</span></div>'+
-      '<div class="apollo-status"><strong class="apollo-angle" id="rr-apollo-angle"></strong><span class="apollo-angle-detail"></span></div><p class="apollo-help" id="rr-apollo-help">Drag to rotate, use the scene’s arrow keys, or use the buttons. Choose a milestone to change the view.</p>'+
-      '<div class="apollo-controls" role="group" aria-label="3D camera controls"><button type="button" data-apollo-turn="left" aria-label="Rotate left">←</button><button type="button" data-apollo-turn="right" aria-label="Rotate right">→</button><button type="button" data-apollo-turn="up" aria-label="Tilt up">↑</button><button type="button" data-apollo-turn="down" aria-label="Tilt down">↓</button><button type="button" data-apollo-turn="reset">Reset view</button></div></div>';
+  // Mission coordinates are illustrative. Each stop has a point on the
+  // course and a camera pose [yaw, pitch, magnification, target x, y, z].
+  function flightPlan(v){
+    const bodies=[],legs=[],poses=[],stops=[];
+    const body=(name,r,x,y,z)=>bodies.push({name,r,at:[x,y,z]});
+    const leg=(i,b,c)=>legs.push([stops[i],b,c,stops[i+1],i]);
+    if(v.kind==='earth'){
+      body('Earth',129,0,0,0);
+      const orbit=t=>[242*Math.cos(t),133*Math.sin(t)+44*Math.cos(t),186*Math.sin(t)];
+      const single=v.name==='Vostok 1';
+      stops.push([-115,56,38],orbit(2.44));
+      if(!single)stops.push(orbit(.52));
+      stops.push([115,33,50]);
+      leg(0,[-210,51,54],[-215,27,92]);
+      for(let i=0;i<120;i++){
+        const t=2.44-tau*i/120;
+        legs.push([orbit(t),null,null,orbit(t-tau/120),single||t>.52?1:2]);
+      }
+      legs.push([orbit(.52),[221,95,78],[185,44,59],stops.at(-1),stops.length-2]);
+      poses.push([.05,-.14,1.16,0,0,0],[-.36,.05,1.23,0,0,0]);
+      if(!single)poses.push([.26,-.13,1.27,53,14,0]);
+      poses.push([.48,.18,1.36,47,0,0]);
+    }else if(v.kind==='moon'){
+      body('Earth',88,-162,0,0);body('Moon',52,162,0,0);
+      const landing=v.name==='Apollo 11';
+      stops.push([-147,83,34],[174,75,24]);
+      if(landing)stops.push([144,48,8]);
+      stops.push([184,-70,32],[-166,-81,38]);
+      leg(0,[-60,175,92],[44,140,-49]);
+      if(landing){
+        leg(1,[130,84,48],[137,63,22]);
+        leg(2,[102,11,99],[96,-80,57]);
+      }else leg(1,[276,65,-32],[280,-60,16]);
+      const loop=stops.length-2;
+      legs.push([stops[loop],landing?[289,-61,-20]:[60,-90,-50],landing?[277,89,-50]:[60,90,-41],stops[1],1]);
+      leg(loop,[60,-158,34],[-91,-139,-42]);
+      poses.push([.13,-.12,1.28,0,0,0],[-.24,.22,1.33,19,5,0]);
+      if(landing)poses.push([-.1,.06,6,162,40,0],[.35,-.05,2.25,145,0,0]);
+      else poses.push([1.51,.216,5.6,162,48,0]);
+      poses.push([.27,.17,1.26,0,0,0]);
+    }else if(v.kind==='probe'){
+      const sizes={Earth:32,Venus:31,Jupiter:63,Saturn:42,Europa:27,Titan:29,Enceladus:22,Pluto:30,Arrokoth:17};
+      v.stops.forEach(([name],i)=>{
+        const x=-295+590*i/(v.stops.length-1),y=i%2?27:-38,z=i%2?35:-30,r=sizes[name];
+        body(name,r,x,y,z);
+        stops.push([x-r*.42,y+r+27,z+22]);
+        poses.push(i?[.14,-.2,name==='Saturn'?1.85:Math.min(3.5,123/r),x,y+19,z]:[.04,-.08,1.08,0,0,0]);
+        if(i){
+          const [a,b,c]=stops[i-1];
+          leg(i-1,[a+65,b,c+23],[x-64,y+r+27,z]);
+        }
+      });
+    }else{
+      const worlds=[['Earth',28,-315,-48,0],['Jupiter',66,-173,21,42],['Saturn',44,0,-27,-12],
+        ['Uranus',37,166,20,24],['Neptune',36,311,59,-45]];
+      for(const [i,w] of worlds.entries()){
+        body(...w);
+        const [,r,x,y,z]=w;
+        stops.push([x-r*.54,y+r+26,z+26]);
+        poses.push(i?[i%2?-.24:.28,-.18,i===1?1.82:2.16,x,y+21,z]:[.06,-.08,1.03,0,0,0]);
+        if(i){
+          const [a,b,c]=stops[i-1];
+          leg(i-1,[a+51,b,c+33],[x-r*.54-51,y+r+26,z-7]);
+        }
+      }
+    }
+    return {bodies,legs,poses,stops};
+  }
+  let plan,apollo3d=false,apolloCamera;
+  const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
+  // Build each equirectangular surface only on first visit. The renderer
+  // samples these maps from the rotated normals of the visible hemisphere.
+  const maps=new Map(),tw=768,th=384;
+  function randomStream(seed){
+    return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+  }
+  const random=randomStream(91),grain=Float32Array.from({length:65536},random);
+  function noise(x,y){
+    const i=Math.floor(x),j=Math.floor(y);
+    const row=k=>((k&255)<<8),u=x-i,v=y-j;
+    const a=row(j),b=row(j+1),l=i&255,r=(i+1)&255;
+    return (grain[a+l]*(1-u)+grain[a+r]*u)*(1-v)+(grain[b+l]*(1-u)+grain[b+r]*u)*v;
+  }
+  function surface(name){
+    if(maps.has(name))return maps.get(name);
+    const map=document.createElement('canvas');map.width=tw;map.height=th;
+    const g=map.getContext('2d'),pixels=g.createImageData(tw,th),data=pixels.data;
+    const earth=name==='Earth',moon=name==='Moon',rng=randomStream(135);
+    if(earth)setupSeaTexture();
+    const tones={Jupiter:[237,197,155],Saturn:[244,213,160],Uranus:[124,231,234],Neptune:[52,109,233]};
+    const rock=!earth&&!moon&&!tones[name];
+    for(let y=0,i=0;y<th;y++)for(let x=0;x<tw;x++,i+=4){
+      const n=noise(x/33,y/27)*.48+noise(x/15,y/11)*.27+noise(x/6,y/5)*.15+rng()*.1;
+      let r,g,b;
+      if(earth){
+        const lat=Math.abs(y/th-.5),ice=lat>.433+.08*(n-.5);
+        const land=seaLand?.[4*y*textureWidth+4*x]>100;
+        const sand=clamp((n+lat*.54-.52)*5,0,1);
+        r=land?40+105*n+84*sand:9+18*n;
+        g=land?89+92*n+20*sand:52+90*n;
+        b=land?52+55*n:134+80*n;
+        const cloud=noise(x/45,y/13+3*n)+.8*noise(x/15,y/5+4*n)+.5*noise(x/6,y/3)+.28*rng();
+        const k=ice ? .97 : clamp((cloud-1.39)*1.72,0,.96);
+        r+=(255-r)*k;g+=(255-g)*k;b+=(255-b)*k;
+      }else if(moon){
+        const gray=114+n*112+40*(noise(x/48,y/33)>.4?1:0)+rng()*26;
+        r=gray;g=gray*.98;b=gray*1.04;
+      }else if(rock){
+        const colors={Mercury:[173,149,129],Mars:[224,111,66],Venus:[253,195,106],Titan:[244,153,52],Europa:[224,196,163],Enceladus:[196,228,252],Pluto:[193,146,118],Arrokoth:[171,91,72]};
+        const hazy=name==='Venus'||name==='Titan';
+        const a=noise(x/63,y/40);
+        const k=hazy ? .91+.08*Math.sin(y*.24+4*a+2*n)+.06*n:.32+.74*n+.56*a;
+        [r,g,b]=colors[name];r*=k;g*=k;b*=k;
+        const u=(x-381)/41,v=(y-186)/38;
+        if((name==='Mars'&&Math.abs(y-192)>171+n*22)||
+          (name==='Pluto'&&u*u+(v+.46*Math.sqrt(Math.abs(u)))**2<1)) {r=232;g=216;b=198;}
+        if((name==='Europa'||name==='Enceladus')&&Math.abs(Math.sin(x*.08+y*.04+5*a))<.05){r*=.56;g*=.57;b*=.66;}
+      }else{
+        const j=name==='Jupiter',t=y+(n-.5)*(j?16:5)+2*Math.sin(x/35+y*.02);
+        const wave=.53*Math.sin(t*.14)+.27*Math.cos(t*.39)+.2*Math.sin(t*1.08)+n-.5;
+        const shade=wave*(j?1:name==='Uranus' ? .16 : .5);
+        [r,g,b]=tones[name];r+=shade*47;g+=shade*79;b+=shade*91;
+      }
+      data[i]=r;data[i+1]=g;data[i+2]=b;data[i+3]=255;
+    }
+    g.putImageData(pixels,0,0);
+    if(moon||['Mercury','Mars','Pluto','Arrokoth'].includes(name))for(let i=0;i<(moon?2200:430);i++){
+      const x=rng()*tw,y=rng()*th,r=.45+Math.pow(rng(),6)*10;
+      g.beginPath();g.ellipse(x,y,r*1.17,r,0,0,tau);
+      const shade=g.createLinearGradient(x-r,y-r,x+r,y+r);
+      shade.addColorStop(0,'#282545bd');shade.addColorStop(.75,'#826f880f');shade.addColorStop(1,'#fffce5be');
+      g.fillStyle=shade;g.fill();g.strokeStyle='#fffde96e';g.lineWidth=r*.09;g.stroke();
+    }
+    if(name==='Jupiter'||name==='Neptune'){
+      for(let i=0;i<9;i++){
+        g.beginPath();g.ellipse(405,232,28-2*i,12-i,-.1,0,tau);
+        g.fillStyle=name==='Jupiter'?(i%2?'#a84127ab':'#ffad72a6'):(i%2?'#13247977':'#599ef666');g.fill();
+      }
+    }
+    const result=g.getImageData(0,0,tw,th).data;
+    maps.set(name,result);return result;
+  }
+  let globeBuffer;
+  function drawWorld(ctx,name,x,y,r,sy,cy,sp,cp){
+    if(!globeBuffer)globeBuffer=document.createElement('canvas');
+    const map=surface(name),size=Math.min(540,Math.ceil(2*r)),h=size/2;
+    globeBuffer.width=globeBuffer.height=size;
+    const g=globeBuffer.getContext('2d'),pixels=g.createImageData(size,size),dst=pixels.data;
+    const air=name==='Earth',moon=name==='Moon';
+    for(let j=0,k=0;j<size;j++)for(let i=0;i<size;i++,k+=4){
+      const u=(i+.5-h)/h,v=(h-j-.5)/h,d=1-u*u-v*v;
+      if(d<0)continue;
+      const z=Math.sqrt(d),north=v*cp+z*sp,front=z*cp-v*sp;
+      const lon=Math.atan2(u*cy+front*sy,front*cy-u*sy);
+      const col=Math.floor((lon/tau+(air ? .32 : .5)+1)*tw)%tw;
+      const row=clamp(Math.floor((.5-Math.asin(clamp(north,-1,1))/Math.PI)*th),0,th-1);
+      const p=(row*tw+col)*4;
+      const sun=clamp(.67*z-.63*u+.38*v,0,1),light=.12+Math.sqrt(sun)*.99;
+      const rim=(1-z)**3*(moon?25:air?205:109);
+      dst[k]=map[p]*light+rim*.44;dst[k+1]=map[p+1]*light+rim*.89;
+      dst[k+2]=map[p+2]*light+rim+16;dst[k+3]=clamp(d*h*1.5,0,1)*255;
+    }
+    g.putImageData(pixels,0,0);
+    ctx.save();ctx.shadowBlur=moon?12:26;ctx.shadowColor=air?'#45bcff':'#99baff8a';
+    ctx.drawImage(globeBuffer,x-r,y-r,r*2,r*2);ctx.restore();
+  }
+  function spacecraft(ctx,x,y,name,yaw,pitch){
+    const shapes=[],a=yaw+.65,b=pitch+.44;
+    const project=([u,v,w])=>{
+      const t=u*Math.sin(a)+w*Math.cos(a),q=u*Math.cos(a)-w*Math.sin(a);
+      const h=v*Math.cos(b)-t*Math.sin(b);
+      return [q*.91-h*.41,-q*.41-h*.91,t*Math.cos(b)+v*Math.sin(b)];
+    };
+    const face=(pts,fill,width=0)=>{
+      const p=pts.map(project);
+      shapes.push({p,fill,width,z:p.reduce((s,t)=>s+t[2],0)/p.length});
+    };
+    const strut=(u,v,width=1.7)=>face([u,v],'#f6dcab',width);
+    function hull(y1,y2,r1,r2,gold=false){
+      const point=(y,r,t)=>[r*Math.cos(t),y,r*Math.sin(t)];
+      for(let i=0;i<20;i++){
+        const t=i*tau/20,s=(i+1)*tau/20,l=50+39*Math.cos(t+a-2);
+        face([point(y1,r1,t),point(y2,r2,t),point(y2,r2,s),point(y1,r1,s)],
+          gold?'hsl(39 82% '+l+'%)':'hsl(211 32% '+l+'%)');
+      }
+      for(const [y,r] of [[y1,r1],[y2,r2]])face(Array.from({length:20},(_,i)=>point(y,r,i*tau/20)),'#b1c2d4');
+    }
+    const ball=r=>{for(let j=-4;j<4;j++){
+      const t=j*Math.PI/8,u=t+Math.PI/8;
+      hull(r*Math.sin(t),r*Math.sin(u),r*Math.cos(t),r*Math.cos(u));
+    }};
+    if(name==='Sputnik 1'){
+      ball(17);
+      for(const i of [-1,1])for(const j of [-1,1])strut([7*i,-9,7*j],[29*i,-56,22*j]);
+    }else if(name==='New Horizons'){
+      hull(-14,6,15,15,true);hull(6,15,4,19);strut([0,7,0],[0,25,0]);strut([-8,-4,0],[-35,-4,0],8);
+    }else if(name==='Cassini–Huygens'||name==='Galileo'){
+      hull(-26,6,11,11,true);hull(6,15,4,23);strut([0,9,0],[0,27,0]);
+      strut([0,0,0],[name==='Galileo'?52:24,2,0],3);
+      if(name==='Cassini–Huygens')strut([-10,-7,0],[-21,-7,0],14);
+    }else if(name.startsWith('Voyager')){
+      hull(-11,3,12,12,true);hull(2,13,5,24);hull(13,14,24,24);
+      for(const i of [-1,1]){
+        strut([22*i,14,0],[0,28,0]);strut([0,-5,0],[i*47,-8,0],3);
+        strut([0,0,0],[i*47,-8,0],1);
+      }
+      hull(25,30,3,3,true);strut([0,-6,0],[0,-43,6]);
+    }else if(name==='Vostok 1'){
+      ball(16);hull(-26,-9,11,15);hull(-16,-11,16,16,true);strut([7,0,0],[22,22,0]);
+    }else if(name==='Eagle'){
+      hull(-10,0,16,16,true);hull(0,12,12,10);hull(12,16,10,6,true);
+      strut([0,13,0],[0,24,0],.9);strut([-4,24,0],[4,24,0],1.4);
+      for(const side of [-1,1]){
+        face([[side*2,5,12],[side*10,10,10],[side*2,12,11]],'#102748');
+        strut([side*11,0,0],[side*18,-20,0],1);
+      }
+      for(let i=0;i<4;i++){
+        const t=tau*i/4,u=Math.cos(t),v=Math.sin(t);
+        strut([10*u,0,10*v],[23*u,-20,23*v],3);
+        strut([20*u,-20,20*v],[26*u,-20,26*v],4);
+      }
+    }else{
+      hull(-25,-14,9,4);hull(-15,6,13,13);hull(4,7,14,14,true);
+      hull(7,23,13,3);hull(22,26,3,3);
+      for(const i of [-1,1])strut([10*i,1,0],[19*i,2,0],3);
+    }
+    ctx.save();ctx.translate(x,y);
+    const mag=name==='Eagle'?2.5:name.startsWith('Voyager')?1.05:1.34;
+    ctx.scale(mag,mag);
+    if(name==='Eagle')ctx.rotate(.41);
+    ctx.lineJoin='round';
+    for(const {p,fill,width} of shapes.sort((a,b)=>a.z-b.z)){
+      ctx.beginPath();for(const [u,v] of p)ctx.lineTo(u,v);
+      if(!width){ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
+      ctx.strokeStyle=width?fill:'#07133855';ctx.lineWidth=width||.55;ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // The sky is painted once per display size. Only the planets and orbit
+  // projection change when the player turns the camera.
+  let skyPlate=null,solarYaw=0,solarTilt=.51,magnification=1,focus=-1,targets=[],spaceFrame=0;
+  const fingers=new Map();
+  let approach=null;
+  function sky(ctx,w,h){
+    if(!skyPlate||skyPlate.width!==w||skyPlate.height!==h){
+      skyPlate=document.createElement('canvas');skyPlate.width=w;skyPlate.height=h;
+      const g=skyPlate.getContext('2d'),rng=randomStream(137);
+      const mist=document.createElement('canvas');mist.width=700;mist.height=420;
+      const c=mist.getContext('2d'),img=c.createImageData(700,420);
+      for(let y=0,k=0;y<420;y++)for(let x=0;x<700;x++,k+=4){
+        const u=x/700,v=y/420;
+        const t=noise(x/65,y/45)*.48+noise(x/24,y/22)*.28+noise(x/11,y/7)*.14+noise(x/4,y/3)*.1;
+        const band=Math.exp(-((v+u*.62-.78+.44*(t-.5))**2)*35);
+        const m=band*(.1+3*t*t*t),blue=1-u;
+        img.data[k]=4+30*m+12*t*u;img.data[k+1]=7+(14+21*blue)*m+9*t;
+        img.data[k+2]=21+58*m+21*t;img.data[k+3]=255;
+      }
+      c.putImageData(img,0,0);g.drawImage(mist,0,0,w,h);
+      for(let i=0;i<Math.min(16000,w*h/156);i++){
+        const x=rng()*w,y=rng()*h,r=.25+1.42*rng()**10;
+        g.fillStyle=i%6?'#e8f1ff':'#ffdfa4';g.globalAlpha=.24+rng()*.72;
+        if(r>1.54){
+          g.shadowColor='#75acff';g.shadowBlur=7;
+          g.fillRect(x-4,y-.35,8,.7);g.fillRect(x-.35,y-4,.7,8);
+        }
+        g.beginPath();g.arc(x,y,r,0,tau);g.fill();g.shadowBlur=0;
+      }
+      g.globalAlpha=1;
+    }
+    ctx.drawImage(skyPlate,0,0);
+  }
+  function prepare(canvas){
+    const ctx=canvas.getContext('2d');if(!ctx)return null;
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    if(!w||!h)return null;
+    const dpr=Math.min(2,devicePixelRatio||1,2300/Math.max(w,h));
+    if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+      canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    }
+    ctx.setTransform(1,0,0,1,0,0);sky(ctx,canvas.width,canvas.height);
+    ctx.scale(dpr,dpr);
+    return {ctx,w,h};
+  }
+  function sun(ctx,x,y,r){
+    const g=ctx.createRadialGradient(x,y,0,x,y,r*3.1);
+    for(const [t,c] of [[0,'#fffce3'],[.29,'#fff3a4'],[.33,'#ffb038fa'],[.41,'#ff80178c'],[.69,'#f347191d'],[1,'#f3471900']])g.addColorStop(t,c);
+    ctx.fillStyle=g;ctx.fillRect(x-3.1*r,y-3.1*r,r*6.2,r*6.2);
+    const rng=randomStream(46);
+    for(let i=0;i<700;i++){
+      const a=tau*rng(),s=r*Math.sqrt(rng()),u=Math.cos(a),v=Math.sin(a);
+      ctx.fillStyle=i%3?'#ff812b38':'#fffbe7b3';
+      ctx.beginPath();ctx.arc(x+u*s,y+v*s,r*(.01+.05*rng()),0,tau);ctx.fill();
+      if(i%3===0){
+        ctx.strokeStyle='#ffba5a44';ctx.beginPath();ctx.moveTo(x+r*u,y+r*v);
+        ctx.quadraticCurveTo(x+r*1.35*u,y+r*1.35*v,x+r*Math.cos(a+.19),y+r*Math.sin(a+.19));ctx.stroke();
+      }
+    }
+  }
+  function planet(ctx,name,x,y,r,yaw,pitch){
+    if(name==='Sun'){sun(ctx,x,y,r);return;}
+    function rings(start){
+      ctx.save();ctx.translate(x,y);ctx.rotate(-.38);
+      for(let j=0;j<62;j++){
+        const a=r*(1.2+j*.015);
+        if(j===40||j===41||j===42||j===54)continue;
+        ctx.strokeStyle=['#9d8466','#eed5ac','#ffe3b2','#d1aa84','#7a624d'][Math.floor(j/13)];
+        ctx.globalAlpha=.65+.35*Math.sin(.77*j)**2;ctx.lineWidth=Math.max(.8,r*.017);
+        ctx.beginPath();ctx.ellipse(0,0,a,a*(.22+.21*Math.sin(pitch)),0,start,start+Math.PI);ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if(name==='Saturn')rings(Math.PI);
+    drawWorld(ctx,name,x,y,r,Math.sin(yaw),Math.cos(yaw),Math.sin(pitch),Math.cos(pitch));
+    if(name==='Saturn')rings(0);
+  }
+  // Earth days per orbit. Initial phases are composed for readability.
+  const periods=[Infinity,87.97,224.7,365.26,687,4332.6,10759,30687,60190];
+  let running=false,days=0,lastTick=0;
+  function paintSystem(){
+    const canvas=local('.solar-map');if(!canvas)return;
+    const frame=prepare(canvas);if(!frame)return;
+    const {ctx,w,h}=frame,vertical=h>w*1.15;
+    canvas.dataset.zoom=String(magnification);
+    canvas.dataset.rotation=String(solarYaw);
+    const bottom=local('.stellar-foot').offsetHeight,top=local('.stellar-head').offsetHeight;
+    const height=Math.max(120,h-top-bottom),cx=w/2,cy=top+height/2;
+    const scale=Math.min((vertical?height:w)/1340,(vertical?w:height)/700);
+    const size=clamp(scale,.57,1.65);
+    targets=[];
+    if(focus>=0){
+      const [name]=system[focus];
+      const radius=Math.min(w/(name==='Saturn'?5:2.7),height*.396)*magnification;
+      if(approach){
+        const t=clamp((performance.now()-approach.start)/460,0,1);
+        const f=1-(1-t)**3;
+        const blend=(a,b)=>a+(b-a)*f;
+        planet(ctx,name,blend(approach.x,cx),blend(approach.y,cy),blend(approach.r,radius),solarYaw,solarTilt-.38);
+        if(t<1)refreshSpace();else approach=null;
+      }else planet(ctx,name,cx,cy,radius,solarYaw,solarTilt-.38);
+      return;
+    }
+    const pos=(d,angle)=>{
+      const t=angle+solarYaw,z=d*Math.sin(t),k=scale*magnification*1800/(1800-z*.45);
+      const a=d*Math.cos(t)*k,b=z*Math.sin(solarTilt)*k;
+      return [cx+(vertical?-b:a),cy+(vertical?a:b),z];
+    };
+    for(const [,d] of system.slice(1)){
+      ctx.beginPath();
+      for(let j=0;j<=150;j++){const [x,y]=pos(d,j*tau/150);ctx.lineTo(x,y);}
+      ctx.lineWidth=1;ctx.strokeStyle='rgba(160,199,255,.31)';ctx.stroke();
+    }
+    const rng=randomStream(89);
+    for(let i=0;i<1450;i++){
+      const [x,y]=pos(276+rng()*35,tau*rng());
+      ctx.fillStyle=i%4?'#a3cbff65':'#ffd89988';ctx.fillRect(x,y,1+rng(),1+rng());
+    }
+    if(running){
+      const now=performance.now();
+      days+=Math.min(100,now-lastTick)*.009;lastTick=now;
+      refreshSpace();
+    }
+    const worlds=system.map(([name,d,t,r],i)=>{
+      const [x,y,z]=pos(d,t+tau*days/periods[i]);
+      return {name,x,y,z,i,r:r*size*Math.sqrt(magnification)*(1+z/3000)};
+    });
+    ctx.font='600 '+(w<600?12:15)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+    for(const p of worlds.sort((a,b)=>a.z-b.z)){
+      const {x,y,r,name}=p;
+      if(x<-2*r||y<-2*r||x>w+2*r||y>h+2*r)continue;
+      planet(ctx,name,x,y,r,solarYaw,solarTilt-.41);targets.push(p);
+    }
+    const labels=[];
+    for(const p of targets){
+      const {x,y,r,name}=p;
+      const half=ctx.measureText(name).width/2+6;
+      const gap=r*(name==='Saturn'?1.21:1)+16;
+      const lx=clamp(x,half,w-half);
+      for(const ly of [y+gap,y-gap,y+gap+22,y-gap-22]){
+        if(ly<top||ly>h-bottom+5||labels.some(l=>Math.abs(l.x-lx)<half+l.half&&Math.abs(l.y-ly)<20))continue;
+        if(targets.some(q=>q!==p&&Math.abs(q.x-lx)<q.r+half&&Math.abs(q.y-ly)<q.r+8))continue;
+        ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#030b1e';ctx.strokeText(name,lx,ly);
+        ctx.fillStyle=name==='Sun'?'#ffd587':'#edf5ff';ctx.fillText(name,lx,ly);
+        labels.push({x:lx,y:ly,half});p.label=[lx,ly,half];break;
+      }
+    }
+  }
+  function refreshSpace(){
+    if(mode!=='space'||spaceFrame)return;
+    spaceFrame=requestAnimationFrame(()=>{
+      spaceFrame=0;
+      if(mode==='space')choices.space===-1?paintSystem():paintApollo();
+    });
+  }
+  function resetSky(){
+    solarYaw=0;solarTilt=.51;magnification=1;fingers.clear();
+    running=false;days=0;approach=null;
+    const play=local('[data-orbit=play]');
+    if(play){play.textContent='▶︎';play.setAttribute('aria-pressed','false');}
+  }
+  function explore(index=-1,world=-1){
+    const from=choices.space===-1&&focus<0&&!reduced.matches?targets.find(p=>p.i===world):null;
+    choices.space=index;focus=world;picker.value=String(index);
+    resetSky();
+    if(from)approach={...from,start:performance.now()};
+    render();
+  }
+  function renderSpace(body,v){
+    const flights=!!v;
+    const destinations=system.map(([name],i)=>`<option value="${i}" ${i===focus?'selected':''}>${name}</option>`).join('');
+    const nav=local('.stellar-head');
+    nav.innerHTML=`<button type="button" class="sky-brand" data-orbit="home" aria-label="Solar system overview">
+      <svg viewBox="0 0 48 48" width="39" height="39" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="24" cy="24" r="15"/><ellipse cx="24" cy="24" rx="23" ry="7" transform="rotate(-35 24 24)"/><circle cx="24" cy="24" r="6" fill="currentColor"/><circle cx="40" cy="11" r="2.6" fill="currentColor"/></svg>
+      <span>Solar Atlas</span></button>
+      <select aria-label="Explore a planet or the Sun" class="planet-picker"><option value="-1">Planets</option>${destinations}</select>
+      <span class="flight-slot"></span>
+      <button type="button" data-orbit="exit" aria-label="Close Solar Atlas">×</button>`;
+    local('.flight-slot').append(picker);
+    picker.setAttribute('aria-label','Space flights');
+    const foot=flights?`<div class="flight-note"><div class="journal" aria-live="polite"></div>
+      <div class="flight-steps"><button type="button" data-orbit="prev" aria-label="Previous milestone">‹</button>
+      ${v.stops.map(([name],i)=>`<button type="button" data-stop="${i}" aria-label="${name}" title="${name}">${i+1}</button>`).join('')}
+      <button type="button" class="sail" aria-label="Next milestone">›</button></div>
+      <button type="button" data-orbit="log">Flight log</button></div>`:
+      focus<0?`<div class="sky-hint">Select a world to explore <span>·</span> Drag to rotate <span>·</span> Scroll or pinch to zoom</div>`:worldInfo();
+    body.innerHTML=`<canvas class="${flights?'apollo-scene':'solar-map'}" tabindex="0" aria-label="${flights?v.name:'Solar system'} in 3D. Use arrow keys to turn, plus or minus to zoom and Home to reset."></canvas>
+      <div class="sky-tools">${!flights&&focus<0?'<button type="button" data-orbit="play" aria-pressed="false" aria-label="Animate planetary orbits" title="Play or pause orbits">▶︎</button>':''}<button type="button" data-orbit="in" aria-label="Zoom in">+</button><button type="button" data-orbit="out" aria-label="Zoom out">−</button>
+      <button type="button" data-apollo-turn="reset" aria-label="Reset view" title="Reset view">↺</button></div>
+      <div class="stellar-foot">${foot}<div class="sky-scale">Illustrative model · not to scale</div></div>
+      ${flights?`<section class="flight-log" hidden><button type="button" data-orbit="log" aria-label="Close flight log">×</button>
+        <h3>${v.name}</h3><p>${v.years} · ${v.patron}</p><p>${v.meaning}</p><p class="flight-story"></p>
+        <a href="${v.source[1]}" target="_blank" rel="noopener">${v.source[0]} ›</a>
+        ${v.more?`<a href="${v.more[1]}" target="_blank" rel="noopener">${v.more[0]} ›</a>`:''}</section>
+        <div class="sky-views"><button type="button" data-apollo-view="3d" aria-pressed="true">3D flight</button><button type="button" data-apollo-view="flat" aria-pressed="false">Flat diagram</button></div>
+        <div class="sky-flat" hidden>${spaceChart(v)}</div>`:''}`;
+    if(flights){
+      plan=flightPlan(v);apollo3d=true;selectStop(0,false);
+    }else paintSystem();
+    body.querySelector('canvas').focus({preventScroll:true});
+  }
+  function worldInfo(){
+    const [name,,,,kind,note]=system[focus];
+    const related=space.map((v,i)=>{
+      const visits=v.kind==='earth'||v.kind==='moon'?name==='Earth':v.stops.some(s=>s[0]===name||name==='Earth');
+      return visits?`<button type="button" data-flight="${i}">${v.name} ›</button>`:'';
+    }).join('');
+    return `<div class="world-info"><button type="button" data-orbit="home">‹ All worlds</button><div><small>${kind}</small><h3>${name}</h3><p>${note}</p></div>
+      ${name==='Earth'?`<button type="button" data-orbit="flights">Choose flight ›</button>`:`<div class="related">${related}</div>`}</div>`;
+  }
+  function skyAction(key){
+    if(key==='play'){
+      running=!running;lastTick=performance.now();
+      const play=local('[data-orbit=play]');
+      play.textContent=running?'Ⅱ':'▶︎';play.setAttribute('aria-pressed',String(running));
+      refreshSpace();return;
+    }
+    if(key==='home'){explore();return;}
+    if(key==='exit'){root.closest('dialog')?.close();return;}
+    if(key==='flights'){
+      picker.focus();
+      try{picker.showPicker?.();}catch{ /* The native picker remains keyboard accessible. */ }
+      return;
+    }
+    if(key==='prev'){selectStop((selected+entry().stops.length-1)%entry().stops.length,true);return;}
+    if(key==='log'){
+      const log=local('.flight-log');log.hidden=!log.hidden;
+      (log.hidden?local('.flight-note [data-orbit="log"]'):log.querySelector('button')).focus();return;
+    }
+    if(key==='reset'){
+      resetSky();if(apollo3d)resetApollo(selected);else refreshSpace();return;
+    }
+    if(key==='in'||key==='out')zoomSpace(key==='in'?1.25:.8);
+  }
+  function zoomSpace(factor){
+    magnification=clamp(magnification*factor,.55,3.5);refreshSpace();
+  }
+  function rotateSpace(dx,dy){
+    if(apollo3d){
+      apolloCamera[0]=(apolloCamera[0]+dx)%tau;apolloCamera[1]=clamp(apolloCamera[1]+dy,-1.27,1.27);
+    }else{
+      solarYaw=(solarYaw+dx)%tau;solarTilt=clamp(solarTilt+dy,focus<0 ? .16 : -1,1.35);
+    }
+    refreshSpace();
+  }
+  const skyTarget=e=>mode==='space'&&e.target.matches('.solar-map,.apollo-scene');
+  function skyDown(e){
+    if(!skyTarget(e)||e.button!==0||fingers.size>=2)return;
+    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY,moved:false});
+    if(fingers.size===2)for(const p of fingers.values())p.moved=true;
+    e.target.setPointerCapture(e.pointerId);
+  }
+  function skyMove(e){
+    const p=fingers.get(e.pointerId);if(!p)return;
+    const dx=e.clientX-p.x,dy=e.clientY-p.y;
+    if(!p.moved&&Math.hypot(dx,dy)<5)return;
+    const distance=fingers.size===2?pinchDistance(fingers.values()):0;
+    p.x=e.clientX;p.y=e.clientY;p.moved=true;
+    if(distance)zoomSpace(pinchDistance(fingers.values())/distance);
+    else rotateSpace(dx*.008,-dy*.005);
+  }
+  function skyUp(e){
+    const p=fingers.get(e.pointerId);fingers.delete(e.pointerId);
+    if(!p||p.moved||e.type!=='pointerup'||!e.target.matches('.solar-map')||focus>=0)return;
+    const rect=e.target.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+    const hit=targets.slice().reverse().find(t=>Math.hypot(x-t.x,y-t.y)<Math.max(20,t.r)||
+      (t.label&&Math.abs(x-t.label[0])<t.label[2]&&Math.abs(y-t.label[1])<14));
+    if(hit)explore(-1,hit.i);
+  }
+  function skyKeys(e){
+    if(!skyTarget(e)||e.ctrlKey||e.metaKey||e.altKey)return;
+    const motion={ArrowLeft:[-.16,0],ArrowRight:[.16,0],ArrowUp:[0,.11],ArrowDown:[0,-.11]}[e.key];
+    if(motion)rotateSpace(...motion);
+    else if(['Home','0','+','=','-'].includes(e.key))skyAction(e.key==='-'?'out':'+='.includes(e.key)?'in':'reset');
+    else return;
+    e.preventDefault();
+  }
+  function skyWheel(e){
+    if(!skyTarget(e)||e.ctrlKey||e.metaKey)return;
+    e.preventDefault();zoomSpace(Math.exp(-e.deltaY*.002));
   }
   function paintApollo(){
     const canvas=local('.apollo-scene');
     if(!canvas||!apollo3d)return;
-    const ctx=canvas.getContext('2d');if(!ctx)return;
-    const W=canvas.width,H=canvas.height,[yaw,pitch,zoom]=apolloCamera;
-    const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch),focal=540;
+    const frame=prepare(canvas);if(!frame){setApolloView('flat');return;}
+    const {ctx,w,h}=frame;
+    const top=local('.stellar-head').offsetHeight+(w<610?44:18),bottom=local('.stellar-foot').offsetHeight;
+    const scale=Math.min((w-10)/780,Math.max(100,h-top-bottom)/460)*magnification;
+    ctx.translate(w/2,(h+top-bottom)/2);ctx.scale(scale,scale);ctx.translate(-390,-230);
+    const v=entry(),[yaw,pitch,zoom,cx,cy0,cz]=apolloCamera;
+    const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
     function project([x,y,z]){
-      const zz=x*sy+z*cy, depth=y*sp+zz*cp;
-      const m=1.44*zoom*focal/(focal-depth);
-      return [W/2+(x*cy-z*sy)*m,H/2-(y*cp-zz*sp)*m,depth,m];
+      x-=cx;y-=cy0;z-=cz;
+      const t=x*sy+z*cy;
+      return [390+(x*cy-z*sy)*zoom,230-(y*cp-t*sp)*zoom,(t*cp+y*sp)*zoom];
     }
-    const sky=ctx.createRadialGradient(W*.59,H*.40,10,W*.57,H*.53,470);
-    sky.addColorStop(0,'#273a79');sky.addColorStop(.58,'#14244b');sky.addColorStop(1,'#070c23');
-    ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-    const disc=(x,y,r,fill)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();};
-    for(let i=0;i<150;i++){
-      const x=((i*103+47-yaw*24)%W+W)%W,y=((i*197+13+pitch*16)%H+H)%H;
-      ctx.globalAlpha=.18+(i%7)*.10;disc(x,y,i%11===0?1.9:.86,i%5===0?'#a4ddff':'#fff3e7');
+    const disc=(x,y,r,fill)=>{ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fillStyle=fill;ctx.fill();};
+    const glow=(x,y,r,color)=>{
+      const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');
+      disc(x,y,r,g);
+    };
+    const packets=[],labels=[],discs=[];
+    const earthrise=v.stops[selected][0]==='Earthrise';
+    const landing=v.stops[selected][0]==='Sea of Tranquility';
+    const [shipX,shipY]=project(plan.stops[selected]);
+    for(const {name,r,at} of plan.bodies){
+      let [x,y,z]=project(at),radius=r*zoom;
+      if(earthrise&&name==='Earth')radius=45;
+      if(x+radius*2.3<390-w/(2*scale)||x-radius*2.3>390+w/(2*scale))continue;
+      discs.push([x,y,z,radius]);
+      if(name==='Arrokoth'){
+        packets.push([z,()=>{planet(ctx,name,x-radius*.55,y,radius,yaw,pitch);planet(ctx,name,x+radius*.9,y-radius*.3,radius*.72,yaw,pitch);}]);
+      }else packets.push([z,()=>drawWorld(ctx,name,x,y,radius,sy,cy,sp,cp)]);
+      if(name==='Saturn'){
+        // Tilted annuli share the planet's frame. Sort each strip in depth.
+        const ring=(t,s)=>project([at[0]+s*Math.cos(t),at[1]+s*(.36*Math.cos(t)+.35*Math.sin(t)),at[2]+s*Math.sin(t)]);
+        for(let i=0;i<150;i++){
+          const t=i*tau/150,u=t+tau/149;
+          packets.push([ring(t,73)[2],()=>{
+            for(const [a,b,color] of [[52,60,'#ae916f'],[60,77,'#ffdfa6'],[78,81,'#98735e'],[84,90,'#efca9e'],[91,94,'#917969']]){
+              ctx.beginPath();for(const p of [ring(t,a),ring(u,a),ring(u,b),ring(t,b)])ctx.lineTo(p[0],p[1]);
+              ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=.55;ctx.stroke();
+            }
+          }]);
+        }
+      }
+      if(!earthrise&&x>44&&x<736&&y>10&&y<450){
+        let labelY=y+radius*(name==='Saturn'?1.48:1)+27;
+        if(labelY>443||(!earthrise&&Math.hypot(shipX-x,shipY-labelY)<64))labelY=y-radius-26;
+        if(labelY>30)labels.push([name,x,labelY]);
+      }
     }
-    ctx.globalAlpha=1;
-    const packets=[];
-    for(const [a,b,c,d,kind] of apolloCurves){
-      const at=t=>project(a.map((n,k)=>n*(1-t)**3+3*b[k]*(1-t)**2*t+3*c[k]*(1-t)*t*t+d[k]*t**3));
-      const bright=kind===(selected===0?0:selected===3?2:1),color=['#8de7fb','#f8d892','#cbbafa'][kind];
-      for(let i=0;i<34;i++){
-        const first=at(i/34),last=at((i+1)/34);
-        packets.push([(first[2]+last[2])/2,()=>{
-          ctx.beginPath();ctx.moveTo(first[0],first[1]);ctx.lineTo(last[0],last[1]);
-          ctx.strokeStyle=color;ctx.lineCap='round';
-          ctx.globalAlpha=bright?.30:.13;ctx.lineWidth=bright?8:4;ctx.stroke();
-          ctx.globalAlpha=bright?1:.80;ctx.lineWidth=bright?2.8:1.45;ctx.stroke();ctx.globalAlpha=1;
+    if(!earthrise&&!landing)for(const [a,b,c,d,leg] of plan.legs){
+      let prev=project(a);
+      const steps=b?64:1;
+      for(let i=1;i<=steps;i++){
+        const t=i/steps,u=1-t;
+        const next=project(b?a.map((n,k)=>n*u**3+3*b[k]*t*u*u+3*c[k]*t*t*u+d[k]*t**3):d);
+        const start=prev;prev=next;
+        // Cull against the curved front surface, including at the limb.
+        const depth=(start[2]+next[2])/2;
+        let hidden=false;
+        for(const [x,y,z,r] of discs){
+          const h=r*r-((start[0]+next[0])/2-x)**2-((start[1]+next[1])/2-y)**2;
+          if(h>0&&depth<z+Math.sqrt(h)){hidden=true;break;}
+        }
+        if(hidden)continue;
+        packets.push([depth,()=>{
+          ctx.beginPath();ctx.moveTo(start[0],start[1]);ctx.lineTo(next[0],next[1]);
+          ctx.lineCap='round';ctx.strokeStyle=leg<selected?'#ffc77844':'#49d8ff33';ctx.lineWidth=7;ctx.stroke();
+          ctx.strokeStyle=leg<selected?'#ffda86':'#8de4ff';ctx.lineWidth=2;ctx.stroke();
         }]);
       }
     }
-    const planets=apolloBodies.map((pos,i)=>{
-      const [x,y,z,m]=project(pos),earth=i===0,rad=earth?53:35,r=m*rad;
-      packets.push([z,()=>{
-        const rim=ctx.createRadialGradient(x,y,r*.90,x,y,r*1.3);
-        rim.addColorStop(0,earth?'#6bc5fc96':'#bdceff47');rim.addColorStop(1,'#709afa00');
-        const light=ctx.createRadialGradient(x-r*.39,y-r*.46,0,x+r*.24,y+r*.25,r*1.27);
-        light.addColorStop(0,earth?'#99dfed':'#f6eedc');light.addColorStop(.55,earth?'#317fc6':'#bfc5d5');light.addColorStop(1,earth?'#1e2f6c':'#4b5877');
-        disc(x,y,r*1.3,rim);disc(x,y,r,light);
-        ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.clip();
-        apolloSurface[i].forEach(([lon,lat,w,h])=>{
-          const a=lon*Math.PI/180,b=lat*Math.PI/180;
-          const p=project([pos[0]+rad*Math.cos(b)*Math.sin(a),pos[1]+rad*Math.sin(b),pos[2]+rad*Math.cos(b)*Math.cos(a)]);
-          const facing=(p[2]-z)/rad;if(facing<.05)return;
-          ctx.globalAlpha=Math.min(.83,facing*1.6);ctx.fillStyle=earth?'#75b9a0':'#65718b';
-          ctx.beginPath();ctx.ellipse(p[0],p[1],.7+w*p[3]*facing*.5,.7+(h||w)*p[3]*.5,-.22,0,Math.PI*2);ctx.fill();
-        });
-        ctx.restore();ctx.globalAlpha=1;
-      }]);
-      return [x,y,r];
-    });
     packets.sort((a,b)=>a[0]-b[0]).forEach(([,draw])=>draw());
-    planets.forEach(([x,y,r],i)=>{
-      x=clamp(x,55,W-55);y=clamp(y+r+27,46,H-25);
-      if(i===1&&Math.abs(x-planets[0][0])<76)y=clamp(y-56,46,H-25);
-      ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 25px system-ui,sans-serif';
-      ctx.strokeStyle='#142245';ctx.lineWidth=5;ctx.lineJoin='round';ctx.strokeText(i?'Moon':'Earth',x,y);
-      ctx.fillStyle=i?'#fff0d0':'#beeaff';ctx.fillText(i?'Moon':'Earth',x,y);
-    });
-    const [x,y]=project(apolloStops[selected]);
-    disc(x,y,16,'#fff9bd42');disc(x,y,11,'#fff0af');disc(x,y,8,'#f7ca70');
-    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 12px system-ui,sans-serif';ctx.fillStyle='#1b2440';ctx.fillText(String(selected+1),x,y);
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 21px system-ui,sans-serif';
+    ctx.strokeStyle='#071128';ctx.lineWidth=5;ctx.lineJoin='round';
+    for(const [name,x,y] of labels){
+      ctx.strokeText(name,x,y);ctx.fillStyle='#e4ecff';ctx.fillText(name,x,y);
+    }
+    const x=shipX,y=shipY;
+    if(v.stops[selected][0]==='Radio signal'){
+      ctx.strokeStyle='#a4f5ff';ctx.lineWidth=2;
+      for(const r of [42,56,70]){ctx.beginPath();ctx.arc(x,y,r,2.6,3.65);ctx.stroke();}
+    }
+    if(!earthrise){
+      if(landing){
+        ctx.fillStyle='#201e4277';ctx.beginPath();ctx.ellipse(x+14,y+6,54,11,-.18,0,tau);ctx.fill();
+      }
+      glow(x,y,52,'#fed28188');
+      spacecraft(ctx,x,y-(landing?43:0),landing?'Eagle':v.name,yaw,pitch);
+    }
+    canvas.dataset.zoom=String(magnification);
     canvas.dataset.apolloMilestone=String(selected);canvas.dataset.apolloYaw=yaw.toFixed(3);canvas.dataset.apolloPitch=pitch.toFixed(3);
   }
   function resetApollo(index){
-    const preset=apolloPresets[index];apolloCamera=preset.slice(0,3);
-    const angle=local('.apollo-angle'),detail=local('.apollo-angle-detail');
-    if(angle&&detail){angle.textContent=preset[3];detail.textContent=preset[4];}
-    paintApollo();
-  }
-  function apolloRotate(y,p){
-    apolloCamera[0]=(apolloCamera[0]+y)%(Math.PI*2);
-    apolloCamera[1]=clamp(apolloCamera[1]+p,-1.27,1.27);
-    local('.apollo-angle').textContent='Free rotation';
-    local('.apollo-angle-detail').textContent='Reset view to return to this milestone’s preset.';
+    apolloCamera=plan.poses[index].slice();
+    magnification=1;
     paintApollo();
   }
   function setApolloView(view){
-    const deck=local('.apollo-deck'),flat=local('.space-chart');
-    if(!deck||!flat)return;
-    apollo3d=view==='3d';apolloDrag=null;deck.hidden=!apollo3d;flat.toggleAttribute('hidden',apollo3d);
+    apollo3d=view==='3d';fingers.clear();
+    local('.apollo-scene').hidden=!apollo3d;
+    local('.sky-tools').hidden=!apollo3d;
+    local('.sky-flat').hidden=apollo3d;
     root.querySelectorAll('[data-apollo-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.apolloView===view)));
     if(apollo3d)resetApollo(selected);
   }
-  function apolloCommand(key){
-    const motions={left:[-.18,0],right:[.18,0],up:[0,.14],down:[0,-.14]};
-    if(key==='reset'){resetApollo(selected);return true;}
-    if(!Object.prototype.hasOwnProperty.call(motions,key))return false;
-    apolloRotate(...motions[key]);return true;
-  }
-  const startApolloDrag=event=>{
-    if(!event.target.matches('.apollo-scene')||(event.button!==0&&event.pointerType==='mouse')||apolloDrag)return;
-    apolloDrag={id:event.pointerId,x:event.clientX,y:event.clientY};
-    event.target.focus({preventScroll:true});
-    if(event.target.setPointerCapture)event.target.setPointerCapture(event.pointerId);
-  };
-  const moveApolloDrag=event=>{
-    if(!apolloDrag||event.pointerId!==apolloDrag.id)return;
-    const dx=event.clientX-apolloDrag.x,dy=event.clientY-apolloDrag.y;
-    apolloDrag.x=event.clientX;apolloDrag.y=event.clientY;
-    if(dx||dy)apolloRotate(dx*.009,-dy*.009);
-  };
-  const endApolloDrag=event=>{if(apolloDrag&&event.pointerId===apolloDrag.id)apolloDrag=null;};
-  const apolloKeys=event=>{
-    if(!event.target.matches('.apollo-scene'))return;
-    const key=event.key==='Home'?'reset':event.key.replace(/^Arrow/,'').toLowerCase();
-    if(apolloCommand(key))event.preventDefault();
-  };
   // Orthographic sphere: the same Natural Earth coastlines and authored stops
   // as the flat map. Canvas 2D projects real 3D coordinates, without WebGL,
   // map tiles, network calls, continuous spin or a new dependency.
@@ -9187,9 +9813,10 @@ function workshopRoutes(root) {
   };
   function render() {
     const v=entry(), sea=mode==='sea';
-    cancelAnimationFrame(frame);cancelAnimationFrame(seaDrawFrame);seaDrawFrame=0;seaDrag=null;seaPointers.clear();apolloDrag=null;apollo3d=false;
+    cancelAnimationFrame(frame);cancelAnimationFrame(spaceFrame);spaceFrame=0;cancelAnimationFrame(seaDrawFrame);seaDrawFrame=0;seaDrag=null;seaPointers.clear();fingers.clear();apollo3d=false;
     const body=local('.atlas-body');
-    if(sea&&allSea()){
+    if(!sea){renderSpace(body,v);return;}
+    if(allSea()){
       body.innerHTML=`<div class="atlas-titleline"><h3 tabindex="-1">All sea voyages</h3><span class="date-chip">${voyages.length} routes · ${voyages.reduce((n,v)=>n+v.stops.length,0)} stops</span></div>
         <div class="chart-table sea-overview"><figure class="atlas-figure">${seaGlobeMarkup()}<div class="sea-flat-panel" ${seaView==='flat'?'':'hidden'}>${seaOverviewFlat()}<p class="sea-help">Select a course or choose one from the list. Simplified routes.</p></div></figure>
         <aside class="sea-manifest"><h4>Choose a voyage</h4><p>Compare the journeys, then open a voyage to explore its stops.</p><div class="sea-keys">${seaChoices()}</div></aside></div>
@@ -9198,27 +9825,37 @@ function workshopRoutes(root) {
       return;
     }
     body.innerHTML=`<div class="atlas-titleline"><h3 tabindex="-1">${v.name}</h3><span class="date-chip">${v.years}</span></div>
-    <div class="chart-table"><figure class="atlas-figure"><div class="atlas-fixture" aria-hidden="true"><span>${sea?'Cartography table':'Orrery projection'}</span><span>Chart live</span></div>${v.has3d?apolloMarkup():''}${sea?seaGlobeMarkup()+'<div class="sea-flat-panel" '+(seaView==='flat'?'':'hidden')+'>'+seaChart(v)+'</div>':spaceChart(v)}<figcaption class="legend"><span><span class="map-key-dot" aria-hidden="true">1</span>Numbered ${sea?'stop or region':'milestone'}</span><span><span class="map-key-line" aria-hidden="true"></span>${sea?'Approximate course':'Schematic path, not to scale'}</span>${sea?'<span>Use the voyage log for dates and sources.</span>':''}</figcaption></figure>
-    <div class="atlas-logs"><div class="journal" aria-live="polite"></div>${v.has3d?'<button type="button" class="apollo-shortcut" data-apollo-earthrise aria-controls="rr-apollo-3d" hidden>View Earthrise in 3D</button>':''}<button type="button" class="sail">${sea?'Sail to next stop':'Next milestone'} →</button><div class="atlas-brief"><p><strong>${sea?'Sponsor or home community':'Country or space agency'}:</strong> ${v.patron}</p>
+    <div class="chart-table"><figure class="atlas-figure"><div class="atlas-fixture" aria-hidden="true"><span>Cartography table</span><span>Chart live</span></div>${seaGlobeMarkup()+'<div class="sea-flat-panel" '+(seaView==='flat'?'':'hidden')+'>'+seaChart(v)+'</div>'}<figcaption class="legend"><span><span class="map-key-dot" aria-hidden="true">1</span>Numbered stop or region</span><span><span class="map-key-line" aria-hidden="true"></span>Approximate course</span><span>Use the voyage log for dates and sources.</span></figcaption></figure>
+    <div class="atlas-logs"><div class="journal" aria-live="polite"></div><button type="button" class="sail">Sail to next stop →</button><div class="atlas-brief"><p><strong>Sponsor or home community:</strong> ${v.patron}</p>
     <p class="seal">${v.art?'<svg viewBox="0 0 28 28" aria-hidden="true">'+v.art+'</svg>':''}${v.emblem}</p><p>${v.meaning}</p></div></div></div>
-    <div class="atlas-links" role="group" aria-label="${sea?'Explore the voyage stops':'Explore the mission milestones'}">${v.stops.map(([name],i)=>`<button type="button" data-stop="${i}">${i+1}. ${name}</button>`).join('')}</div>
-    <details><summary>${sea?'Historical sources &amp; map':'Mission sources &amp; diagram'}</summary><p><a href="${v.source[1]}" target="_blank" rel="noopener">${v.source[0]}</a></p>
+    <div class="atlas-links" role="group" aria-label="Explore the voyage stops">${v.stops.map(([name],i)=>`<button type="button" data-stop="${i}">${i+1}. ${name}</button>`).join('')}</div>
+    <details><summary>Historical sources &amp; map</summary><p><a href="${v.source[1]}" target="_blank" rel="noopener">${v.source[0]}</a></p>
     ${v.more?`<p><a href="${v.more[1]}" target="_blank" rel="noopener">${v.more[0]}</a></p>`:''}
     ${v.art===castleArt?'<p><a href="https://www.loc.gov/exhibits/1492/columbus.html" target="_blank" rel="noopener">Library of Congress · Royal emblems of Castile and León</a></p>':''}
     ${v.art===sphereArt?'<p><a href="https://lusiada.pt/arca/lusopedia/esfera-armilar" target="_blank" rel="noopener">Lusopédia · Manuel I’s armillary sphere</a></p>':''}
     ${v.art===union1707||v.art===union1801?'<p><a href="https://www.royal.uk/union-jack" target="_blank" rel="noopener">The Royal Family · History of the Union Flag</a></p>':''}
-    <p>${sea?'Bundled coastlines from Natural Earth, public domain. Courses are simplified between selected stops and may omit detours.':'Original schematic artwork. Positions, paths and sizes are simplified and not to scale.'}</p></details>`;
+    <p>Bundled coastlines from Natural Earth, public domain. Courses are simplified between selected stops and may omit detours.</p></details>`;
     selectStop(0,false);
   }
   function selectStop(index,animate) {
     const v=entry(), stop=v.stops[index], marker=local('.ship-position'), sea=mode==='sea';
     if(!stop||!marker)return;
+    if(!sea){
+      selected=index;
+      local('.journal').innerHTML=`<small>${v.name} · ${stop[3]}</small><h3>${stop[0]}</h3><p>${stop[4]}</p>`;
+      local('.flight-story').textContent=stop[0]+' · '+stop[3]+' · '+stop[4];
+      root.querySelectorAll('button[data-stop]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+      marker.setAttribute('cx',stop[1]);marker.setAttribute('cy',stop[2]);
+      root.querySelectorAll('.waypoint').forEach((p,i)=>p.classList.toggle('is-picked',i===index));
+      if(apollo3d)resetApollo(index);
+      return;
+    }
     cancelAnimationFrame(frame);const previous=selected;selected=index;
-    const xy=sea?point(stop.slice(1,3)):stop.slice(1,3);
+    const xy=point(stop.slice(1,3));
     const position=(x,y)=>{marker.setAttribute('cx',x);marker.setAttribute('cy',y);};
     position(...xy);
-    local('.journal').innerHTML=`<div class="atlas-count">${sea?'Stop':'Milestone'} ${index+1} of ${v.stops.length}</div><h4>${stop[0]}</h4><p><strong>${stop[3]}</strong></p><p>${stop[4]}</p>`;
-    local('.sail').textContent=index===v.stops.length-1?`Return to first ${sea?'stop':'milestone'}`:`${sea?'Sail to next stop':'Next milestone'} →`;
+    local('.journal').innerHTML=`<div class="atlas-count">Stop ${index+1} of ${v.stops.length}</div><h4>${stop[0]}</h4><p><strong>${stop[3]}</strong></p><p>${stop[4]}</p>`;
+    local('.sail').textContent=index===v.stops.length-1?`Return to first stop`:`Sail to next stop →`;
     root.querySelectorAll('button[data-stop]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
     const pins=local('.atlas-pins');
     const activePin=pins.querySelector('[data-stop="'+index+'"]');
@@ -9226,12 +9863,8 @@ function workshopRoutes(root) {
     if(activePin)pins.appendChild(activePin);
     const legs=root.querySelectorAll('.atlas-leg');
     legs.forEach((p,i)=>p.classList.toggle('traveled',i<selected));
-    if(v.has3d){
-      local('[data-apollo-earthrise]').hidden=stop[0]!=='Earthrise';
-      resetApollo(index);
-    }
-    if(sea&&seaView==='globe'){centerSea(stop,false);drawSeaGlobe();}
-    if(!sea||seaView==='globe'||!animate||reduced.matches||previous+1!==index)return;
+    if(seaView==='globe'){centerSea(stop,false);drawSeaGlobe();}
+    if(seaView==='globe'||!animate||reduced.matches||previous+1!==index)return;
     const segment=legs[previous];
     if(!segment||!segment.getTotalLength)return;
     const length=segment.getTotalLength(),start=performance.now();
@@ -9245,17 +9878,25 @@ function workshopRoutes(root) {
   }
   function switchMode(next) {
     mode=next;
+    const dialog=root.closest('dialog');
+    dialog?.classList.toggle('sky-open',mode==='space');
+    if(dialog)dialog.scrollTop=0;
+    const head=local('.stellar-head');
+    if(mode==='sea'){
+      local('.atlas-label').append(picker);picker.removeAttribute('aria-label');head.innerHTML='';
+    }else{choices.space=-1;focus=-1;resetSky();}
     local('.atlas').dataset.atlasMode=mode;
     const sea=mode==='sea';
     local('.atlas-banner-title').textContent=sea?'The Map Room':'The Star Atlas';
     local('.banner-mark').innerHTML=sea?shipIcon:starIcon;
     local('.atlas-label span').textContent=sea?'Choose a voyage':'Choose a space mission';
-    picker.innerHTML=(sea?'<option value="-1">All 8 voyages</option>':'')+fleet().map((v,i)=>`<option value="${i}">${v.name}</option>`).join('');
+    picker.innerHTML=(sea?'<option value="-1">All 8 voyages</option>':'<option value="-1">Space flights</option>')+fleet().map((v,i)=>`<option value="${i}">${v.name}</option>`).join('');
     picker.value=String(choices[mode]);
     root.querySelectorAll('[data-atlas-switch]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.atlasSwitch===mode)));
     render();
+    if(sea&&dialog?.open)local('[data-atlas-switch="sea"]').focus({preventScroll:true});
   }
-  const change=event=>{const index=Number(event.target.value);if(mode==='sea')chooseSea(index,'dropdown');else{choices.space=index;render();}};
+  const change=event=>{const index=Number(event.target.value);if(mode==='sea')chooseSea(index,'dropdown');else explore(index);};
   const click=event=>{
     const toggle=event.target.closest('[data-atlas-switch]');
     if(toggle){if(toggle.dataset.atlasSwitch!==mode)switchMode(toggle.dataset.atlasSwitch);return;}
@@ -9266,31 +9907,27 @@ function workshopRoutes(root) {
     if(globeView){setSeaView(globeView.dataset.seaView,true);return;}
     const globeTurn=event.target.closest('[data-sea-turn]');
     if(globeTurn){seaTurn(globeTurn.dataset.seaTurn);return;}
-    const earthrise=event.target.closest('[data-apollo-earthrise]');
-    if(earthrise){
-      if(entry()?.has3d&&entry().stops[selected][0]==='Earthrise'){
-        setApolloView('3d');
-        const deck=local('.apollo-deck'),scene=local('.apollo-scene');
-        scene.focus({preventScroll:true});
-        deck.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
-      }
-      return;
-    }
+    const action=event.target.closest('[data-orbit]');
+    if(action){skyAction(action.dataset.orbit);return;}
+    const flight=event.target.closest('[data-flight]');
+    if(flight){explore(Number(flight.dataset.flight));return;}
     const apolloView=event.target.closest('[data-apollo-view]');
     if(apolloView){setApolloView(apolloView.dataset.apolloView);return;}
     const turn=event.target.closest('[data-apollo-turn]');
-    if(turn){apolloCommand(turn.dataset.apolloTurn);return;}
+    if(turn){skyAction(turn.dataset.apolloTurn);return;}
     const stop=event.target.closest('[data-stop]');
     if(stop){selectStop(Number(stop.dataset.stop),true);return;}
     if(event.target.closest('.sail'))selectStop((selected+1)%entry().stops.length,true);
   };
   picker.addEventListener('change',change);root.addEventListener('click',click);
-  const apolloEvents=[['pointerdown',startApolloDrag],['pointermove',moveApolloDrag],['pointerup',endApolloDrag],['pointercancel',endApolloDrag],['lostpointercapture',endApolloDrag],['keydown',apolloKeys]];
+  const worldChange=e=>{if(e.target.matches('.planet-picker'))explore(-1,Number(e.target.value));};
+  const apolloEvents=[['pointerdown',skyDown],['pointermove',skyMove],['pointerup',skyUp],['pointercancel',skyUp],['lostpointercapture',skyUp],['keydown',skyKeys],['wheel',skyWheel],['change',worldChange]];
+  window.addEventListener('resize',refreshSpace);
   const seaEvents=[['wheel',seaWheel],['pointerdown',seaDown],['pointermove',seaMove],['pointerup',seaUp],['pointercancel',seaUp],['lostpointercapture',seaUp],['keydown',seaKeys]];
   seaEvents.forEach(([name,fn])=>root.addEventListener(name,fn));
   apolloEvents.forEach(([name,fn])=>root.addEventListener(name,fn));
   switchMode('sea');
-  return ()=>{cancelAnimationFrame(frame);cancelAnimationFrame(seaDrawFrame);seaDrag=null;seaPointers.clear();apolloDrag=null;seaEvents.forEach(([name,fn])=>root.removeEventListener(name,fn));picker.removeEventListener('change',change);root.removeEventListener('click',click);apolloEvents.forEach(([name,fn])=>root.removeEventListener(name,fn));};
+  return ()=>{window.removeEventListener("resize",refreshSpace);cancelAnimationFrame(frame);cancelAnimationFrame(spaceFrame);spaceFrame=0;cancelAnimationFrame(seaDrawFrame);seaDrag=null;seaPointers.clear();fingers.clear();seaEvents.forEach(([name,fn])=>root.removeEventListener(name,fn));picker.removeEventListener('change',change);root.removeEventListener('click',click);apolloEvents.forEach(([name,fn])=>root.removeEventListener(name,fn));};
 }
 // Original vector plates for the Science Lab field journal. Each numbered leader
 // ends on the same specimen tissue as its matching control in the field key.
