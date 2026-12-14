@@ -210,3 +210,125 @@ dialog.rally-workshop.sky-open[open]{position:fixed;inset:0;width:100%;max-width
  .sky-open .atlas .flight-note{flex-wrap:nowrap}
  .sky-open .atlas .flight-steps{flex-wrap:nowrap}
 }
+
+/* Ocean Atlas */
+.ocean-title{display:none}
+dialog.rally-workshop.ocean-open[open]{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0;margin:0;padding:0;overflow:hidden;background:#051729}
+.rally-workshop.ocean-open .workshop-head{display:contents}
+.ocean-open .workshop-head>div{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ocean-open .atlas :is(.atlas-banner,.atlas-titleline,.atlas-label span,.atlas-fixture,.sea-source-note,.legend,.sea-globe-plate,.sea-compass,.atlas-links,.atlas-brief,.sea-manifest p,[data-atlas-switch=sea],.sea-help),.ocean-open .atlas-body>details{display:none!important}
+.ocean-open .workshop-page{position:absolute;inset:0;padding:0;background:none}
+.ocean-open .atlas .atlas-content,.ocean-open .atlas .atlas-nav,.ocean-open .atlas .atlas-modes,.ocean-open .atlas .chart-table,.ocean-open .atlas .atlas-figure,.ocean-open .atlas .sea-globe-shell:not([hidden]){display:contents}
+.ocean-open .atlas[data-atlas-mode=sea]{--rail:clamp(291px,27vw,390px);position:absolute;inset:0;border:0;margin:0;max-width:none;padding:0;overflow:hidden;border-radius:0;color:#f6e5bb;background:radial-gradient(ellipse at 32% 50%,#145877,#08273b 43%,#041525 80%)}
+.ocean-open .atlas .atlas-body{position:static;margin:0}
+.ocean-open .atlas .ocean-title{display:block;position:absolute;top:19px;left:24px;font:700 26px Georgia;color:#ffdb96}
+.ocean-open .workshop-head button.secondary,.ocean-open .atlas [data-atlas-switch=space],.ocean-open .atlas .atlas-label{position:fixed;top:14px;right:15px;z-index:6}
+.ocean-open .atlas .atlas-label{right:70px;width:220px}
+.ocean-open .atlas [data-atlas-switch=space]{right:302px}
+.ocean-open .atlas :is(button,select){min-height:44px;padding:0 13px;background:#0a293d;border:1px solid #95c9df55;color:#e6f6ff;font:600 14px system-ui;border-radius:24px;box-shadow:none}
+.ocean-open .workshop-head button.secondary{width:44px;height:44px;padding:0;font-size:0;border:1px solid #95c9df55;border-radius:50%;color:#e6f6ff;background:#0a293d}
+.ocean-open .workshop-head button.secondary::before{content:'×';font:600 24px system-ui}
+.ocean-open .atlas .sea-globe-table{position:absolute;inset:72px var(--rail) 85px 0;container-type:size;width:auto;max-width:none;background:none;border:none;box-shadow:none}
+.ocean-open .atlas canvas.sea-globe{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(164cqw,153cqh);max-width:none;height:auto;aspect-ratio:680/445}
+.ocean-open .atlas .sea-view-picker,.ocean-open .atlas .sea-turnbar,.ocean-open .atlas .helm{position:absolute;left:0;right:var(--rail);bottom:16px;justify-content:center;display:flex;align-items:center;gap:7px;margin:0}
+.ocean-open .atlas .sea-view-picker{top:76px;left:14px;right:auto;bottom:auto;z-index:4;flex-direction:column}
+.ocean-open .atlas [data-sea-view=globe]{display:none}
+.ocean-open .atlas .sea-turnbar{z-index:3}
+.ocean-open .atlas .sea-zoom{border-radius:25px}
+.ocean-open .atlas .sea-turnbar button{padding:0 10px}
+.ocean-open .atlas :is(.sea-manifest,.atlas-logs){position:absolute;right:16px;top:83px;width:calc(var(--rail) - 25px);bottom:18px;overflow:auto;border:none;background:none;padding:0;color:#e6f6ff}
+.ocean-open .atlas .sea-manifest h4{font:700 22px Georgia;color:#ffde99;margin:0 0 12px}
+.ocean-open .atlas .sea-keys{grid-template-columns:1fr;gap:7px}
+.ocean-open .atlas .sea-key{padding:9px 12px;gap:11px;border-radius:13px;background:linear-gradient(120deg,#133b51,#092539);text-align:left}
+.ocean-open .atlas .sea-key strong{font:700 16px Georgia;color:#fff1cd}
+.ocean-open .atlas .sea-key small{color:#abd6e5;font-size:12px}
+.ocean-open .atlas .sea-swatch{width:5px;height:30px;box-shadow:0 0 10px var(--sea-route)}
+.ocean-open .atlas .sea-key:hover,.ocean-open .atlas button:hover{background:#185169}
+.ocean-open .atlas .atlas-logs{display:flex;flex-direction:column;justify-content:safe center;gap:14px}
+.ocean-open .atlas .journal{padding:14px;border:1px solid #97cde550;background:#0c3046;color:#e6faff;border-radius:16px;font:16px/1.5 system-ui}
+.ocean-open .atlas .journal h4{color:#ffda91;font:700 24px Georgia;margin:.5em 0}
+.ocean-open .atlas .journal :is(p,.atlas-count){color:#d4f2fc}
+.ocean-open .atlas .helm{bottom:67px;z-index:4}
+.ocean-open .atlas .helm label{display:grid;font:600 13px system-ui;text-align:center;min-width:200px;color:#aff5ee}
+.ocean-open .atlas .helm input{accent-color:#69ebe4;width:100%;margin:0}
+.ocean-open .atlas .helm [data-mariner=play]{background:#ffd38a;color:#082034}
+.ocean-open .atlas .ship-name{position:absolute;top:82px;left:120px;right:var(--rail);text-align:center;z-index:2;color:#ffdf98;font:700 24px Georgia;pointer-events:none}
+.ocean-open .atlas .ship-name small{display:block;font:13px system-ui;color:white}
+.ocean-open .atlas .show-ship .helm :is(label,[data-mariner=play]){display:none}
+.ocean-open .atlas .show-ship .sea-globe-table{inset:74px var(--rail) 119px 0;border-radius:20px}
+.ocean-open .atlas .show-ship canvas.sea-globe{width:100%;height:100%;object-fit:contain}
+.ocean-open .atlas .atlas-figure:has(.helm) .sea-globe-table{bottom:120px}
+@media(max-width:900px) and (orientation:portrait),(max-width:550px){
+ .ocean-open .atlas[data-atlas-mode=sea]{--rail:0px}
+ .ocean-open .atlas .ocean-title{font-size:0}
+ .ocean-open .atlas .atlas-label{width:39vw;right:57px}
+ .ocean-open .atlas [data-atlas-switch=space]{right:auto;left:7px;font-size:12px;padding:0 8px}
+ .ocean-open .workshop-head button.secondary{right:6px}
+ .ocean-open .atlas .sea-view-picker{top:65px;flex-direction:row;left:10px}
+ .ocean-open .atlas :is(.sea-manifest,.atlas-logs){top:auto;bottom:8px;left:10px;width:calc(100% - 20px);height:138px}
+ .ocean-open .atlas .sea-manifest h4{font-size:16px;margin:0 0 6px}
+ .ocean-open .atlas .sea-keys{display:flex;overflow:auto;scroll-snap-type:x proximity;padding-bottom:8px}
+ .ocean-open .atlas .sea-key{flex:0 0 185px;scroll-snap-align:start}
+ .ocean-open .atlas .sea-turnbar{bottom:152px}
+ .ocean-open .atlas .sea-globe-table{inset:110px 0 202px}
+ .ocean-open .atlas .atlas-figure:has(.helm) .sea-globe-table{bottom:250px}
+ .ocean-open .atlas .helm{bottom:201px}
+ .ocean-open .atlas .helm label{min-width:0;width:43%;font-size:11px}
+ .ocean-open .atlas .helm button{font-size:12px;padding:0 7px}
+ .ocean-open .atlas .atlas-logs{gap:5px}
+ .ocean-open .atlas .journal{font-size:13px;overflow:auto;padding:6px}
+ .ocean-open .atlas .journal h4{font-size:17px;margin:0}
+ .ocean-open .atlas .journal p{margin:3px}
+ .ocean-open .atlas .sea-directions{display:none}
+ .ocean-open .atlas .ship-name{left:0;top:116px;font-size:18px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .ocean-open .atlas[data-atlas-mode=sea]{--rail:210px}
+ .ocean-open .atlas .ocean-title{font-size:16px}
+ .ocean-open .atlas .atlas-label{width:155px}
+ .ocean-open .atlas [data-atlas-switch=space]{right:230px}
+ .ocean-open .atlas .sea-directions,.ocean-open .atlas .ship-name small{display:none}
+ .ocean-open .atlas .ship-name{font-size:16px}
+ .ocean-open .atlas .helm label{min-width:150px;font-size:11px}
+}
+.ocean-open .atlas .sea-turnbar button{color:#c8f4ff;background:#08293d;border:1px solid #97d6eb56;border-radius:25px}
+.ocean-open .atlas .sea-turnbar .sea-zoom button{border:0;background:transparent;color:#ffdc94}
+.ocean-open .atlas .sea-turnbar .sea-directions{display:flex;gap:3px}
+.ocean-open .atlas .sea-turnbar{gap:4px}
+.ocean-open .atlas .sea-turnbar button[data-sea-turn=reset]{font-size:0;width:44px}
+.ocean-open .atlas .sea-turnbar button[data-sea-turn=reset]:before{content:'↺';font-size:21px}
+.ocean-open .atlas .sea-turnbar .sea-zoom output{width:3em}
+.ocean-open .atlas .sea-view-picker button{background:#0b3048;color:#b9edfc;border-radius:24px;border-color:#76acba80}
+.ocean-open .atlas .sea-view-picker{align-items:start}
+.ocean-open .atlas .show-ship .sea-globe-table{position:fixed!important;inset:0!important;border-radius:0}
+.ocean-open .atlas .show-ship canvas.sea-globe{width:100%;height:100%;aspect-ratio:auto}
+.ocean-open .atlas:has(.show-ship) :is(.atlas-logs,.ocean-title,.sea-view-picker){display:none}
+.ocean-open .atlas .show-ship :is(.helm,.ship-name,.sea-turnbar){right:0;left:0}
+.ocean-open .atlas .show-ship .ship-name{top:74px;font-size:clamp(20px,3vw,32px);text-shadow:0 2px 5px #001323}
+.ocean-open .atlas .show-ship .helm{bottom:66px}
+.ocean-open .atlas .show-ship .sea-turnbar{bottom:14px}
+@media(max-width:380px){
+ .ocean-open .atlas .sea-turnbar .sea-zoom output{display:none}
+ .ocean-open .atlas .sea-turnbar{gap:0}
+ .ocean-open .atlas .sea-turnbar .sea-directions{gap:0}
+}
+@media(max-width:900px) and (orientation:portrait){
+ .ocean-open .atlas .sea-turnbar{bottom:152px}
+ .ocean-open .atlas .show-ship .sea-turnbar{bottom:14px}
+}
+.ocean-open .atlas .ocean-title{z-index:3}
+.ocean-open .atlas .atlas-label select{text-overflow:ellipsis}
+.ocean-open .atlas .sea-globe-shell:not(.show-ship) .sea-globe-table{background:radial-gradient(1px 1px at 25% 30%,#b1f3ff96,transparent) 0 0/97px 89px,radial-gradient(1px 1px at 70% 72%,#ffffffa6,transparent) 0 0/137px 131px}
+.ocean-open .atlas .sea-globe-table canvas:focus-visible{outline:none}
+.ocean-open .atlas .sea-globe-table:focus-within{box-shadow:inset 0 0 0 1px #b4e9fa44}
+@media(max-height:550px) and (orientation:landscape){
+ .ocean-open .atlas .show-ship .ship-name{left:14px;right:auto;top:20px}
+ .ocean-open .atlas .show-ship .helm{left:12px;right:auto;bottom:14px}
+ .ocean-open .atlas .show-ship .sea-turnbar{left:auto;right:12px}
+}
+@media(max-width:900px) and (orientation:portrait){
+ .ocean-open .atlas .journal .atlas-count{float:right;margin-left:5px;font-size:11px}
+ .ocean-open .atlas .journal p{font:13px/1.25 system-ui}
+ .ocean-open .atlas .journal p:first-of-type{font-size:11px}
+ .ocean-open .atlas .sea-key{flex-basis:210px}
+}

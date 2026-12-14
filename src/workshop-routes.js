@@ -339,6 +339,7 @@ function workshopRoutes(root) {
   .atlas .sea-source-note{padding:.36rem .55rem}
   @media(max-width:450px){.atlas .sea-globe-plate{letter-spacing:.025em}.atlas .sea-key strong{font-size:.73rem}.atlas .sea-view-picker [data-sea-all]{margin-left:0}}
   </style><section class="atlas" data-atlas-mode="sea">
+  <div class="ocean-title">⚓ &nbsp;Ocean Atlas</div>
   <div class="atlas-banner"><div><p class="eyebrow">Panther Academy · Navigation wing</p><h3 class="atlas-banner-title">The Map Room</h3></div><span class="banner-mark">${shipIcon}</span></div>
   <div class="atlas-content"><div class="stellar-head"></div><div class="atlas-nav"><div class="atlas-modes" role="group" aria-label="Choose an exploration atlas">
   <button type="button" data-atlas-switch="sea" aria-pressed="true">Sea voyages</button><button type="button" data-atlas-switch="space" aria-pressed="false">Space missions</button></div>
@@ -619,14 +620,17 @@ function workshopRoutes(root) {
   // Snapshot the current player once per workshop. Inline only vector layers,
   // so the cockpit works offline even if the fabric swatches use hosted URLs.
   let pilotPortrait;
-  function drawPilot(ctx,x,y,r,heading=0,thrust=0){
+  function loadPortrait(){
     if(!pilotPortrait&&typeof renderGameHero==='function'&&typeof avatarLook!=='undefined'){
       const art=renderGameHero(avatarLook,{idPrefix:'atlas-pilot',pose:'idle'}).replace(/<image\b[^>]*>/g,'');
       const svg='<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="76 43 160 160">'+art+'</svg>';
       pilotPortrait=new Image();
-      pilotPortrait.onload=()=>{if(root.isConnected)refreshSpace();};
+      pilotPortrait.onload=()=>{if(root.isConnected)mode==='sea'?scheduleSea():refreshSpace();};
       pilotPortrait.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
     }
+  }
+  function drawPilot(ctx,x,y,r,heading=0,thrust=0){
+    loadPortrait();
     ctx.save();
     ctx.translate(x,y);ctx.scale(r/100,r/100);ctx.rotate(heading);
     ctx.lineJoin='round';ctx.lineCap='round';
@@ -781,7 +785,70 @@ function workshopRoutes(root) {
       }
     }
     let center=[0,0,0],yaw=-.43,pitch=.5,roll=-.26;
-    if(name==='Sputnik 1'){
+    if(name.startsWith('ship-')){
+      const id=Number(name.slice(5)),norse=id===0,junk=id===4,late=id>=6;
+      const oak=0x854422,tar=0x382127,linen=0xffe4a6;
+      yaw=.43;pitch=.21;roll=0;center=[0,norse?9:14,0];
+      // Ribbed planking between shaped cross sections, with a raised stern.
+      const beam=norse?5:junk?12:id===3?6:id===6?11:9;
+      function hull(t,h,side){
+        const width=beam*(1-Math.abs(t)**(junk?4:2.6))**.65;
+        return [t*38, (norse?6:10)*(h-1)+Math.abs(t)**4*(norse?9:4),side*width*(.28+.72*Math.sqrt(h))];
+      }
+      for(let j=0;j<28;j++){
+        const t=j/14-1,u=(j+1)/14-1;
+        for(const side of [-1,1]){
+          for(let k=0;k<8;k++){
+            const h=k/8,l=h+.125;
+            quad(...[hull(t,h,side),hull(u,h,side),hull(u,l,side),hull(t,l,side)].map(vertex),
+              [tar,oak,0xa4522b,0x914124,late?0xffcf76:oak,tar,junk?red:0x144959,gold][k]);
+          }
+          if(j%2===0){
+            const p=hull(t,.72,side);
+            if(norse)tube(p,add(p,Z,side*.6),1.75,j%4?red:gold,12);
+            else box(p,1.55,1,1,tar);
+            const a=hull(t,1,side);
+            tube(a,add(a,Y,1.7),.18,oak,4);
+          }
+          tube(add(hull(t,1,side),Y,1.7),add(hull(u,1,side),Y,1.7),.21,brass,4);
+        }
+        quad(...[hull(t,1,-1),hull(u,1,-1),hull(u,1,1),hull(t,1,1)].map(vertex),j%2?0xce9052:0xbf8349);
+      }
+      if(!norse){
+        box([-23,2,0],14,5,11,oak);
+        box([-23,4.7,0],15,.55,12,gold);
+        for(const side of [-1,1])for(let i=0;i<5;i++)box([-28+i*2.5,2.6,side*5.55],1.6,1.7,.2,cream);
+        tube([26,1,0],[48,10,0],.75,oak);
+      }
+      const masts=norse?[[0,30,15]]:junk?[[-24,26,7],[-10,37,9],[7,40,10],[23,29,7]]:[[-20,late?31:26,8],[-2,41,13],[17,34,10]];
+      for(const [x,H,W] of masts){
+        const top=[x,H,0];
+        tube([x,0,0],top,.73,oak,10,.35);
+        for(const side of [-1,1]){
+          for(let j=-1;j<=1;j++)tube([x+j*4,0,side*beam*.79],top,.095,tar,4);
+          tube(top,[side*35,4,0],.1,tar,4);
+        }
+        const flag=junk?red:[red,red,cream,glass,red,0x19ac8a,red,glass][id];
+        tri(vertex(top),vertex([x-10,H-1,2]),vertex([x,H-3,0]),flag);
+        const tiers=norse||junk||id===3?1:late?3:2;
+        for(let l=0;l<tiers;l++){
+          const height=(H-9)/tiers,base=H-4-l*height,w=W*(1-(tiers-l-1)*.16);
+          const sail=(i,j)=>{
+            const a=i/6-1,b=j/8;
+            return [x+a*w*.64+Math.sin(b*pi)*w*.34,base-b*(height-1)+a*a*b*1.6+(junk?a*3:0),a*w*(.79+.19*b)];
+          };
+          tube(sail(0,0),sail(12,0),.37,oak);
+          for(let j=0;j<8;j++){
+            if(junk)tube(sail(0,j),sail(12,j),.24,tar,5);
+            for(let i=0;i<12;i++){
+              const stripe=norse?i%4<2:id===2||id===3?false:!late&&!junk&&((i===5||i===6)&&j>0&&j<7||j===3&&i>=3&&i<=8);
+              quad(...[sail(i,j),sail(i+1,j),sail(i+1,j+1),sail(i,j+1)].map(vertex),
+                junk?0xc04b28:stripe?(id===5?0x166c65:0xbe2c21):i%2?linen:0xf2cd8b);
+            }
+          }
+        }
+      }
+    }else if(name==='Sputnik 1'){
       center=[0,-20,0];yaw=.65;pitch=.18;roll=-.82;
       ball([0,18,0],17,metal,64);
       stack([[16,16.9],[16.6,17.5,white],[17.4,17.5,chrome],[17.65,17.5,black],[18.35,17.5,white],[19,17,chrome]],40);
@@ -2040,9 +2107,118 @@ function workshopRoutes(root) {
     return out;
   }
   const seaTracks=shipModel.map(legs=>legs.map(sampleSeaLeg));
+  // Integrate the authored courses on a sphere, ignoring map seam separators.
+  const courses=seaTracks.map(legs=>{
+    const nodes=[],ports=[0];
+    let km=0,last;
+    legs.forEach(leg=>{
+      for(const p of leg){
+        if(!p){last=null;continue;}
+        if(last)km+=12742*Math.asin(Math.min(1,Math.hypot(...p.map((v,i)=>v-last[i]))/2));
+        last=p;nodes.push({p,km});
+      }
+      ports.push(km);
+    });
+    return {nodes,ports,km};
+  });
+  const vessels=['Norse knarr','Iberian carrack','Victoria','Portuguese caravel','Ming treasure junk','São Gabriel','HMS Endeavour','HMS Beagle'];
+  const seaKm=x=>Math.round(x).toLocaleString('en-US')+' km';
+  let cruising=false,shipPoint=null,sailed=0,sailTick=0,inspector=false,turnHull=[0,0],hullZoom=1,thumbnail;
+  function oceanLayout(){
+    root.closest('dialog')?.classList.toggle('ocean-open',mode==='sea'&&seaView==='globe');
+  }
+  function seekSea(km){
+    const {nodes,ports}=courses[choices.sea];
+    sailed=km;
+    const i=Math.max(1,nodes.findIndex(n=>n.km>=km));
+    const a=nodes[i-1],b=nodes[i],u=(km-a.km)/(b.km-a.km||1);
+    const [x,y,z]=a.p.map((v,k)=>v+(b.p[k]-v)*u);
+    shipPoint=[x,y,z];
+    const stop=ports.filter(d=>d<=km).length-1;
+    if(stop!==selected)selectStop(stop,false,true);
+    seaCamera=[Math.atan2(x,z)/rad,Math.atan2(y,Math.hypot(x,z))/rad];
+    scheduleSea();
+  }
+  function pauseSea(){
+    cruising=false;
+    const btn=local('[data-mariner=play]');
+    if(btn)btn.textContent='Set sail';
+  }
+  function paintShip(ctx,w,h){
+    const time=reduced.matches?0:performance.now()/1000;
+    const horizon=h*.59;
+    ctx.canvas.dataset.hullYaw=String(turnHull[0]);
+    const sky=ctx.createLinearGradient(0,0,0,h);
+    for(const [p,c] of [[0,'#092138'],[.34,'#437ea1'],[.51,'#f3b383'],[.589,'#ffda90'],[.59,'#326481'],[.74,'#0b5463'],[1,'#031325']])sky.addColorStop(p,c);
+    ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+    const glow=ctx.createRadialGradient(w*.24,h*.52,0,w*.24,h*.52,h*.29);
+    glow.addColorStop(0,'#fffed9');glow.addColorStop(.16,'#fff1b9');glow.addColorStop(.17,'#ffc77499');glow.addColorStop(1,'#ff944400');
+    ctx.fillStyle=glow;ctx.fillRect(0,0,w,horizon);
+    const rng=randomStream(701);
+    // Distant cloud banks and low islands along the horizon.
+    for(let j=0;j<14;j++){
+      const x=rng()*w,y=(.2+rng()*.34)*h;
+      ctx.fillStyle='#ffeac713';
+      for(let i=0;i<18;i++){
+        ctx.beginPath();ctx.ellipse(x+rng()*w*.2,y+rng()*h*.019,w*(.01+rng()*.045),h*(.002+rng()*.008),0,0,tau);ctx.fill();
+      }
+    }
+    for(let j=0;j<3;j++){
+      ctx.fillStyle=['#603d5844','#50345270','#232f49ad'][j];
+      ctx.beginPath();ctx.moveTo(0,horizon);
+      for(let i=0;i<=240;i++){
+        const edge=Math.max(0,Math.abs(i/240-.47)-.26);
+        ctx.lineTo(w*i/240,horizon-edge*h*(.24-.056*j)*(.5+noise(i/12,j*19)));
+      }
+      ctx.lineTo(w,horizon);ctx.fill();
+    }
+    for(let i=0;i<3500;i++){
+      const t=rng(),x=w*rng()+Math.sin(time*1.2+t*33)*w*.012;
+      ctx.fillStyle=Math.abs(x-w*.24)<rng()*w*(.11+t*.21)?'#ffca725e':i%3?'#00163350':'#95fff938';
+      ctx.fillRect(x,horizon+t*t*h*.41,rng()*w*(.017+.09*t),.6+2*t);
+    }
+    const r=Math.min(w*.44,h*.55)*hullZoom;
+    ctx.save();ctx.translate(w/2,h*.52+Math.sin(time*1.7)*r*.009);ctx.rotate(Math.sin(time)*.013);
+    ctx.fillStyle='#031a2b85';ctx.beginPath();ctx.ellipse(0,r*.39,r*.72,r*.12,0,0,tau);ctx.fill();
+    const key=[r,...turnHull].join(',');
+    if(showcase?.seaPose===key&&showcase.name==='ship-'+choices.sea)
+      ctx.drawImage(showcase.canvas,-r,-r,r*2,r*2);
+    else{
+      exhibitCraft(ctx,0,0,r,'ship-'+choices.sea,...turnHull);
+      showcase.seaPose=key;
+    }
+    // Reflect narrow strips of the actual hull and sails in the swell.
+    ctx.save();ctx.globalAlpha=.24;
+    for(let i=0;i<85;i++){
+      const u=i/85,source=.67-u*.5;
+      const drift=Math.sin(7*i+time*2)*(.01+u*.09)*r;
+      ctx.drawImage(showcase.canvas,0,source*showcase.canvas.height,showcase.canvas.width,3,
+        -r+drift,r*(.43+u*.64),2*r,r*.006);
+    }
+    ctx.restore();
+    if(!reduced.matches)scheduleSea();
+    ctx.restore();
+  }
+  function vesselStamp(ctx,x,y,id){
+    if(thumbnail?.id!==id){
+      const tile=document.createElement('canvas');tile.width=tile.height=200;
+      exhibitCraft(tile.getContext('2d'),100,100,98,'ship-'+id,0,0);
+      thumbnail={tile,id};
+    }
+    ctx.save();ctx.shadowColor='#001a2e';ctx.shadowBlur=4;
+    thumbnail.x=x;thumbnail.y=y;
+    ctx.drawImage(thumbnail.tile,x-40,y-54,80,80);ctx.restore();
+    loadPortrait();
+    if(pilotPortrait?.naturalWidth){
+      ctx.save();ctx.translate(x-26,y-22);
+      ctx.beginPath();ctx.arc(0,0,12,0,tau);ctx.fillStyle='#164052';ctx.fill();
+      ctx.lineWidth=2;ctx.strokeStyle='#ffe09a';ctx.stroke();ctx.clip();
+      ctx.drawImage(pilotPortrait,-12,-12,24,24);ctx.restore();
+    }
+  }
   const allSea = () => choices.sea===-1;
   function seaChoices() {
-    return voyages.map((v,i)=>`<button type="button" class="sea-key" data-sea-voyage="${i}" style="--sea-route:${seaColors[i]}"><span class="sea-swatch" aria-hidden="true"></span><span><strong>${v.name}</strong><small>${v.years}</small></span></button>`).join('');
+    return voyages.map((v,i)=>`<button type="button" class="sea-key" data-sea-voyage="${i}" style="--sea-route:${seaColors[i]}"><span class="sea-swatch" aria-hidden="true"></span><span><strong>${v.name}</strong><small>${v.years} · ≈ ${seaKm(courses[i].km)}</small></span></button>`).join('');
   }
   function seaGlobeMarkup() {
     return `<div class="sea-view-picker" role="group" aria-label="Sea voyage map view">
@@ -2050,6 +2226,11 @@ function workshopRoutes(root) {
       <button type="button" data-sea-view="flat" aria-pressed="${seaView==='flat'}">Flat map</button>
       ${allSea()?'':'<button type="button" data-sea-all>All voyages</button>'}</div>
       <div class="sea-globe-shell" ${seaView==='globe'?'':'hidden'}>
+        ${allSea()?'':`<div class="helm">
+          <button type="button" data-mariner="play">Set sail</button>
+          <label><span></span><input type="range" aria-label="Sailing distance" min="0" max="1000" value="0"></label>
+          <button type="button" data-mariner="inspect">See ship</button>
+        </div><div class="ship-name" hidden>${vessels[choices.sea]}<small>Illustrative model · Drag to turn · Pinch to zoom</small></div>`}
         <div class="sea-globe-table">
           <div class="sea-globe-plate" aria-hidden="true">✦ THE NAVIGATOR’S GLOBE</div>
           <canvas class="sea-globe" width="680" height="445" tabindex="0" aria-label="Interactive globe. Use plus and minus to zoom, arrows to turn and Home to reset. Choose a ship voyage using the list or the dropdown." aria-describedby="rr-sea-help">The voyage list and flat map work without the globe.</canvas>
@@ -2089,6 +2270,7 @@ function workshopRoutes(root) {
   }
   function shadeSea(lon,lat,R) {
     const {cap,cc,pixels}=seaSurface,d=pixels.data;
+    const atlas=surface('Earth',true).data;
     const a=lon*rad,b=lat*rad,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
     // Sample only the visible hemisphere in screen pixels, even at maximum zoom.
     d.fill(0);
@@ -2104,9 +2286,12 @@ function workshopRoutes(root) {
       const latIndex=clamp(Math.floor((.5-Math.asin(clamp(north,-1,1))/Math.PI)*textureWidth/2),0,textureWidth/2-1);
       const mix=seaLand[latIndex*textureWidth+lonIndex]/255;
       const rim=(1-z)**3;
-      d[index]=14+light*30+mix*(85+light*50)+rim*18;
-      d[index+1]=38+light*68+mix*(39+light*12)+rim*24;
-      d[index+2]=66+light*65+mix*(6-light*40)+rim*30;
+      const k=(Math.floor(latIndex/3)*1024+Math.floor(lonIndex/3))*4;
+      const glint=(1-Math.min(1,(x+.31)**2+(y-.29)**2))**25*(1-mix);
+      const f=.41+.69*light;
+      d[index]=atlas[k]*f+glint*92+rim*44+mix*24;
+      d[index+1]=atlas[k+1]*f+glint*106+rim*134+18;
+      d[index+2]=atlas[k+2]*f*.82+glint*78+rim*183+20;
       d[index+3]=255;
      }
     }
@@ -2119,26 +2304,43 @@ function workshopRoutes(root) {
   function drawSeaGlobe() {
     seaDrawFrame=0;
     const canvas=local('.sea-globe');seaHit=[];
-    if(mode!=='sea'||seaView!=='globe'||!canvas)return;
+    if(mode!=='sea'||seaView!=='globe'||!canvas||!canvas.isConnected)return;
+    canvas.addEventListener('wheel',seaWheel,{passive:false});
     const ctx=canvas.getContext('2d');setupSeaTexture();
     if(!ctx||!seaSurface){setSeaView('flat');return;}
+    const width=inspector?Math.min(1440,canvas.clientWidth):680;
+    const height=inspector?Math.round(width*canvas.clientHeight/canvas.clientWidth):445;
+    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
     const w=canvas.width,h=canvas.height,cx=seaX,cy=seaY,R=seaRadius*seaZoom;
-    const label=local('.sea-zoom output'),scale=Number(seaZoom.toFixed(2))+'×';
+    const label=local('.sea-zoom output'),scale=Number((inspector?hullZoom:seaZoom).toFixed(2))+'×';
     if(label.value!==scale)label.value=scale;
-    local('[data-sea-turn="out"]').disabled=seaZoom<=1;
-    local('[data-sea-turn="in"]').disabled=seaZoom>=seaMax;
+    local('[data-sea-turn="out"]').disabled=inspector?hullZoom<=.6:seaZoom<=1;
+    local('[data-sea-turn="in"]').disabled=inspector?hullZoom>=3:seaZoom>=seaMax;
     canvas.dataset.seaZoom=String(seaZoom);
+    if(!allSea()){
+      const c=courses[choices.sea],now=performance.now();
+      if(cruising){
+        seekSea(Math.min(c.km,sailed+c.km*Math.min(120,now-sailTick)/30000));
+        sailTick=now;
+        if(sailed>=c.km)pauseSea();
+      }
+      local('.helm span').textContent='≈ '+seaKm(sailed)+' / '+seaKm(c.km);
+      local('.helm input').value=Math.round(1000*sailed/c.km);
+      if(inspector){paintShip(ctx,w,h);return;}
+    }
     const [lon,lat]=seaCamera;
     canvas.dataset.seaCamera=seaCamera.map(v=>v.toFixed(2)).join(',');
     canvas.dataset.seaVisible=allSea()?'all':String(choices.sea);
-    const body=ctx.createLinearGradient(0,0,0,h);body.addColorStop(0,'#112837');body.addColorStop(1,'#081925');
-    ctx.fillStyle=body;ctx.fillRect(0,0,w,h);
-    // Engraved tabletop rings and a restrained brass horizon.
-    ctx.strokeStyle='#90c9c82a';ctx.lineWidth=1;
-    for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(cx,397,204+i*17,14+i*4,0,0,Math.PI*2);ctx.stroke();}
-    const halo=ctx.createRadialGradient(cx,cy,90,cx,cy,234);halo.addColorStop(0,'#4acadd58');halo.addColorStop(1,'#4acadd00');ctx.fillStyle=halo;ctx.fillRect(88,0,504,h);
-    ctx.beginPath();ctx.arc(cx,cy,R+7,0,Math.PI*2);ctx.strokeStyle='#9bc9b889';ctx.lineWidth=1;ctx.stroke();
-    ctx.beginPath();ctx.arc(cx,cy,R+13,0,Math.PI*2);ctx.strokeStyle='#d9b47b5f';ctx.stroke();
+    ctx.clearRect(0,0,w,h);
+    const halo=ctx.createRadialGradient(cx,cy,R*.95,cx,cy,R*1.2);
+    halo.addColorStop(0,'#62e7ffb5');halo.addColorStop(.36,'#39c4ee2c');halo.addColorStop(1,'#0075a000');
+    ctx.fillStyle=halo;ctx.fillRect(0,0,w,h);
+    ctx.save();ctx.translate(cx,cy);
+    for(let i=0;i<120;i++){
+      ctx.rotate(tau/120);ctx.fillStyle=i%5?'#fdd48655':'#fdd486bd';
+      ctx.fillRect(-.5,R+8,1,i%5?3:8);
+    }
+    ctx.restore();
     shadeSea(lon,lat,R);
     ctx.drawImage(seaSurface.cap,0,0);
     const project=p=>{const q=seaProject(p,lon,lat);return [cx+q[0]*R,cy-q[1]*R,q[2]];};
@@ -2157,13 +2359,16 @@ function workshopRoutes(root) {
       }
       ctx.globalAlpha=alpha;ctx.strokeStyle=paint;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();ctx.globalAlpha=1;
     };
-    globeGrid.forEach(points=>track(points,null,'#c2e3da',.75,.33));
+    globeGrid.forEach(points=>track(points,null,'#c2e3da',.6,.26));
     const routeIds=allSea()?voyages.map((_,i)=>i):[choices.sea];
     for(const id of routeIds) {
       for(const [i,leg] of seaTracks[id].entries()) {
         const traveled=!allSea()&&i<selected;
         track(leg,null,'#08222c',allSea()?5:6,.77);
-        track(leg,[id,-1],seaColors[id],allSea()?2.7:3.65,traveled?1:allSea()?.96:.88);
+        if(!allSea()&&!traveled)ctx.setLineDash([3,4]);
+        track(leg,[id,-1],seaColors[id],allSea()?2:3,traveled?1:.94);
+        ctx.setLineDash([]);
+
       }
     }
     if(!allSea()) for(const [i,stop] of [...entry().stops.entries()].sort(([a],[b])=>Number(a===selected)-Number(b===selected))) {
@@ -2172,21 +2377,33 @@ function workshopRoutes(root) {
       ctx.fillStyle=active?'#fff0b8':'#153a4d';ctx.strokeStyle=active?'#503617':'#fff0bc';ctx.lineWidth=active?2:1.5;
       ctx.beginPath();ctx.arc(x,y,active?10:7,0,Math.PI*2);ctx.fill();ctx.stroke();
       ctx.font=(active?'bold 11px':'bold 9px')+' system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=active?'#25221c':'#fff0bc';ctx.fillText(String(i+1),x,y+.5);
-      if(active){
-        ctx.fillStyle='#fff0b8';ctx.strokeStyle='#17313c';ctx.lineWidth=1.7;
-        ctx.beginPath();ctx.moveTo(x+10,y-18);ctx.lineTo(x+16,y-29);ctx.lineTo(x+16,y-18);ctx.closePath();
-        ctx.moveTo(x+8,y-16);ctx.lineTo(x+23,y-16);ctx.lineTo(x+19,y-11);ctx.lineTo(x+12,y-11);ctx.closePath();ctx.fill();ctx.stroke();
-      }
       seaHit.push([x,y,x,y,choices.sea,i]);
     }
+    if(allSea()){
+      vesselStamp(ctx,cx-R*.7,cy-R*.22,1);
+    }else{
+      const c=courses[choices.sea],done=c.nodes.filter(n=>n.km<=sailed);
+      track(done.map(n=>n.p),null,'#fff0a6',3);
+      const [x,y,z]=project(shipPoint||done.at(-1).p);
+      if(z>0)vesselStamp(ctx,x,y,choices.sea);
+    }
   }
-  function scheduleSea() { if(!seaDrawFrame)seaDrawFrame=requestAnimationFrame(drawSeaGlobe); }
+  function scheduleSea() { if(mode==="sea"&&!seaDrawFrame)seaDrawFrame=requestAnimationFrame(drawSeaGlobe); }
   function centerSea(stop,force) {
     const p=geoVector(stop[1],stop[2]);
     const [x,y,z]=seaProject(p,...seaCamera),radius=seaRadius*seaZoom;
     if(force||z<.25||Math.abs(x)*radius>seaX-30||Math.abs(y)*radius>seaY-40)seaCamera=[wrap(stop[1]),clamp(stop[2],-78,78)];
   }
   function seaTurn(key) {
+    if(inspector){
+      if(key==='reset'){turnHull=[0,0];hullZoom=1;}
+      else if(key==='in'||key==='out')hullZoom=clamp(hullZoom*(key==='in'?1.2:1/1.2),.6,3);
+      else if(key==='left'||key==='right')turnHull[0]+=key==='left'?-.2:.2;
+      else if(key==='up'||key==='down')turnHull[1]+=key==='up' ? .2 : -.2;
+      else return false;
+      scheduleSea();return true;
+    }
+    pauseSea();
     if(key==='in'||key==='out'){
       zoomSea(seaZoom+(key==='in' ? .5 : -.5));return true;
     }
@@ -2204,7 +2421,7 @@ function workshopRoutes(root) {
     else centerSea(voyages[id].stops[0],true);
     render();
     if(origin==='canvas'&&seaView==='globe')local('.sea-globe')?.focus({preventScroll:true});
-    if(origin==='list'){
+    if(origin==='list'&&seaView==='flat'){
       const heading=local('.atlas-titleline h3');
       heading?.focus({preventScroll:true});
       if(heading?.getBoundingClientRect().top<(root.closest('dialog')?.querySelector('.workshop-head')?.getBoundingClientRect().bottom??0))heading.scrollIntoView({block:'start',behavior:'instant'});
@@ -2213,10 +2430,12 @@ function workshopRoutes(root) {
   }
   function setSeaView(next,focus=false) {
     if(next!=='globe'&&next!=='flat')return;
-    cancelAnimationFrame(seaDrawFrame);seaDrawFrame=0;seaDrag=null;seaPointers.clear();seaView=next;
+    cancelAnimationFrame(seaDrawFrame);seaDrawFrame=0;seaDrag=null;seaPointers.clear();seaView=next;pauseSea();inspector=false;oceanLayout();
     const shell=local('.sea-globe-shell'),flat=local('.sea-flat-panel');if(!shell||!flat)return;
     shell.hidden=next!=='globe';flat.hidden=next!=='flat';
     root.querySelectorAll('[data-sea-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.seaView===next)));
+    shell.classList.remove('show-ship');
+    if(local('.ship-name')){local('.ship-name').hidden=true;local('[data-mariner=inspect]').textContent='See ship';}
     if(next==='globe')drawSeaGlobe();
     if(focus)local('[data-sea-view="'+seaView+'"]')?.focus({preventScroll:true});
   }
@@ -2229,6 +2448,10 @@ function workshopRoutes(root) {
       const dx=x2-x1,dy=y2-y1,t=clamp(((x-x1)*dx+(y-y1)*dy)/(dx*dx+dy*dy||1),0,1);
       const next=Math.hypot(x-x1-t*dx,y-y1-t*dy);
       if(next<dist){dist=next;best=[id,stop];}
+    }
+    if(inspector)return;
+    if(!allSea()&&thumbnail?.id===choices.sea&&Math.hypot(x-thumbnail.x,y-thumbnail.y+22)<18){
+      local('[data-mariner=inspect]').click();return;
     }
     if(best){if(allSea())chooseSea(best[0],'canvas');else selectStop(best[1],false);}
   }
@@ -2257,6 +2480,8 @@ function workshopRoutes(root) {
   }
   const seaWheel=e=>{
     if(!e.target.matches('.sea-globe')||e.ctrlKey||e.metaKey||!e.deltaY)return;
+    if(inspector){e.preventDefault();seaTurn(e.deltaY>0?"out":"in");return;}
+    pauseSea();
     const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);
     const next=clamp(seaZoom*Math.exp(-pixels*.0025),1,seaMax);
     if(next===seaZoom)return;
@@ -2265,6 +2490,7 @@ function workshopRoutes(root) {
   const pinchDistance=([a,b])=>Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));
   const seaDown=e=>{
     const canvas=e.target.closest('.sea-globe');if(!canvas||e.button!==0||seaPointers.size>=2)return;
+    pauseSea();
     const point={x:e.clientX,y:e.clientY};
     seaPointers.set(e.pointerId,point);
     if(seaPointers.size===1)seaDrag={canvas,...point,moved:false};
@@ -2278,13 +2504,17 @@ function workshopRoutes(root) {
       const [a,b]=seaPointers.values();
       const before=pinchDistance([a,b]),fromX=(a.x+b.x)/2,fromY=(a.y+b.y)/2;
       point.x=e.clientX;point.y=e.clientY;
+      if(inspector){hullZoom=clamp(hullZoom*pinchDistance([a,b])/before,.6,3);scheduleSea();return;}
       zoomSea(seaZoom*pinchDistance([a,b])/before,canvas,(a.x+b.x)/2,(a.y+b.y)/2,fromX,fromY);
       return;
     }
     const dx=e.clientX-seaDrag.x,dy=e.clientY-seaDrag.y;
     if(!seaDrag.moved&&Math.hypot(dx,dy)<=5)return;
     const step=canvas.width/canvas.getBoundingClientRect().width/(seaRadius*seaZoom*rad);
-    seaCamera=[wrap(seaCamera[0]-dx*step),clamp(seaCamera[1]+dy*step,-78,78)];
+    if(inspector){
+      const speed=tau/Math.min(canvas.clientWidth*.75,innerWidth*.8);
+      turnHull[0]+=dx*speed;turnHull[1]-=dy*speed;
+    }else seaCamera=[wrap(seaCamera[0]-dx*step),clamp(seaCamera[1]+dy*step,-78,78)];
     point.x=e.clientX;point.y=e.clientY;
     seaDrag={canvas,...point,moved:true};scheduleSea();
   };
@@ -2303,6 +2533,7 @@ function workshopRoutes(root) {
     if(seaTurn(e.key.startsWith('Arrow')?e.key.slice(5).toLowerCase():keys[e.key]))e.preventDefault();
   };
   function render() {
+    pauseSea();inspector=false;sailed=0;oceanLayout();
     const v=entry(), sea=mode==='sea';
     cancelAnimationFrame(frame);cancelAnimationFrame(spaceFrame);spaceFrame=0;cancelAnimationFrame(seaDrawFrame);seaDrawFrame=0;seaDrag=null;seaPointers.clear();fingers.clear();apollo3d=false;
     const body=local('.atlas-body');
@@ -2328,7 +2559,7 @@ function workshopRoutes(root) {
     <p>Bundled coastlines from Natural Earth, public domain. Courses are simplified between selected stops and may omit detours.</p></details>`;
     selectStop(0,false);
   }
-  function selectStop(index,animate) {
+  function selectStop(index,animate,following=false) {
     const v=entry(), stop=v.stops[index], marker=local('.ship-position'), sea=mode==='sea';
     if(!stop||!marker)return;
     if(!sea){
@@ -2341,6 +2572,7 @@ function workshopRoutes(root) {
       if(apollo3d)resetApollo(index);
       return;
     }
+    if(!following){pauseSea();shipPoint=null;sailed=courses[choices.sea].ports[index];}
     cancelAnimationFrame(frame);const previous=selected;selected=index;
     const xy=point(stop.slice(1,3));
     const position=(x,y)=>{marker.setAttribute('cx',x);marker.setAttribute('cy',y);};
@@ -2354,7 +2586,7 @@ function workshopRoutes(root) {
     if(activePin)pins.appendChild(activePin);
     const legs=root.querySelectorAll('.atlas-leg');
     legs.forEach((p,i)=>p.classList.toggle('traveled',i<selected));
-    if(seaView==='globe'){centerSea(stop,false);drawSeaGlobe();}
+    if(seaView==='globe'&&!following){centerSea(stop,false);drawSeaGlobe();}
     if(seaView==='globe'||!animate||reduced.matches||previous+1!==index)return;
     const segment=legs[previous];
     if(!segment||!segment.getTotalLength)return;
@@ -2388,10 +2620,26 @@ function workshopRoutes(root) {
     picker.value=String(choices[mode]);
     root.querySelectorAll('[data-atlas-switch]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.atlasSwitch===mode)));
     render();
-    if(sea&&dialog?.open)local('[data-atlas-switch="sea"]').focus({preventScroll:true});
+    if(sea&&dialog?.open)local(seaView==='globe'?'.sea-globe':'[data-atlas-switch="sea"]').focus({preventScroll:true});
   }
   const change=event=>{const index=Number(event.target.value);if(mode==='sea')chooseSea(index,'dropdown');else explore(index);};
   const click=event=>{
+    const actionSea=event.target.closest('[data-mariner]')?.dataset.mariner;
+    if(actionSea==='inspect'){
+      pauseSea();inspector=!inspector;turnHull=[0,0];hullZoom=1;
+      local('.sea-globe-shell').classList.toggle('show-ship',inspector);
+      local('.ship-name').hidden=!inspector;
+      local('[data-mariner=inspect]').textContent=inspector?'Back to globe':'See ship';
+      local('.sea-globe').focus({preventScroll:true});scheduleSea();return;
+    }
+    if(actionSea==='play'){
+      if(cruising)pauseSea();
+      else{
+        if(sailed>=courses[choices.sea].km)sailed=0;
+        cruising=true;sailTick=performance.now();local('[data-mariner=play]').textContent='Pause';scheduleSea();
+      }
+      return;
+    }
     const toggle=event.target.closest('[data-atlas-switch]');
     if(toggle){if(toggle.dataset.atlasSwitch!==mode)switchMode(toggle.dataset.atlasSwitch);return;}
     const voyage=event.target.closest('[data-sea-voyage]');
@@ -2421,16 +2669,20 @@ function workshopRoutes(root) {
     }
   }
   function scrub(e){
+    if(e.target.matches('.helm input')){
+      pauseSea();seekSea(Number(e.target.value)*courses[choices.sea].km/1000);return;
+    }
     if(!e.target.matches('.trip-meter input'))return;
     riding=false;course=null;seek(Number(e.target.value)/1000);refreshSpace();
   }
   const apolloEvents=[['pointerdown',skyDown],['pointermove',skyMove],['pointerup',skyUp],['pointercancel',skyUp],['lostpointercapture',skyUp],['keydown',skyKeys],['wheel',skyWheel],['change',worldChange],['input',scrub]];
+  window.addEventListener('resize',scheduleSea);
   window.addEventListener('resize',refreshSpace);
-  const seaEvents=[['wheel',seaWheel],['pointerdown',seaDown],['pointermove',seaMove],['pointerup',seaUp],['pointercancel',seaUp],['lostpointercapture',seaUp],['keydown',seaKeys]];
+  const seaEvents=[['pointerdown',seaDown],['pointermove',seaMove],['pointerup',seaUp],['pointercancel',seaUp],['lostpointercapture',seaUp],['keydown',seaKeys]];
   seaEvents.forEach(([name,fn])=>root.addEventListener(name,fn));
   apolloEvents.forEach(([name,fn])=>root.addEventListener(name,fn));
   switchMode('sea');
-  return ()=>{window.removeEventListener("resize",refreshSpace);cancelAnimationFrame(frame);cancelAnimationFrame(spaceFrame);spaceFrame=0;cancelAnimationFrame(seaDrawFrame);seaDrag=null;seaPointers.clear();fingers.clear();seaEvents.forEach(([name,fn])=>root.removeEventListener(name,fn));picker.removeEventListener('change',change);root.removeEventListener('click',click);apolloEvents.forEach(([name,fn])=>root.removeEventListener(name,fn));};
+  return ()=>{window.removeEventListener("resize",scheduleSea);window.removeEventListener("resize",refreshSpace);cancelAnimationFrame(frame);cancelAnimationFrame(spaceFrame);spaceFrame=0;cancelAnimationFrame(seaDrawFrame);seaDrag=null;seaPointers.clear();fingers.clear();seaEvents.forEach(([name,fn])=>root.removeEventListener(name,fn));picker.removeEventListener('change',change);root.removeEventListener('click',click);apolloEvents.forEach(([name,fn])=>root.removeEventListener(name,fn));};
 }
 // Original vector plates for the Science Lab field journal. Each numbered leader
 // ends on the same specimen tissue as its matching control in the field key.

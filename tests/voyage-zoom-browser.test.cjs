@@ -83,8 +83,23 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     await page.click('[data-sea-all]');
     await zoom(1);
     assert.equal(await camera(),home);
+    for(let i=0;i<8;i++){
+      await page.selectOption('.atlas-label select',String(i));
+      await page.click('[data-mariner=play]');
+      await page.waitForFunction(()=>Number(document.querySelector('.helm input').value)>0);
+      await page.click('[data-mariner=play]');
+      await page.locator('.helm input').press('End');
+      await page.waitForFunction(()=>document.querySelector('.helm input').value==='1000');
+      assert.match(await page.locator('.sail').innerText(),/Return to first stop/);
+      await page.click('[data-mariner=inspect]');
+      assert(await page.locator('.ship-name').isVisible());
+      await globe.press('ArrowRight');
+      await page.waitForFunction(()=>Number(document.querySelector('.sea-globe').dataset.hullYaw)>0);
+      await page.click('[data-mariner=inspect]');
+      assert(await page.locator('.ship-name').isHidden());
+    }
     assert.deepEqual(errors,[]);
-    console.log('Voyage zoom passed on desktop and touch layouts');
+    console.log('Eight sea routes, timelines, ship rotation and globe controls passed');
   } finally {
     await browser.close();
   }
