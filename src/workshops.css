@@ -42,3 +42,107 @@ dialog.rally-workshop[data-chapter=cell]{--chapter-dark:#252043;--chapter-edge:#
 .rally-workshop .workshop-page{background:linear-gradient(175deg,#e4e6e9,#f6f8fb 6.4rem,#f0f2f5)}
 .rally-workshop.field-dialog-fallback[open]{box-shadow:0 0 0 100vmax rgba(20,18,31,.75)}
 .rally-workshop[data-chapter=cell] .ce>h3,.rally-workshop[data-chapter=plant] .plant-station>h3{display:none}
+
+/* Full-viewport orrery. The native workshop dialog retains Escape and focus handling. */
+dialog.rally-workshop.sky-open[open]{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#040819}
+.sky-open .workshop-head,.atlas[data-atlas-mode=space] :is(.atlas-banner,.atlas-label,[data-atlas-switch=space]),.atlas[data-atlas-mode=sea] .stellar-head{display:none}
+.sky-open .workshop-page{padding:0;background:none}
+.sky-open .atlas[data-atlas-mode=space]{position:absolute;inset:0;max-width:none;margin:0;border:none;border-radius:0;padding:0;overflow:hidden;background:#040819;color:#fff}
+.sky-open .atlas .atlas-content,.sky-open .atlas .atlas-nav,.sky-open .atlas .atlas-modes{display:contents}
+.sky-open .atlas .atlas-body{position:absolute;inset:0;margin:0}
+.sky-open .atlas canvas{position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;aspect-ratio:auto;touch-action:none;cursor:grab;outline-offset:-3px}
+.sky-open .atlas canvas:active{cursor:grabbing}
+.sky-open .atlas :is(button,select){min-height:44px;min-width:44px;border:1px solid #a8cfff4d;background:#0b1731e8;color:#edf6ff;text-align:center;font:600 14px/1.2 system-ui,sans-serif;padding:0 15px;border-radius:24px;box-shadow:none;cursor:pointer}
+.sky-open .atlas :is(button,select):hover,.sky-open .atlas button[aria-pressed=true]{background:#fde2a7;border-color:#ffeac1;color:#17172a}
+.sky-open .atlas :focus-visible{outline:2px solid #ffdb87}
+.sky-open .atlas .stellar-head{position:absolute;z-index:4;top:0;left:0;right:0;background:linear-gradient(#030716ed,transparent);display:flex;align-items:center;gap:10px;padding:calc(18px + env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) 16px max(22px,env(safe-area-inset-left))}
+.sky-open .atlas .sky-brand{margin-right:auto;display:flex;align-items:center;gap:10px;background:none;border:none;padding:0;color:#ffe2a2;font:700 27px Georgia,serif}
+.sky-open .atlas .sky-brand svg{width:39px;height:39px}
+.sky-open .atlas .flight-slot{display:flex;min-width:0}
+.sky-open .atlas .stellar-head select{width:auto;max-width:100%;background:#101931eb;color:#fff6da}
+.sky-open .atlas [data-atlas-switch=sea]{position:absolute;z-index:3;top:calc(22px + env(safe-area-inset-top));left:245px;min-height:38px;background:none;color:#cbdaf5;border:none}
+.sky-open .atlas [data-atlas-switch=sea]::before{content:'‹  '}
+.sky-open .atlas .sky-tools,.sky-open .atlas .sky-views{display:flex;gap:5px;position:absolute;right:20px;top:49%;transform:translateY(-50%);flex-direction:column;z-index:2}
+.sky-open .atlas .sky-views{flex-direction:row;top:calc(83px + env(safe-area-inset-top));transform:none}
+.sky-open .atlas :is(.sky-tools button,[data-orbit=prev],[data-orbit=exit],.sail,.flight-log button){font-size:23px;padding:0;width:44px;margin:0}
+.sky-open .atlas .stellar-foot{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#040819e6 45%);padding:24px 20px max(14px,env(safe-area-inset-bottom));text-align:center;color:#ecf4ff}
+.sky-open .atlas .sky-scale{color:#a6b7d3;margin-top:10px;font:600 10px system-ui;letter-spacing:2px;text-transform:uppercase}
+.sky-open .atlas .sky-hint{font:500 14px system-ui;letter-spacing:.25px}
+.sky-open .atlas .sky-hint span{color:#ffdb96;padding:0 9px}
+.sky-open .atlas :is(.flight-note,.world-info){display:flex;gap:20px;justify-content:space-between;align-items:center;margin:auto;max-width:1080px;padding:14px 20px;text-align:left;background:#09132bdb;border:1px solid #849fd559;border-radius:20px;backdrop-filter:blur(14px)}
+.sky-open .atlas :is(.journal,.world-info div){flex:1;min-width:0;color:#fff;background:none;border:0;box-shadow:none;padding:0;margin:0}
+.sky-open .atlas :is(.flight-note,.world-info,.flight-log) h3{font:700 23px Georgia,serif;color:#fff1ce;margin:2px 0}
+.sky-open .atlas :is(.flight-note,.world-info,.flight-log) p{color:#d6e4ff;font:400 14px/1.45 system-ui;margin:4px 0}
+.sky-open .atlas :is(.flight-note,.world-info) small{font:700 11px system-ui;letter-spacing:1.5px;text-transform:uppercase;color:#92e7ff}
+.sky-open .atlas :is(.flight-steps,.related){display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.sky-open .atlas .related:empty{display:none}
+.sky-open .atlas .flight-steps button{padding:0}
+.sky-open .atlas .flight-log{position:absolute;inset:15% 8% auto;margin:auto;max-width:530px;max-height:74%;overflow:auto;padding:22px;background:#0b1531fa;border:1px solid #a8cfff69;border-radius:18px;z-index:5;box-shadow:0 10px 90px #000}
+.sky-open .atlas .flight-log button{float:right}
+.sky-open .atlas .flight-log a{display:block;margin-top:12px;color:#ffdc9d}
+.sky-open .atlas .sky-flat{position:absolute;inset:22% 4% 28%;display:grid;place-items:center}
+.sky-open .atlas .sky-flat svg{height:100%;width:100%;max-height:100%}
+@media(max-width:850px){
+ .sky-open .atlas [data-atlas-switch=sea]{top:calc(74px + env(safe-area-inset-top));left:8px}
+ .sky-open .atlas :is(.flight-note,.world-info){gap:8px;flex-wrap:wrap;padding:10px 14px}
+ .sky-open .atlas .world-info div:not(.related),.sky-open .atlas .flight-note .journal{flex-basis:100%;order:-1}
+ .sky-open .atlas .stellar-foot{padding-inline:8px}
+ .sky-open .atlas :is(.flight-note,.world-info) h3{font-size:18px}
+ .sky-open .atlas .sky-tools{right:6px}
+}
+@media(max-width:610px){
+ .sky-open .atlas .sky-brand span{display:none}
+ .sky-open .atlas [data-atlas-switch=sea]{top:auto;left:auto;right:8px;bottom:max(1px,env(safe-area-inset-bottom));font-size:11px;padding:0 2px;min-height:32px}
+ .sky-open .atlas .sky-scale{text-align:left;letter-spacing:1px}
+ .sky-open .atlas .stellar-head{padding-inline:8px;gap:5px}
+ .sky-open .atlas :is(button,select){font-size:12px;padding:0 9px}
+ .sky-open .atlas .stellar-head select{max-width:40vw}
+ .sky-open .atlas .sky-hint{font-size:12px;max-width:280px;margin:auto}
+ .sky-open .atlas .sky-hint span{padding:0 3px}
+ .sky-open .atlas .sky-views{top:calc(72px + env(safe-area-inset-top));right:8px}
+ .sky-open .atlas .sky-tools{top:calc(72px + env(safe-area-inset-top));left:8px;right:auto;transform:none;flex-direction:row}
+ .sky-open .atlas .flight-steps{gap:1px}
+ .sky-open .atlas .flight-note{justify-content:center;padding:8px;gap:4px}
+ .sky-open .atlas .world-info .related{flex-wrap:nowrap;overflow:auto;justify-content:start}
+ .sky-open .atlas .related button{white-space:nowrap}
+ .sky-open .atlas .sky-scale{font-size:9px}
+}
+@media(max-height:520px){
+ .sky-open .atlas .stellar-head{padding-block:3px}
+ .sky-open .atlas [data-atlas-switch=sea]{top:6px;left:208px;bottom:auto;right:auto}
+ .sky-open .atlas .sky-views{top:56px;right:5px}
+ .sky-open .atlas .stellar-foot{padding-block:3px}
+ .sky-open .atlas .sky-scale,.sky-open .atlas .journal p{display:none}
+ .sky-open .atlas :is(.flight-note,.world-info){max-height:30dvh;overflow:auto;padding:5px}
+ .sky-open .atlas .flight-note .journal{flex-basis:auto}
+}
+
+.sky-open .atlas .stellar-head .sky-brand:hover{background:none;color:#fff0cb}
+.sky-open .atlas [data-orbit=play]{font-size:16px}
+.sky-open .atlas [data-atlas-switch=sea]{z-index:5}
+.sky-open .atlas .sky-tools button,.sky-open .atlas .flight-steps button{padding:0}
+.sky-open .atlas .flight-steps .sail{font-size:23px}
+.sky-open .atlas .sky-flat{overflow:hidden}
+@media(max-width:360px){
+ .sky-open .atlas .sky-views button{padding-inline:5px}
+ .sky-open .atlas .flight-steps button{width:39px;min-width:39px}
+ .sky-open .atlas .sky-tools{gap:2px}
+}
+@media(max-height:520px){
+ .sky-open .atlas .world-info{display:grid;grid-template-columns:auto minmax(0,1fr) auto;max-height:none;gap:8px}
+ .sky-open .atlas .world-info .related{max-width:42vw;gap:3px}
+ .sky-open .atlas .world-info div:not(.related){order:0}
+ .sky-open .atlas .world-info p{font-size:12px;line-height:1.25}
+ .sky-open .atlas .world-info small{display:none}
+ .sky-open .atlas .world-info button{padding-inline:7px;font-size:12px}
+ .sky-open .atlas .flight-note .journal p:last-of-type{display:none}
+}
+@media(max-height:520px) and (max-width:690px){
+ .sky-open .atlas [data-atlas-switch=sea]{left:55px}
+ .sky-open .atlas .sky-brand span{display:none}
+ .sky-open .atlas .world-info .related{flex-wrap:nowrap;overflow:auto;justify-content:start}
+}
+@media(prefers-reduced-motion:no-preference){
+ .sky-open .atlas .world-info,.sky-open .atlas .flight-note,.sky-open .atlas .flight-log{animation:atlas-rise .28s ease-out}
+ @keyframes atlas-rise{from{opacity:.2;transform:translateY(9px)}to{opacity:1;transform:none}}
+}
