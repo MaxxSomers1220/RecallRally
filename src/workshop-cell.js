@@ -501,6 +501,8 @@ function workshopCell(root) {
   function click(event) {
     const toggle=event.target.closest('[data-ce-toggle]'), next=event.target.closest('[data-ce-next]');
     if(toggle || next){
+      if(next&&(!solved||question<0))return;
+      if(next&&question===quiz.length-1&&typeof RallyWallet!=='undefined')RallyWallet.round();
       if(shown3d)showCe3d(false);
       question=toggle?(question<0?0:-1):(question+1===quiz.length?-1:question+1);
       selected=question<0?0:-1; solved=false; render();
@@ -525,6 +527,7 @@ function workshopCell(root) {
     selected=Number(target.dataset.cellPart);
     if(question<0){updateInline(target);feedback(parts[selected].join(' · '));return;}
     solved=selected===quiz[question][0];
+    if(solved&&typeof RallyWallet!=='undefined')RallyWallet.answer();
     feedback(solved?'Correct! '+parts[selected].join(' · '):'Try again. '+quiz[question][1]);
     if(solved){const advance=root.querySelector('[data-ce-next]');advance.hidden=false;advance.textContent=question===quiz.length-1?'Finish quiz':'Next question';advance.focus();}
   }

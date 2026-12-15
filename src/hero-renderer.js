@@ -1,5 +1,7 @@
 function renderPantherHero(value,options={}){
- const l=normalizePantherLook(value),id=String(options.idPrefix||'panther').replace(/[^a-zA-Z0-9_-]/g,'')||'panther',pose=['idle','cast','hit','victory'].includes(options.pose)?options.pose:'idle';
+ const gear=typeof AcademyStore!=='undefined'&&value===avatarLook?AcademyStore.outfit(options.wear):null;
+ const l=normalizePantherLook(gear?{...value,...gear.look}:value),id=String(options.idPrefix||'panther').replace(/[^a-zA-Z0-9_-]/g,'')||'panther',pose=['idle','cast','hit','victory'].includes(options.pose)?options.pose:'idle';
+ l.gear=gear;
  const skin=heroOptionColor('skin',l.skin),hair=heroOptionColor('hairColor',l.hairColor),cloth=heroOptionColor('outfitColor',l.outfitColor),cape=heroOptionColor('capeColor',l.capeColor),eye=heroOptionColor('eyeColor',l.eyeColor),magic=heroMagicColor(l);
  const tone=pantherTone,g=n=>'url(#'+id+'-'+n+')',ink='#222a3b',light=heroLightTint(cloth,'#cde6ff',.28),dark=heroLightTint(tone(cloth,-.34),'#17233f',.15),gold='#e9b65b',goldDark='#9f692d';
  const path=(d,fill,stroke=ink,w=1.6,extra='')=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round" '+extra+'/>'+(fill===g('hair')?heroMaterialGrain(d,fill,id):heroAtelierSurface(d,fill,id));

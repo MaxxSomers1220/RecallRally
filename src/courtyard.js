@@ -10,6 +10,7 @@ function academyEnergy(attempts, now) {
 }
 
 function mountAcademyCourt(home) {
+  AcademyStore.mountArt();
   const byId = id => document.getElementById(id);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const portrait = matchMedia('(max-aspect-ratio: 9/10)');
@@ -53,11 +54,13 @@ function mountAcademyCourt(home) {
         <div class="court-actor" aria-hidden="true"></div>
         <button type="button" class="court-secret" aria-label="Investigate the magical light">${icon('star')}</button>
         <div class="court-doors"></div>
+        <button class="court-shop" type="button" aria-label="Store">${AcademyStore.building(false)}<span>Store</span></button>
+        <button class="court-house" type="button" aria-label="My House">${AcademyStore.building(true)}<span>My House</span></button>
       </div>
     </div>
     <div class="court-hud">
       <button type="button" class="court-profile" aria-label="Customize hero">
-        <span class="court-face"></span><span><strong></strong><small></small><span class="court-energy" aria-hidden="true"><i></i></span></span>
+        <span class="court-face"></span><span><strong></strong><small></small><span class="court-coins">${AcademyStore.coin}<b data-coin-total></b></span><span class="court-energy" aria-hidden="true"><i></i></span></span>
       </button>
       <h1 class="court-name"></h1>
       <div class="court-tools">
@@ -113,16 +116,22 @@ function mountAcademyCourt(home) {
     portraitButton.setAttribute('aria-description', label);
   }
   function refreshHero() {
+    const purse=RallyWallet.init();
+    find('[data-coin-total]').textContent=purse.coins;
     profileAttempts = RallyLearning.snapshot().attempts;
-    actor.innerHTML = '<svg viewBox="-35 0 390 425">'+renderGameHero(avatarLook,{idPrefix:'court-hero',pose:'idle'})+'</svg>';
+    actor.innerHTML = '<svg viewBox="-35 0 390 425">'+renderGameHero(avatarLook,{idPrefix:'court-hero',pose:'idle'})+'</svg>'+AcademyStore.pet();
     find('.court-face').innerHTML = '<svg viewBox="72 43 174 174" aria-hidden="true">'+renderGameHero(avatarLook,{idPrefix:'court-portrait',pose:'idle'})+'</svg>';
     find('.court-profile strong').textContent = heroName;
     refreshEnergy();
     const count = questProgress+' / '+LANDS.length+' seals';
-    portraitButton.setAttribute('aria-label','Customize '+heroName+', '+count);
+    portraitButton.setAttribute('aria-label','Customize '+heroName+', '+count+', '+purse.coins+' coins');
     if (find('.court-profile small').textContent !== count) find('.court-profile small').textContent = count;
   }
   new MutationObserver(()=>{if(awake) refreshHero();}).observe(byId('avatar-preview'),{childList:true});
+  for(const house of [false,true]){
+    const button=find(house?'.court-house':'.court-shop');
+    button.onclick=()=>{stop();AcademyStore.open(house,button);};
+  }
   portraitButton.onclick = () => openHeroCreator('settings');
   find('[aria-label="My learning"]').onclick = () => byId('open-learning').click();
 

@@ -25,6 +25,41 @@ the geometry and routes. With Playwright and Chromium installed, run
 `node tests/academy-courtyard-browser.test.cjs` for the hosted desktop and
 offline phone journeys. Set `CHROMIUM_PATH` if needed.
 
+## Starlight Store and My House
+
+Tap the red awning in the courtyard to visit the **Store**. The coin counter
+sits beside the hero’s energy meter. A correct answer earns 1 coin in Quick
+Recall (including team play), Written Practice, Rescue Rigby, Science Lab,
+The Librarian, the plant and cell quizzes and flight quizzes. Team answers
+credit the active player and stay out of the solo learning journal.
+
+Finish a practice round, experiment, Librarian run, guardian duel or plant
+or cell quiz for 10 more coins. A seal earns the same 10-coin bonus once
+for that duel. Ending a practice round early keeps the answer coins and
+skips the bonus. Worked examples and ungraded exploration remain free.
+
+Preview any item. **Buy & equip** puts a pet, outfit, hat or wand on the
+hero. The **Owned** tab lets you switch items or unequip them to restore
+your usual hero look. A robot pet follows your hero in the courtyard and
+joins you at home.
+
+Tap the blue cottage for **My House**. Choose the house, yard, garden or
+garage, select something you own and tap a spot to place it. Drag it or
+use the arrow keys to rearrange it. Pictures stay on the wall. **Put away**
+keeps the item in your collection. Items that fit more than one space can
+be moved between them.
+
+Balances, purchases and placements are saved per player in this browser,
+separately from adventure and learning backups. If local storage is
+unavailable, the store shows a warning and works for the current visit.
+On first load the active player receives the browser’s old Space Coins
+once, including 5 for each previously earned flight quiz and 3 for each
+previously recovered satellite.
+
+Run `node tests/academy-wallet.test.cjs` for storage and purchase checks.
+After the hosted build, run `node tests/academy-store-browser.test.cjs`
+with Playwright for rewards, touch controls, furnishing and player changes.
+
 ## Fly from Neon Moon
 
 Take the academy rocket to Neon Moon, choose **Flight Base**, then enter the
@@ -41,9 +76,9 @@ reduced motion enabled, each sequence opens on a still frame. Choose **Play**
 to watch from the beginning. The scenes compress time and exaggerate sizes
 and distances for visibility.
 
-Each flight awards 3 Space Coins for its first satellite recovery and 5 for
-its first correct quiz answer. The browser remembers both milestones, including
-satellites recovered before the coin reward was added. Run
+The first satellite recovery on each flight earns 3 coins per player.
+Each correct flight quiz answer earns 1 coin, including on a replay.
+Both rewards go directly into the courtyard wallet. Run
 `node tests/suncrest-browser.test.cjs` after building the hosted version to
 check all nine flights with Playwright.
 

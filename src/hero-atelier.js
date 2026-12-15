@@ -58,9 +58,9 @@ function heroComposeRig(l,o,L){
   const shin=joint(side+'-knee',knee,use(legs,side+'-shin',shape(308,359))+foot);
   legArt.push('<g data-hero-depth="'+(left?'near':'far')+'" transform="'+heroView(side,o.fairy,'leg')+'">'+joint(side+'-hip',hip,use(legs,side+'-thigh',shape(249,318))+shin)+'</g>');
  }
- const head=joint('head',[160,181],L.head+joint('hair',[160,142],L.frontLocks)+L.flowers);
- const armArt='<g class="hero-sleeves">'+limb('left',L.arms+L.sleeves+L.shoulders,L.leftHand,L.magicAccents)+limb('right',L.arms+L.sleeves+L.shoulders,L.rightHand,L.weapon)+'</g>';
- const torso=L.torso+L.outfit+L.fabricDepth+L.pattern+L.tailoring+L.belt+L.accessory+L.neck+L.collar+L.brooch;
+ const head=joint('head',[160,181],L.head+joint('hair',[160,142],L.frontLocks)+L.flowers+(l.gear?.hat||''));
+ const armArt='<g class="hero-sleeves">'+limb('left',L.arms+L.sleeves+L.shoulders,L.leftHand,L.magicAccents)+limb('right',L.arms+L.sleeves+L.shoulders,L.rightHand,l.gear?.wand||L.weapon)+'</g>';
+ const torso=L.torso+L.outfit+L.fabricDepth+L.pattern+L.tailoring+L.belt+L.accessory+L.neck+L.collar+L.brooch+(l.gear?.trim||'');
  const back=joint('torso-back',[160,278],L.wings+joint('cape',[157,190],L.cape)+joint('hair-back',[160,180],L.hairBack));
  const upper=joint('torso',[160,278],joint('skirt',[160,260],L.skirt)+torso+armArt+head);
  const body=art=>'<g class="hero-perspective" transform="'+heroView(null,o.fairy,'body')+'">'+art+'</g>';

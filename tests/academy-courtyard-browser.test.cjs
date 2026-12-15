@@ -150,6 +150,8 @@ async function check(width,height,touch) {
       await page.waitForFunction(()=>document.querySelector('.court-energy i').style.width==='100%');
       console.log('PASS graded response and energy', label);
     }
+    const beforeSeal=await page.evaluate(()=>RallyWallet.current.coins);
+    assert.equal(beforeSeal,2,'Quick Recall and Written Practice each paid one coin');
     await enter('Rescue Rigby','#hero-done');
     await press('#hero-model-panther');
     await page.locator('#creator-hero-name').fill('River Scout');
@@ -168,6 +170,7 @@ async function check(width,height,touch) {
     if (await page.locator('#rigby-skip').isVisible()) await press('#rigby-skip');
     await press('#quest-return');
     assert.equal(await page.evaluate(() => questProgress),1);
+    assert.equal(await page.evaluate(()=>RallyWallet.current.coins),beforeSeal+14,'Four correct answers and a single seal bonus');
     await home();
     await page.reload({waitUntil:'domcontentloaded'});
     await actor.waitFor();

@@ -135,6 +135,7 @@ const ScienceLab=(()=>{
  }
  function finishExperiment(){
   if(!run||run.phase!=='feedback'||run.index!==COUNT-1)return;
+  if(typeof RallyWallet!=='undefined')RallyWallet.round();
   run.phase='complete';const id=run.station.id,old=data.records[id];
   run.success=run.correctCount>=PASS;
   if(run.success&&!data.completed.includes(id))data.completed.push(id);

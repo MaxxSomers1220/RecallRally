@@ -1970,11 +1970,9 @@ function workshopRoutes(root,gravityMode=false) {
       });
     }
     const recovery=get('[data-recover]');
-    const salvage=workshopRoutes.recoveredSatellites??=new Set();
-    const salvageKey=i=>'recall-rally.recovery.v1.'+space[i].name;
-    try{
-      space.forEach((_,i)=>{if(localStorage.getItem(salvageKey(i))==='recovered')salvage.add(i);});
-    }catch{ /* Keep the session total when browser storage is unavailable. */ }
+    const account=RallyWallet.init();
+    const completed=names=>new Set(space.flatMap((v,i)=>names.includes(v.name)?[i]:[]));
+    const salvage=completed(account.salvage),wins=completed(account.wins);
     recovery.onclick=()=>{
       if(recovery.hidden||stop!==space[id].stops.length-1||salvage.has(id))return;
       if(!reduced.matches){
@@ -1988,21 +1986,16 @@ function workshopRoutes(root,gravityMode=false) {
         ],{duration:850,easing:'ease-in-out'});
       }
       salvage.add(id);justRecovered=true;
-      try{localStorage.setItem(salvageKey(id),'recovered');}catch{volatile=true;}
+      RallyWallet.recover(space[id].name);
       wallet();draw();
       get('[data-next]').focus();
     };
     const escort=document.createElement("canvas");
     escort.width=escort.height=360;
-    const key=i=>'recall-rally.space-coin.v1.'+space[i].name;
-    const wins=workshopRoutes.coinWins??=new Set();
-    let volatile=false;
-    try{space.forEach((v,i)=>{if(localStorage.getItem(key(i))==='earned')wins.add(i);});}
-    catch{volatile=true;}
     function wallet(){
       get('aside small').textContent='Satellites '+salvage.size+' / '+space.length;
-      get('aside span').textContent='◉ '+(wins.size*5+salvage.size*SATELLITE_REWARD)+' Space Coins'+(volatile?' · session':'');
-      get('[data-check]').textContent=wins.has(id)?'Quiz ✓':'Quiz +5 ◉';
+      get('aside span').textContent='◉ '+RallyWallet.current.coins+' Coins'+(RallyWallet.session?' · session':'');
+      get('[data-check]').textContent=wins.has(id)?'Quiz ✓ +1 ◉':'Quiz +1 ◉';
       space.forEach((v,i)=>{picker.options[i].textContent=v.name+(salvage.has(i)?'  ✓':'');});
       const next=get('[data-next]'),v=space[id];
       if(stop<v.stops.length-1){
@@ -2023,7 +2016,7 @@ function workshopRoutes(root,gravityMode=false) {
       quiz.hidden=false;
       for(const node of bridge.children)node.inert=node!==quiz;
       get('section h3').textContent=prompt;
-      get('output').textContent=wins.has(id)?'Already earned · Practice again':'Earn 5 Space Coins';
+      get('output').textContent='Earn 1 coin for a correct answer';
       const list=get('section div');
       list.replaceChildren();
       others.splice(Math.floor(Math.random()*3),0,answer);
@@ -2038,11 +2031,10 @@ function workshopRoutes(root,gravityMode=false) {
           }
           for(const b of list.children)b.disabled=true;
           btn.classList.add('correct');
-          const paid=wins.has(id);
           wins.add(id);
-          try{localStorage.setItem(key(id),'earned');}catch{volatile=true;}
+          RallyWallet.answer(space[id].name);
           wallet();
-          get('output').textContent=paid?'Correct! Coins already earned.':'Correct! +5 Space Coins';
+          get('output').textContent='Correct! +1 coin';
         };
         list.append(btn);
       }
@@ -2112,7 +2104,7 @@ function workshopRoutes(root,gravityMode=false) {
       if(!recovery.hidden){
         recovery.style.top=(lesson?mid-span*.5+10:mid+span*.23)+'px';
         recovery.disabled=recovered;
-        const bonus='+'+SATELLITE_REWARD+' Space Coins';
+        const bonus='+'+SATELLITE_REWARD+' Coins';
         const status=!recovered?'Retired satellite':
           salvage.size===space.length?'All '+space.length+' recovered!'+(justRecovered?' '+bonus:''):
           justRecovered?bonus:'Cargo secured ✓';

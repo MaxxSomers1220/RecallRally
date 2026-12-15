@@ -55,7 +55,7 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     const timeline=page.locator('.flight-timeline input');
     const phase=page.locator('.flight-timeline span');
     const play=page.locator('.sun-deck [data-play]');
-    const coins=async total=>assert.equal(await page.locator('.sun-deck aside span').innerText(),'◉ '+total+' Space Coins');
+    const coins=async total=>assert.equal(await page.locator('.sun-deck aside span').innerText(),'◉ '+total+' Coins');
     const seek=async (value,label)=>{
       await timeline.fill(String(value));
       assert.equal(await phase.innerText(),label);
@@ -130,20 +130,20 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
       assert.match(await page.locator('[data-next]').innerText(),/Collect satellite/);
       await tap(round%2?'[data-next]':'[data-recover]');
       assert.equal(await page.locator('[data-recover]').isDisabled(),true);
-      await coins(round*8+3);
+      await coins(round*4+3);
       await page.locator('[data-recover]').evaluate(b=>b.click());
-      await coins(round*8+3);
+      await coins(round*4+3);
       assert.match(await flight.locator('option:checked').innerText(),/✓/);
       assert.match(await page.locator('.sun-deck aside small').innerText(),new RegExp((round+1)+' / 9'));
       await tap('[data-check]');
       if(i===0){
         await tap('.sun-deck section div button:text("Engine noise")');
-        await coins(11);
+        await coins(7);
       }
       await tap('.sun-deck section div button:text("'+answer+'")');
       assert.match(await page.locator('.sun-deck output').textContent(),/Correct/);
       await tap('.sun-deck section>button');
-      await coins((round+1)*8);
+      await coins((round+1)*4);
       if(round<order.length-1)await tap('[data-next]');
     }
     assert.match(await page.locator('[data-recover]').innerText(),/All 9 recovered/);
@@ -164,8 +164,8 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     await board();
     await tap('[data-check]');
     await tap('.sun-deck section div button:text("Neptune")');
-    assert.match(await page.locator('.sun-deck output').textContent(),/already earned/);
-    await coins(72);
+    assert.match(await page.locator('.sun-deck output').textContent(),/\+1 coin/);
+    await coins(37);
     assert.match(await page.locator('.sun-deck aside small').innerText(),/9 \/ 9/);
     await tap('.sun-deck section>button');
     await page.emulateMedia({reducedMotion:'no-preference'});
@@ -179,7 +179,7 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     await play.tap();
     await page.waitForFunction(()=>document.querySelector('.sun-deck [data-play]').textContent==='Replay');
     assert(await page.locator('[data-recover]').isDisabled());
-    await coins(72);
+    await coins(37);
     assert.deepEqual(errors,[]);
     console.log(engine+' passed Flight Base entry and return, 3D inspection, 9 cockpit flights, 38 stops, recovery, coin awards, retry, atlas and reload');
   }finally{await browser.close();}

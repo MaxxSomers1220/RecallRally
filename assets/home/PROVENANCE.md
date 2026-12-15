@@ -57,3 +57,12 @@ character are rendered in the game.
 The Gravity Assist Workshop observatory (gravity-workshop.webp) was generated
 for Recall Rally with OpenAI image generation and encoded as WebP. The game
 draws its sign, lights and animated solar system.
+
+Starlight Store and My House
+----------------------------
+The paired storefront and cottage (village.webp), four home scenes
+(cottage.webp) and sixteen object and robot pet illustrations (market.webp)
+were generated for Recall Rally with OpenAI image generation and encoded as
+WebP. The wall prints reuse the existing courtyard and Neon Moon paintings.
+The hero accessories and clothing details are original SVG drawings in
+src/academy-store.js.

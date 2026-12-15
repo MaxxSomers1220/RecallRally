@@ -120,6 +120,7 @@ function choose(i,timeout=false){
  if(screen!=='question'||answerLocked)return;
  answerLocked=true;selected=i;responseSeconds=16-remaining;
  const win=i>=0&&norm(options[i])===norm(question.answer);
+ if(question.demo&&win&&typeof RallyWallet!=='undefined')RallyWallet.answer();
  persistAttempt(question,win,i>=0?options[i]:'',responseSeconds,timeout);
  [...$('lib-choices').children].forEach((b,k)=>{b.disabled=true;if(norm(options[k])===norm(question.answer))b.classList.add('lib-correct');if(i===k&&!win)b.classList.add('lib-wrong');});
  if(win){guardianReaction('impressed');correctCount++;points+=100+Math.max(0,Math.round((16-responseSeconds)*3));screen='review';pose('idle');message('Correct! The Librarian shares her wisdom.');reveal();}
@@ -154,7 +155,10 @@ function collide(b){
 function defeated(){if(screen!=='defeat-hit')return;guardianReaction('satisfied');screen='defeated';hero.y=0;hero.vy=0;hero.invulnerable=0;clearInput();pose('defeated');reveal();message('Your hero needs a moment. You can continue with fresh hearts.');updateHud();}
 function endWave(){if(screen!=='storm')return;guardianReaction('impressed');screen='review';warnings=[];books=[];clearInput();pose('idle');
  message(hitCount?'You survived the flying books!':'Flawless defense! The Librarian looks impressed.');reveal();updateHud();}
-function finish(){guardianReaction('satisfied');screen='complete';clearInput();warnings=[];books=[];pose('idle');show('lib-choices',false);show('lib-learn',false);show('lib-next',false);show('lib-start',true);
+function finish(){
+ if(screen==='complete')return;
+ if(typeof RallyWallet!=='undefined')RallyWallet.round();
+ guardianReaction('satisfied');screen='complete';clearInput();warnings=[];books=[];pose('idle');show('lib-choices',false);show('lib-learn',false);show('lib-next',false);show('lib-start',true);
  $('lib-start').textContent='Explore again';$('lib-question').textContent='The Golden Bookmark is yours!';
  message('You answered '+correctCount+' of '+COUNT+' correctly and earned '+points+' points.');updateHud();}
 function particlesBurst(x,y,color,n){for(let i=0;i<(reduced?Math.min(2,n):n);i++)particles.push({x,y,vx:(Math.random()-.5)*160,vy:-Math.random()*140,life:.5,color});if(particles.length>65)particles.splice(0,particles.length-65);}

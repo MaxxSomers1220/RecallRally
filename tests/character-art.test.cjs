@@ -22,7 +22,7 @@ const shelfMarkup='<div class="lib-shelf-wake" aria-hidden="true"></div>';
 assert(librarian.includes(shelfCue)&&librarian.includes(shelfMarkup),'Shelf visuals use the existing warning, without modifying the launch timer');
 const guardianSvg=JSON.stringify(fs.readFileSync('librarian/librarian-guardian.svg','utf8').trim());
 assert(librarian.includes('guardian.innerHTML='+guardianSvg+';stage.appendChild(guardian);'),'Only the approved guardian art is embedded');
-const librarianBaseline=librarian.replace(shelfCue,'').replace(shelfMarkup,'').replace(guardianSvg,'"<approved-guardian-art/>"')
+const librarianBaseline=require('./librarian-contract.cjs')(librarian).replace(shelfCue,'').replace(shelfMarkup,'').replace(guardianSvg,'"<approved-guardian-art/>"')
  .replace('PANTHER ACADEMY · THE LOST LIBRARY',"ELLERY'S RECALL RALLY · THE LOST LIBRARY");
 assert.equal(hash(librarianBaseline.replace(/\/\* HERO_PRESENTATION_START \*\/[\s\S]*?\/\* HERO_PRESENTATION_END \*\//g,'')),fixture.librarian_js_sha256,'Reviewed Librarian source, including shared audio routing');
 // This second hash was computed from the pre-soundtrack source with exactly the

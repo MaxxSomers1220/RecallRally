@@ -157,6 +157,7 @@ function workshopPlant(root) {
       return;
     }
     selected=index;
+    if(quiz&&!answered&&typeof RallyWallet!=='undefined')RallyWallet.answer();
     answered=quiz;
     find('.plant-info').innerHTML = '<strong>'+(quiz?'Correct! ':'')+label+'</strong><p>'+job+'</p>'+
       (quiz?'<button type="button" data-next>'+ (question+1===prompts.length?'Finish quiz':'Next question')+'</button>':'');
@@ -170,6 +171,7 @@ function workshopPlant(root) {
     } else if (button.hasAttribute('data-start-quiz') || button.hasAttribute('data-next')) {
       question=button.hasAttribute('data-start-quiz')?0:question+1;
       if(question===prompts.length) {
+        if(typeof RallyWallet!=='undefined')RallyWallet.round();
         question=-1; selected=0; answered=false; render();
         find('.plant-info').textContent='Field quiz complete! You identified all four structures.';
         find('[data-start-quiz]').focus(); return;
