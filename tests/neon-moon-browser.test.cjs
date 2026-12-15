@@ -21,6 +21,12 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     });
     await page.goto('http://test.local/');
     const rocket = page.getByRole('button',{name:'Launch Suncrest to Neon Moon'});
+    const home = page.getByRole('button',{name:'Fly Suncrest back to Panther Academy'});
+    const backAtAcademy = async () => {
+      await page.waitForSelector('.luna',{state:'detached'});
+      assert.equal(await page.locator('.academy-court.in-orbit').count(),0);
+      assert(await rocket.evaluate(button=>button===document.activeElement),'Return restores focus to Suncrest');
+    };
     const landed = '.luna[data-landed]';
     const energized = count => page.waitForFunction(n =>
       document.querySelectorAll('.luna-counter .charged').length === n, count);
@@ -32,15 +38,33 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     await energized(1);
     await page.keyboard.up('ArrowRight');
     await page.keyboard.press('Escape');
-    await page.waitForSelector('.luna',{state:'detached'});
+    await backAtAcademy();
+
+    // The landing point is clear of the return trigger. Walk back without
+    // needing to solve a mission or press a separate confirmation button.
     await rocket.tap();
     await page.click('.luna-skip');
-    await page.waitForSelector(landed);
-    await page.click('.luna-exit');
-    await page.waitForSelector('.luna',{state:'detached'});
+    await home.waitFor();
+    await page.keyboard.down('ArrowLeft');
+    await page.waitForSelector('.luna[data-returning]');
+    await page.keyboard.up('ArrowLeft');
+    assert(await page.locator('.luna-dock').isHidden());
+    await backAtAcademy();
+
+    // Tapping the ship itself walks the hero to the pad. Its return flight
+    // can be skipped independently of the outbound flight.
+    await page.setViewportSize({width:820,height:1180});
+    await rocket.tap();
+    await page.tap('.luna-skip');
+    await home.tap();
+    await page.tap('.luna[data-returning] .luna-skip');
+    await backAtAcademy();
 
     await page.setViewportSize({width:390,height:844});
     await page.emulateMedia({reducedMotion:'reduce'});
+    await rocket.tap();
+    await home.tap();
+    await backAtAcademy();
     await rocket.tap();
     await page.waitForSelector(landed);
     assert.equal(await page.isVisible('.luna-skip'),false);
@@ -78,9 +102,8 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     const missionsBox = await missions.boundingBox();
     assert.ok(flightsBox.x+flightsBox.width<=missionsBox.x,'Flight Base and Missions fit side by side');
     await page.locator('.luna-exit').tap();
-    await page.waitForSelector('.luna',{state:'detached'});
-    await rocket.waitFor();
+    await backAtAcademy();
     assert.deepEqual(errors,[]);
-    console.log(engine+' Neon Moon launch, keyboard, skip, reduced motion, touch missions, mission list and return passed');
+    console.log(engine+' Neon Moon launch, keyboard and touch boarding, full and skipped return, reduced motion, missions and academy focus passed');
   }finally{await browser.close();}
 })();

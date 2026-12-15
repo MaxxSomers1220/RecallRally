@@ -32,6 +32,10 @@ hangar and board the Kestrel. Choose **Vostok 1** in the cockpit to follow one
 orbit and watch Gagarin and the capsule land separately. Try **Apollo 11**
 for a Pacific splashdown or **Sputnik 1** for a satellite that burns up.
 
+To return to Panther Academy, walk left to Suncrest on the landing pad or
+tap **Fly home** above the rocket. The hero boards automatically. Choose
+**Skip flight** to go straight to the courtyard.
+
 Pause, replay or drag the flight timeline to study a particular moment. With
 reduced motion enabled, each sequence opens on a still frame. Choose **Play**
 to watch from the beginning. The scenes compress time and exaggerate sizes

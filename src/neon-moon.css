@@ -29,6 +29,10 @@ dialog.luna::backdrop{background:transparent}
 .luna-exit,.luna-skip,.luna-counter{position:absolute;top:var(--top)}
 .luna-exit{left:var(--edge)}
 .luna-skip,.luna-counter{right:var(--edge)}
+.luna[data-returning]>:not(canvas,.luna-skip){display:none!important}
+.luna button.luna-home{position:absolute;transform:translate(-50%,-100%);min-width:86px;display:flex;align-items:flex-start;justify-content:center;padding:0;border:0;background:none;box-shadow:none}
+.luna-home span{white-space:nowrap;border-radius:20px;border:1px solid #80f9ff;padding:5px 11px;background:#0c1844ed;color:#c2ffff;font-size:13px;box-shadow:0 0 12px #38caff88}
+.luna-home:is(:hover,:focus-visible) span{background:#ffe390;color:#16214a;border-color:#fff}
 .luna .luna-counter{display:flex;align-items:center;gap:8px;padding:0 12px}
 .luna-counter span{display:flex;align-items:center;gap:4px}
 .luna-counter i{font-style:normal;color:#8c90b9;font-size:23px}
