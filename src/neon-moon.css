@@ -1,0 +1,67 @@
+/* Suncrest's berth lives in the same coordinate system as the courtyard. */
+.academy-court button.court-rocket{
+  position:absolute;left:64%;top:74%;width:clamp(58px,13.8vmin,165px);min-width:0;
+  padding:0;margin:0;border:0;background:none;box-shadow:none;transform:translate(-50%,-100%);
+  overflow:visible;z-index:1
+}
+.court-rocket img{display:block;position:relative;width:100%;aspect-ratio:2/3;filter:drop-shadow(2px 4px 2px #140e2f80)}
+.court-rocket i{position:absolute;bottom:-9%;left:-17%;width:134%;height:25%;border-radius:50%;background:radial-gradient(ellipse,#23345c 41%,#76fafa 44%,#173454 47% 58%,#fdc870 61%,#8d5443 65%,#ffe7a7 69%,#27243e 70%);box-shadow:0 5px #28213b,0 9px 7px #29133988}
+.court-rocket span{position:absolute;left:50%;bottom:-4px;transform:translate(-50%,100%);white-space:nowrap;color:#fff7d2;background:linear-gradient(#473564,#1b153f);border:2px solid #ffdb88;box-shadow:0 3px 6px #0e0e25a1,0 0 10px #fb78fe;line-height:1.1;padding:6px 10px;border-radius:25px;font-size:clamp(12px,2vmin,17px)}
+.court-rocket:hover img{filter:drop-shadow(0 0 8px #95fffc)}
+.workshops .court-rocket,.crossing .court-rocket{display:none}
+.academy-court.in-orbit :is(.court-rocket img,.court-rocket span,.court-actor,.court-hud,.court-doors,.court-secret){visibility:hidden}
+@media(max-aspect-ratio:9/10){
+ .academy-court button.court-rocket{left:74%;top:60%;width:min(16vw,6.55dvh)}
+ .court-rocket span{padding:4px 7px;font-size:12px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .academy-court button.court-rocket{width:12dvh}
+ .court-rocket span{padding:3px 6px}
+}
+dialog.luna[open]{position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:transparent;overflow:hidden;color:white;isolation:isolate;user-select:none;-webkit-user-select:none;touch-action:none;font:700 15px system-ui,sans-serif}
+dialog.luna::backdrop{background:transparent}
+.luna canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.luna button{margin:0;border:1px solid #8ce8ffab;box-shadow:inset 0 -4px #09092c8a,0 3px 12px #04052470;background:linear-gradient(#233061ef,#12143aed);color:#f4f9ff;padding:0 16px;min-height:46px;min-width:46px;border-radius:14px;cursor:pointer;touch-action:none;font:700 14px system-ui}
+.luna button:focus-visible{outline:3px solid #ffe17b;outline-offset:3px}
+.luna button:active,.luna button.held{background:#5d4399;border-color:#fff}
+.luna [hidden]{display:none!important}
+.luna{--top:max(16px,env(safe-area-inset-top));--bottom:max(16px,env(safe-area-inset-bottom));--edge:max(18px,env(safe-area-inset-left),env(safe-area-inset-right))}
+.luna-exit,.luna-skip,.luna-counter{position:absolute;top:var(--top)}
+.luna-exit{left:var(--edge)}
+.luna-skip,.luna-counter{right:var(--edge)}
+.luna-counter{display:flex;align-items:center;gap:8px;line-height:44px;background:#0a1031bf;border-radius:14px;padding:0 12px;border:1px solid #8583b8}
+.luna-counter i{font-style:normal;color:#8c90b9;font-size:23px}
+.luna-counter i.charged{color:#ffdc72;text-shadow:0 0 9px #ff8d20}
+.luna-logo{position:absolute;top:max(9%,55px);left:50%;transform:translateX(-50%) skew(-10deg);white-space:nowrap;text-align:center;pointer-events:none}
+.luna-logo b{display:block;font:1000 clamp(30px,6.7vmin,70px)/1.14 'Arial Black',system-ui;letter-spacing:-.06em;color:#fff;background:linear-gradient(#fff 12%,#72ecff 38%,#8f90ff 49%,#271a83 50%,#ff5eeb 62%,#fff4e9 94%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:1px #ebedff;filter:drop-shadow(0 3px #620f8e) drop-shadow(0 0 9px #ec21db88)}
+.luna-logo small{letter-spacing:.27em;color:#ffe9a2;text-shadow:0 0 6px #ec239a;font:bold clamp(10px,1.6vmin,16px) monospace}
+.luna-dock{position:absolute;bottom:var(--bottom);left:var(--edge);right:var(--edge);display:flex;align-items:center;gap:10px;pointer-events:none}
+.luna-dock button{min-width:62px;height:58px;font-size:25px;pointer-events:auto}
+.luna-dock .luna-jump{font-size:17px;color:white;background:linear-gradient(#e53a91,#952773);border-color:#ffb5ef;min-width:103px}
+.luna-dock output{margin:auto;text-shadow:0 2px 2px #05091c;text-align:center;font-size:clamp(13px,1.7vw,18px)}
+@media(max-width:720px){
+ .luna-dock output{position:absolute;bottom:calc(100% + 10px);width:100%;font-size:13px}
+ .luna-dock .luna-jump{margin-left:auto}
+ .luna-logo{top:16%}
+ .luna-dock button{height:50px;min-width:52px}
+ .luna button.luna-exit{font-size:13px;padding:0 10px}
+}
+@media(max-height:540px){
+ .luna-logo{top:10px}
+ .luna-dock button{min-width:46px;height:45px}
+ .luna-dock output{position:static;width:auto;font-size:12px}
+ .luna{--bottom:7px;--top:9px}
+}
+@media(orientation:portrait){
+ .luna-logo{top:max(10%,74px)}
+ .luna-logo b{font-size:clamp(33px,9.6vw,58px)}
+ .luna-logo small{text-shadow:0 1px 3px #13133c,0 0 5px #13133c}
+}
+.luna .luna-flights{position:absolute;top:var(--top);left:50%;transform:translateX(-50%);background:linear-gradient(#4145ad,#532578);border-color:#ffdb8b;color:#ffeeb2;white-space:nowrap}
+@media(max-width:480px){
+ .luna .luna-flights{font-size:12px;padding:0 7px}
+ .luna .luna-counter{gap:2px;padding:0 5px}
+ .luna .luna-counter i{font-size:16px}
+ .luna{--edge:8px}
+}
+@media(max-height:620px) and (orientation:landscape){.luna .luna-flights{left:auto;right:calc(var(--edge) + 123px);transform:none}}

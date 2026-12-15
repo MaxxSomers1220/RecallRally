@@ -62,11 +62,12 @@ if(html.includes('/* MOBILE_PLAYABILITY_START */'))html=html.replace(/\/\* MOBIL
 
 const homeArt={};
 for(const row of JSON.parse(read('assets/home/manifest.json')).assets)homeArt[row.key]='data:image/webp;base64,'+fs.readFileSync(path.join(root,'assets/home',row.file)).toString('base64');
-const homeCSS='<style id="home-hub-styles">\n'+read('src/home-hub.css')+'\n'+read('src/courtyard.css')+'\n</style>';
+const homeCSS='<style id="home-hub-styles">\n'+read('src/home-hub.css')+'\n'+read('src/courtyard.css')+'\n'+read('src/neon-moon.css')+'\n</style>';
 if(html.includes('<style id="home-hub-styles">'))html=html.replace(/<style id="home-hub-styles">[\s\S]*?<\/style>/,()=>homeCSS);else html=html.replace('</head>',homeCSS+'\n</head>');
 const courtArt={};
 for(const [key,file] of Object.entries({
   court:'courtyard',courtPortrait:'courtyard-portrait',
+  suncrest:'suncrest',moon:'neon-moon',
   workshop:'workshop-court',workshopPortrait:'workshop-portrait'
 })){
   courtArt[key]='data:image/webp;base64,'+fs.readFileSync(path.join(root,'assets/home',file+'.webp')).toString('base64');
@@ -76,7 +77,7 @@ const homeJS=[
   'const HOME_HUB_ART='+JSON.stringify(homeArt)+';',
   'const ACADEMY_PAINT='+JSON.stringify(courtArt)+';',
   read('src/academy-model.js'),read('src/academy-water.js'),read('src/courtyard-effects.js'),read('src/courtyard-paths.js'),
-  read('src/courtyard.js'),read('src/home-hub.js'),
+  read('src/neon-moon.js'),read('src/courtyard.js'),read('src/home-hub.js'),
   '/* HOME_HUB_END */'
 ].join('\n');
 if(html.includes('/* HOME_HUB_START */'))html=html.replace(/\/\* HOME_HUB_START \*\/[\s\S]*?\/\* HOME_HUB_END \*\//,()=>homeJS);else html=html.replace('/* QUEST_SAVES_END */','/* QUEST_SAVES_END */\n'+homeJS);

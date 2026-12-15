@@ -26,14 +26,16 @@ function bindWorkshopButtons(container) {
     sub.textContent = {math: '50 problems • illustrated solutions', routes: '8 voyages • 9 space missions',
       plant: 'Flower & tree • 14 structures', cell: 'Plant & animal • 8 cell parts'}[key];
     opener.replaceChildren(art, title, sub);
-    opener.onclick = () => open(opener, ...mode);
+    opener.onclick = () => openFieldWorkshop(opener, ...mode);
   }
 
-  function open(opener, title, render) {
+}
+
+function openFieldWorkshop(opener, title, render, chapter=opener.dataset.workshop) {
     const dialog = document.createElement('dialog');
     dialog.className = 'rally-workshop';
-    dialog.dataset.chapter = opener.dataset.workshop;
-    dialog.style.setProperty('--chapter-art', 'url("' + HOME_HUB_ART['workshop-' + opener.dataset.workshop] + '")');
+    dialog.dataset.chapter = chapter;
+    dialog.style.setProperty('--chapter-art', 'url("' + HOME_HUB_ART['workshop-' + chapter] + '")');
     supportFieldDialog(dialog);
     dialog.setAttribute('aria-labelledby', 'workshop-title');
     dialog.innerHTML = '<header class="workshop-head"><div><span class="workshop-kicker">Panther Academy · Field workshop</span><h2 id="workshop-title" tabindex="-1"></h2></div><button type="button" class="secondary">Close</button></header><div class="workshop-page"></div>';
@@ -50,7 +52,7 @@ function bindWorkshopButtons(container) {
     }, {once: true});
     dialog.showModal();
     heading.focus();
-  }
+    return dialog;
 }
 // Older WebViews implement dialog as an ordinary element. Keep the same close
 // event and open property that Science Lab uses to maintain its visit state.

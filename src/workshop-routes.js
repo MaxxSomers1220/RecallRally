@@ -1803,6 +1803,203 @@ function workshopRoutes(root) {
     if(from)approach={...from,shipX:pilot?.x,shipY:pilot?.y,start:performance.now()};
     render();
   }
+  // Suncrest shadows each historical mission, sharing its milestones and textured globes.
+  function suncrestBridge(){
+    const checks=[
+      ['How could listeners on Earth detect Sputnik 1?','Radio beeps','A flashing mirror','Engine noise'],
+      ['Who became the first human to orbit Earth?','Yuri Gagarin','Michael Collins','Neil Armstrong'],
+      ['What did Bill Anders photograph above the lunar horizon?','Earth','Saturn','Mars'],
+      ['Where did the lunar module Eagle land?','Sea of Tranquility','Ocean of Storms','Mare Imbrium'],
+      ['Which planet did Voyager 2 visit after Uranus?','Neptune','Jupiter','Saturn'],
+      ['On which moon did Voyager 1 reveal active volcanoes?','Io','Titan','Europa'],
+      ['Which planet did Galileo orbit?','Jupiter','Mars','Venus'],
+      ['Where did Huygens land?','Titan','Europa','Enceladus'],
+      ['Which dwarf planet showed a heart-shaped region?','Pluto','Ceres','Eris']
+    ];
+    const bridge=document.createElement('dialog');
+    bridge.className='sun-deck';
+    bridge.setAttribute('aria-label','Suncrest cockpit');
+    bridge.innerHTML=`
+      <canvas tabindex="0" aria-label="Drag or use arrow keys to look around"></canvas>
+      <header><button data-return>‹ ${document.querySelector('.luna[open]')?'Moon':'Back'}</button>
+      <select aria-label="Choose a flight">${space.map((v,i)=>'<option value="'+i+'">'+v.name+'</option>').join('')}</select>
+      <button data-chart>Atlas ›</button></header>
+      <aside>✦ SUNCREST <span></span></aside>
+      <footer><b></b><p></p><div><button data-prev aria-label="Previous stop">‹</button>
+      <button data-check></button><button data-next></button></div></footer>
+      <section hidden><button aria-label="Close question">×</button><small>MISSION QUIZ</small><h3></h3><div></div><output aria-live="polite"></output></section>`;
+    const get=s=>bridge.querySelector(s),canvas=get('canvas'),quiz=get('section');
+    const parent=root.closest('dialog');
+    let id=choices.space<0?4:choices.space,stop=choices.space<0?0:selected;
+    let angle=0,tilt=0,drag=null,raf=0,start=0;
+    const escort=document.createElement("canvas");
+    escort.width=escort.height=360;
+    const key=i=>'recall-rally.space-coin.v1.'+space[i].name;
+    const wins=workshopRoutes.coinWins??=new Set();
+    let volatile=false;
+    try{space.forEach((v,i)=>{if(localStorage.getItem(key(i))==='earned')wins.add(i);});}
+    catch{volatile=true;}
+    function wallet(){
+      get('aside span').textContent='◉ '+wins.size*5+' Space Coins'+(volatile?' · session':'');
+      get('[data-check]').textContent=wins.has(id)?'Quiz ✓':'Quiz +5 ◉';
+    }
+    function check(){
+      const [prompt,answer,...others]=checks[id];
+      quiz.hidden=false;
+      for(const node of bridge.children)node.inert=node!==quiz;
+      get('section h3').textContent=prompt;
+      get('output').textContent=wins.has(id)?'Already earned · Practice again':'Earn 5 Space Coins';
+      const list=get('section div');
+      list.replaceChildren();
+      others.splice(Math.floor(Math.random()*3),0,answer);
+      for(const choice of others){
+        const btn=document.createElement('button');
+        btn.textContent=choice;
+        btn.onclick=()=>{
+          if(choice!==answer){
+            btn.disabled=true;
+            get('output').textContent='Try again. '+space[id].meaning;
+            return;
+          }
+          for(const b of list.children)b.disabled=true;
+          btn.classList.add('correct');
+          const paid=wins.has(id);
+          wins.add(id);
+          try{localStorage.setItem(key(id),'earned');}catch{volatile=true;}
+          wallet();
+          get('output').textContent=paid?'Correct! Coins already earned.':'Correct! +5 Space Coins';
+        };
+        list.append(btn);
+      }
+      list.firstChild.focus();
+    }
+    function dismiss(){
+      quiz.hidden=true;
+      for(const node of bridge.children)node.inert=false;
+      get('[data-check]').focus();
+    }
+    function draw(){
+      cancelAnimationFrame(raf);
+      if(!bridge.open)return;
+      const size=prepare(canvas);if(!size)return;
+      const {ctx,w,h}=size;
+      const top=get('aside').offsetTop+get('aside').offsetHeight;
+      const bottom=get('footer').offsetTop;
+      const span=Math.max(90,bottom-top),mid=(top+bottom)/2;
+      const v=space[id],label=v.stops[stop][0];
+      const name=v.kind==='earth'||!stop?'Earth':v.kind==='moon'?
+        (stop===v.stops.length-1||label==='Earthrise'?'Earth':'Moon'):label;
+      const t=reduced.matches?1:clamp((performance.now()-start)/1650,0,1);
+      const u=1-(1-t)**3;
+      const cx=w*(.5+angle*.052),cy=mid+tilt*span*.24;
+      ctx.save();
+      if(t<1){
+        const rand=randomStream(128);
+        ctx.strokeStyle='#a2ebffbb';ctx.lineWidth=1.4;ctx.beginPath();
+        for(let i=0;i<145;i++){
+          const a=rand()*tau,d=((rand()+t*1.4)%1)**2*Math.max(w,h);
+          const line=d*(1+.34*Math.sin(t*Math.PI));
+          ctx.moveTo(cx+d*Math.cos(a),cy+d*Math.sin(a));
+          ctx.lineTo(cx+line*Math.cos(a),cy+line*Math.sin(a));
+        }
+        ctx.stroke();raf=requestAnimationFrame(draw);
+      }
+      const r=Math.min(w*.36,span*.45)*(name==='Saturn'?.62:name==='Arrokoth'?.59:1);
+      // Cache the illuminated disc at its final resolution during the approach.
+      ctx.translate(cx,cy);ctx.scale(.09+.91*u,.09+.91*u);
+      if(name==='Arrokoth'){
+        planet(ctx,name,-r*.55,0,r,angle,tilt);
+        planet(ctx,name,r*.9,-r*.3,r*.72,angle,tilt);
+      }else planet(ctx,name,0,0,r,angle+.6,tilt+.1);
+      if(label==='Earthrise')planet(ctx,'Moon',0,r*6.3,r*5,angle,tilt);
+      ctx.restore();
+      const radius=Math.min(w*.135,span*.16);
+      const pass=(1-u)*w*.36;
+      const shipX=w*(.24+angle*.025)-pass,shipY=mid+span*(w<620?.29:.22)+pass*.4;
+      ctx.drawImage(escort,shipX-radius,shipY-radius,2*radius,2*radius);
+      // Mirrored canopy spars, glass highlights, range ticks and avionics.
+      for(const side of [-1,1]){
+        ctx.save();ctx.translate(side===1?0:w,0);ctx.scale(side,1);
+        const bar=(points,c,width)=>{
+          ctx.beginPath();for(const p of points)ctx.lineTo(...p);
+          ctx.strokeStyle=c;ctx.lineWidth=width;ctx.stroke();
+        };
+        const brace=[[w*.22,-10],[w*.045,h*.26],[w*.023,h*.72],[w*.17,h+5]];
+        const s=Math.min(1,w/850);
+        for(const [width,c] of [[50,'#040819'],[43,'#808baf'],[38,'#293456'],[28,'#10162c'],[7,'#465579'],[3,'#78edff']])bar(brace,c,s*width);
+        for(let i=-6;i<=6;i++){
+          const y=mid+i*span/17;
+          bar([[w*.094,y],[w*.094+(i%3?7:15),y]],i?'#7afcffaa':'#ffcf59',2);
+        }
+        const panel=[[0,bottom-22],[w*.16,bottom-6],[w*.29,bottom+60],[w*.32,h],[0,h]];
+        ctx.beginPath();for(const p of panel)ctx.lineTo(...p);
+        ctx.fillStyle='#101832';ctx.fill();bar(panel,'#526186',8);bar(panel,'#82e9ff',2);
+        if(w>740&&h>460){
+          ctx.translate(w*.092,bottom+61);
+          for(let j=0;j<8;j++){
+            ctx.fillStyle=j<3+stop?'#83ffff':'#26395d';
+            ctx.fillRect(69,38-j*10,Math.min(28,w*.024),6);
+          }
+          for(const radius of [48,35,21,9]){
+            ctx.beginPath();ctx.arc(0,0,radius,0,tau);ctx.strokeStyle='#48efdb';ctx.lineWidth=1;ctx.stroke();
+          }
+          for(let i=0;i<40;i++)bar([[51*Math.cos(i*tau/40),51*Math.sin(i*tau/40)],[56*Math.cos(i*tau/40),56*Math.sin(i*tau/40)]],i%5?'#00a9ee':'#ffbb44',3);
+          bar([[0,-46],[0,46]],'#398eaa',1);bar([[-46,0],[46,0]],'#398eaa',1);
+          bar([[0,0],[36*Math.sin(stop+side+u),36*Math.cos(stop+side+u)]],'#ffcc6d',3);
+        }
+        ctx.restore();
+      }
+    }
+    function go(n){
+      const v=space[id],steps=v.stops;
+      stop=n;
+      const [label,,,date,fact]=steps[n];
+      get('select').value=id;
+      get('footer b').textContent=(n+1)+' / '+steps.length+'  •  '+label+'  ·  '+date;
+      get('footer p').textContent=fact;
+      get('[data-prev]').disabled=!n;
+      get('[data-next]').textContent=n===steps.length-1?'Replay ↻':'Fly next ›';
+      if(escort.dataset.craft!==v.name){
+        const layer=escort.getContext('2d');
+        layer.clearRect(0,0,360,360);
+        exhibitCraft(layer,180,180,176,v.name,0,0);
+        escort.dataset.craft=v.name;
+      }
+      wallet();angle=tilt=0;start=performance.now();draw();
+    }
+    get('select').onchange=e=>{id=Number(e.target.value);go(0);};
+    get('[data-prev]').onclick=()=>go(stop-1);
+    get('[data-next]').onclick=()=>go((stop+1)%space[id].stops.length);
+    get('[data-check]').onclick=check;
+    get('section button').onclick=dismiss;
+    get('[data-return]').onclick=()=>{
+      bridge.close();
+      if(document.querySelector('.luna[open]'))parent.close();
+    };
+    get('[data-chart]').onclick=()=>{
+      bridge.close();explore(id);selectStop(stop,false);
+    };
+    bridge.oncancel=e=>{if(!quiz.hidden){e.preventDefault();dismiss();}};
+    bridge.onkeydown=e=>{
+      e.stopPropagation();
+      if(e.target!==canvas||!e.key.startsWith('Arrow'))return;
+      e.preventDefault();
+      look(({ArrowLeft:-.12,ArrowRight:.12})[e.key]||0,({ArrowUp:-.1,ArrowDown:.1})[e.key]||0);
+    };
+    function look(dx,dy){
+      angle=clamp(angle+dx,-3,3);tilt=clamp(tilt+dy,-1,1);draw();
+    }
+    canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e;};
+    canvas.onpointermove=e=>{
+      if(!drag)return;
+      look((e.clientX-drag.clientX)*.009,(e.clientY-drag.clientY)*.007);drag=e;
+    };
+    canvas.onlostpointercapture=()=>drag=null;
+    const observer=new ResizeObserver(draw);
+    bridge.onclose=()=>{observer.disconnect();cancelAnimationFrame(raf);bridge.remove();};
+    document.body.append(bridge);bridge.showModal();go(stop);
+    observer.observe(canvas);observer.observe(get('footer'));
+  }
   function renderSpace(body,v){
     const flights=!!v;
     const destinations=system.map(([name],i)=>`<option value="${i}" ${i===focus?'selected':''}>${name}</option>`).join('');
@@ -1825,7 +2022,7 @@ function workshopRoutes(root) {
       <button type="button" data-orbit="inspect">See craft</button><button type="button" data-orbit="log">Flight log</button></div>`:
       focus<0?routeDock():worldInfo();
     body.innerHTML=`<canvas class="${flights?'apollo-scene':'solar-map'}" tabindex="0" aria-label="${flights?v.name:inspecting>=0?space[inspecting].name:'Solar system'} in 3D. Use arrow keys to turn, plus or minus to zoom and Home to reset.${overview?' Tap open space or use W A S D to fly.':''}"></canvas>
-      ${overview?`<div class="chart-key"><span class="sky-clock"></span>
+      ${overview?`<div class="chart-key"><button type="button" data-suncrest>Cockpit</button><span class="sky-clock"></span>
         ${nearby()?'':`<button type="button" data-orbit="spacing" aria-pressed="${linear}">${linear?'True spacing':'Atlas spacing'}</button>`}
         <span class="pilot-guide">Tap to fly · Drag to rotate</span></div>${notePanel()}`:''}
       <div class="sky-tools">${overview&&!nearby()?'<button type="button" data-orbit="play" aria-pressed="false" aria-label="Animate planetary orbits" title="Play or pause orbits">▶︎</button>':''}<button type="button" data-orbit="in" aria-label="Zoom in">+</button><button type="button" data-orbit="out" aria-label="Zoom out">−</button>
@@ -1836,7 +2033,7 @@ function workshopRoutes(root) {
         <button type="button" data-orbit="trace">Trace path on atlas ›</button>
         <a href="${v.source[1]}" target="_blank" rel="noopener">${v.source[0]} ›</a>
         ${v.more?`<a href="${v.more[1]}" target="_blank" rel="noopener">${v.more[0]} ›</a>`:''}</section>
-        <div class="sky-views"><button type="button" data-apollo-view="3d" aria-pressed="true">3D flight</button><button type="button" data-apollo-view="flat" aria-pressed="false">Flat diagram</button></div>
+        <div class="sky-views"><button type="button" data-suncrest>Cockpit</button><button type="button" data-apollo-view="3d" aria-pressed="true">3D flight</button><button type="button" data-apollo-view="flat" aria-pressed="false">Flat diagram</button></div>
         <div class="sky-flat" hidden>${spaceChart(v)}</div>`:''}`;
     if(flights){
       plan=flightPlan(v);apollo3d=true;selectStop(0,false);
@@ -2624,6 +2821,7 @@ function workshopRoutes(root) {
   }
   const change=event=>{const index=Number(event.target.value);if(mode==='sea')chooseSea(index,'dropdown');else explore(index);};
   const click=event=>{
+    if(event.target.closest('[data-suncrest]')){suncrestBridge();return;}
     const actionSea=event.target.closest('[data-mariner]')?.dataset.mariner;
     if(actionSea==='inspect'){
       pauseSea();inspector=!inspector;turnHull=[0,0];hullZoom=1;
