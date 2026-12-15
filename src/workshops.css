@@ -332,3 +332,52 @@ dialog.rally-workshop.ocean-open[open]{position:fixed;inset:0;width:100%;max-wid
  .ocean-open .atlas .journal p:first-of-type{font-size:11px}
  .ocean-open .atlas .sea-key{flex-basis:210px}
 }
+
+dialog.sun-deck[open]{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;border:0;border-radius:0;margin:0;padding:0;background:#060b1e;color:#f9f8ff;text-align:center;font:600 15px system-ui;isolation:isolate;--roof:max(9px,env(safe-area-inset-top))}
+.sun-deck canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.sun-deck canvas:active{cursor:grabbing}
+.sun-deck :is(header,aside,footer,section){position:absolute;left:50%;transform:translateX(-50%);box-sizing:border-box}
+.sun-deck header,.sun-deck footer div{display:flex;gap:8px;justify-content:center;align-items:center}
+.sun-deck header{top:0;width:100%;padding:var(--roof) 6px 8px;background:linear-gradient(#303e60,#080e22);border-bottom:3px solid #51648c}
+.sun-deck button,.sun-deck select{border:1px solid #799abb;background:linear-gradient(#253860,#10172d);color:#e7fbff;min-height:43px;min-width:42px;border-radius:9px;padding:5px 14px;margin:0;font:700 14px system-ui;cursor:pointer;box-shadow:inset 0 -3px #080d22}
+.sun-deck select{background:#08162d;color:#adfaff;text-align:center;max-width:44vw}
+.sun-deck button:hover,.sun-deck button:focus-visible{border-color:#ffdf72;color:#ffe19c}
+.sun-deck button:disabled{opacity:.48}
+.sun-deck aside{top:calc(var(--roof) + 53px);padding:8px 19px;background:#0b142be8;border:1px solid #617695;border-radius:0 0 16px 16px;white-space:nowrap;font:bold 13px monospace;color:#80edff;letter-spacing:2px}
+.sun-deck aside span{margin-left:14px;color:#ffda80;letter-spacing:0}
+.sun-deck footer{bottom:0;width:min(650px,66vw);background:linear-gradient(150deg,#243053,#090f23 40%,#141c32);border:3px solid #52698f;box-shadow:0 -4px 12px #0a0b20,inset 0 2px #a9c8ed;border-radius:25px 25px 0 0;padding:14px 19px max(12px,env(safe-area-inset-bottom))}
+.sun-deck footer b,.sun-deck section small{color:#84f4ff;font:bold 15px monospace}
+.sun-deck footer p{font:500 15px/1.35 system-ui;color:#e5edff;margin:6px auto 12px}
+.sun-deck [data-next]{background:linear-gradient(#af336e,#701449);border-color:#ff91ca}
+.sun-deck [data-check]{color:#ffd066;border-color:#fbc376}
+.sun-deck section{top:50%;transform:translate(-50%,-50%);width:min(430px,92%);max-height:91%;overflow:auto;background:#0b1530;border:2px solid #69ecff;border-radius:18px;box-shadow:0 0 0 200vmax #00091dc9;padding:22px}
+.sun-deck section h3{margin:18px 0;color:white;font:bold 19px/1.3 system-ui}
+.sun-deck section>button{position:absolute;right:7px;top:7px}
+.sun-deck section div{display:grid;gap:8px}
+.sun-deck button.correct{background:#135447;opacity:1;border-color:aquamarine}
+.sun-deck output{display:block;margin-top:14px;color:#ffdf8f}
+@media(max-width:740px){
+ .sun-deck footer{width:98%;padding:12px 8px max(11px,env(safe-area-inset-bottom))}
+ .sun-deck button,.sun-deck select{font-size:13px;padding-inline:8px}
+ .sun-deck aside{font-size:12px;letter-spacing:1px}
+ .sun-deck footer b{font-size:13px}
+}
+@media(max-height:510px){
+ .sun-deck footer{width:93%;padding:5px 12px;display:grid;grid-template-columns:1fr auto;column-gap:6px;text-align:left}
+ .sun-deck footer div{grid-column:2;grid-row:1/3}
+ .sun-deck footer p,.sun-deck footer b{font-size:11px;margin:1px}
+ .sun-deck button,.sun-deck select{min-height:36px;padding-inline:7px;font-size:12px}
+ .sun-deck aside{top:calc(var(--roof) + 46px);padding:4px 10px}
+}
+.sun-deck header{max-width:none}
+.sun-deck section{z-index:2}
+.sky-open .atlas [data-suncrest]{color:#ffe1a0;border-color:#edb66c}
+@media(max-width:420px){
+ .sky-open .atlas .sky-views{gap:2px}
+ .sky-open .atlas .sky-views button{padding-inline:5px;font-size:11px}
+ .sky-open .atlas .sky-tools{gap:2px}
+ .sky-open .atlas .sky-tools button{min-width:36px;width:36px}
+}
+@media(max-width:340px){
+ .sky-open .atlas .sky-views{top:calc(118px + env(safe-area-inset-top))}
+}

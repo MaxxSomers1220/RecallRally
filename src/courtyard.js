@@ -190,7 +190,27 @@ function mountAcademyCourt(home) {
     if (event.target.closest('#quest-home-new,#quest-home-continue,a[href="#play-area"]')) settings.close();
   },true);
 
+  const moonTrip = {};
+  const rocket = document.createElement('button');
+  rocket.type = 'button';
+  rocket.className = 'court-rocket';
+  rocket.setAttribute('aria-label','Launch Suncrest to Neon Moon');
+  rocket.innerHTML = '<i></i><img alt="" src="'+ACADEMY_PAINT.suncrest+'"><span>Neon Moon</span>';
+  world.append(rocket);
+  rocket.onclick = () => {
+    if (pending===moonTrip) launch(moonTrip);
+    else walk(portrait.matches?[69,58]:[61,72],moonTrip);
+  };
   function launch(room) {
+    if (room===moonTrip) {
+      stop();
+      visitNeonMoon(rocket, reduced.matches, () => {
+        position=plan.centre;
+        yaw=pitch=0;
+        render();
+      });
+      return;
+    }
     const action = room[1];
     let button = byId(action);
     if (action === 'mode-adventure') {

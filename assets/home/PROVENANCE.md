@@ -46,3 +46,10 @@ workshop-portrait.webp (941 × 1672), use their respective landscape paintings
 as references. Each opaque texture fills the viewport, under 800 KiB per image.
 The original mesh geometry, paths, lights and effects use these compositions
 as their coordinate references. The hero comes from the saved character rig.
+
+Suncrest and Neon Moon
+----------------------
+The original rocket sprite (suncrest.webp) and panoramic lunar city
+(neon-moon.webp) were generated for Recall Rally with OpenAI image generation
+and encoded as WebP. The landing deck, lights, flight effects, and playable
+character are rendered in the game.
