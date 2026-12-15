@@ -6,9 +6,12 @@ the Rescue Rigby adventure, customizable heroes, and a local learning journal.
 ## Explore Panther Academy
 
 Tap a building or its sign to enter. Tap a path to walk, or hold the arrow
-keys or WASD. Release to stop. The compass opens Quick travel for all nine
-activities. Field workshops leads to the second courtyard. Try the star over
-the water in each courtyard.
+keys or WASD. Release to stop. Try the star over the water in each courtyard.
+
+The bottom row stays in place as you walk. **Quick travel** opens all nine
+school activities. **Store**, **Neon Moon** and **My House** work from either
+courtyard. Tap the **Workshops** map to explore the second courtyard, then
+use the castle gate in the same spot to come back.
 
 Select your portrait to customize your hero. The book opens My learning.
 Settings contains sound, adventure backups, instructions and the classic menu.
@@ -27,7 +30,7 @@ offline phone journeys. Set `CHROMIUM_PATH` if needed.
 
 ## Starlight Store and My House
 
-Tap the red awning in the courtyard to visit the **Store**. The coin counter
+Tap the red awning on the bottom row to visit the **Store**. The coin counter
 sits beside the hero’s energy meter. A correct answer earns 1 coin in Quick
 Recall (including team play), Written Practice, Rescue Rigby, Science Lab,
 The Librarian, the plant and cell quizzes and flight quizzes. Team answers

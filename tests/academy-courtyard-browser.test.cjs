@@ -63,18 +63,30 @@ async function check(width,height,touch) {
       fs.mkdirSync(report,{recursive:true});
       await page.screenshot({path:path.join(report,'academy-'+tag+'-'+stage+'.jpg'),quality:86});
     }
-    const layout = await page.evaluate(() => ({
-      viewport:[innerWidth,innerHeight],
-      document:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],
-      doorBounds: Array.from(document.querySelectorAll('.court-door')).map(button => {
-        const {left,top,right,bottom} = button.getBoundingClientRect();
-        return [button.textContent.trim(),...[left,top,right,bottom].map(Math.round)];
-      })
-    }));
-    assert.deepEqual(layout.document,layout.viewport);
-    for(const [name,left,top,right,bottom] of layout.doorBounds){
-      assert(left>=0 && top>=0 && right<=width && bottom<=height,name+' inside viewport');
-      assert(right-left>=44 && bottom-top>=44,name+' touch target');
+    const sizes = touch ? [[320,568],[568,320],[844,390],[820,1180],[1180,820],[width,height]] : [[width,height]];
+    for(const [w,h] of sizes){
+      await page.setViewportSize({width:w,height:h});
+      const layout = await page.evaluate(async () => {
+        // Let the media query switch paintings and place the new entrances.
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        const bounds = Array.from(document.querySelectorAll('.academy-court button')).map(button => {
+          const {left,top,right,bottom,width,height} = button.getBoundingClientRect();
+          const name = button.getAttribute('aria-label') || button.textContent.trim();
+          const hit = document.elementFromPoint(left+width/2,top+height/2);
+          return {name,left,top,right,bottom,width,height,clear:button.contains(hit)};
+        });
+        return {bounds,viewport:[innerWidth,innerHeight],
+          document:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],
+          dock:document.querySelectorAll('.court-dock button').length};
+      });
+      assert.deepEqual(layout.document,layout.viewport);
+      assert.equal(layout.dock,5);
+      for(const b of layout.bounds){
+        const label = stage+' '+w+'×'+h+' '+b.name;
+        assert(b.left>=0 && b.top>=0 && b.right<=w && b.bottom<=h,label+' inside viewport');
+        assert(b.width>=44 && b.height>=44,label+' touch target');
+        assert(b.clear,label+' unobstructed');
+      }
     }
   };
   try {
@@ -105,6 +117,12 @@ async function check(width,height,touch) {
     await page.locator('.academy-court:not(.crossing)').waitFor();
     await page.locator('.court-door').filter({hasText:'Math Workshop'}).waitFor();
     await inspect('workshops');
+    await press('.court-secret');
+    assert.match(await page.locator('.court-message').textContent(), /lily pond/);
+    await press('.court-house');
+    await press('.rr-shop [data-act="exit"]');
+    await page.locator('.rr-shop').waitFor({state:'detached'});
+    assert(await page.locator('.workshops .court-house').evaluate(b=>document.activeElement===b),'Return to the same courtyard and button');
     for (const [label,key] of [['Math Workshop','math'], ['Explorer Routes','routes'], ['Plant Anatomy','plant'], ['Cell Explorer','cell']]) {
       await enter(label, 'dialog.rally-workshop[data-chapter="'+key+'"][open]');
       await press('dialog.rally-workshop .workshop-head button');

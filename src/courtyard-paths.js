@@ -52,7 +52,7 @@ function academyPlan(field, portrait) {
        [1641,489,536],[1672,532,558]]
     ],
     butterflies: [[16,61],[79,46],[46,89]],
-    secret: [51,85]
+    secret: [50,67]
   };
   if (field) return {
     image: ACADEMY_PAINT.workshop,
@@ -64,7 +64,7 @@ function academyPlan(field, portrait) {
       [[42,58],[34,64],[32,76],[29,79]],
       [[58,58],[65,64],[68,76],[73,79]]
     ],
-    labels: [[25,38],[75,38],[23,79],[77,79]],
+    labels: [[25,38],[75,38],[23,75],[77,75]],
     facades: [
       '2,3 32,3 39,17 32,34 6,36',
       '66,6 76,1 95,2 99,32 69,35 65,24',
@@ -98,7 +98,7 @@ function academyPlan(field, portrait) {
       [[943,695,901],[958,632,957],[980,565,1030],[1004,603,1060],[1024,624,1050]]
     ],
     butterflies: [[36,76],[66,25],[13,48]],
-    secret: [51,83]
+    secret: [45,28]
   };
   if (portrait) return {
     image: ACADEMY_PAINT.courtPortrait,
@@ -152,7 +152,7 @@ function academyPlan(field, portrait) {
        [1525,360,659],[1543,377,647],[1566,386,626],[1584,450,587],[1599,480,506]]
     ],
     butterflies: [[60,59],[38,38],[11,72]],
-    secret: [50,79]
+    secret: [51,72]
   };
   return {
     image: ACADEMY_PAINT.court,
@@ -166,7 +166,7 @@ function academyPlan(field, portrait) {
       [[61,74],[69,77],[77,76],[81,70]],
       [[50,84],[50,96]]
     ],
-    labels: [[23,41],[50,38],[78,41],[20,76],[83,76]],
+    labels: [[23,40],[50,38],[78,40],[20,74],[83,74]],
     facades: [
       '10,19 23,13 33,18 30,37 13,38',
       '37,26 42,5 59,5 64,26 61,35 39,35',

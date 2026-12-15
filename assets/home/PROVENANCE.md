@@ -47,6 +47,11 @@ as references. Each opaque texture fills the viewport, under 800 KiB per image.
 The original mesh geometry, paths, lights and effects use these compositions
 as their coordinate references. The hero comes from the saved character rig.
 
+The compass, workshop map and return gate (court-travel.webp) were generated
+for Recall Rally with OpenAI image generation and encoded as one transparent
+768 × 256 WebP sheet. The bottom row reuses the existing Suncrest rocket,
+storefront and cottage. Its compass face turns with the hero's movement.
+
 Suncrest and Neon Moon
 ----------------------
 The original rocket sprite (suncrest.webp) and panoramic lunar city

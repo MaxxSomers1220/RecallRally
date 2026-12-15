@@ -6,14 +6,6 @@
 .rr-painting{display:block;position:relative;top:10%;height:80%;width:100%;background-position:center;background-size:cover;border:5px ridge #e9b354;box-shadow:0 0 0 2px #652819,0 3px 5px #381c2277,inset 0 0 0 2px #ffde99,inset 0 0 12px #482630}
 .rr-sprite{background-size:400% 400%;filter:drop-shadow(0 3px 2px #45182033)}
 .rr-coin{display:inline-grid;place-items:center;flex:none;width:1.37em;height:1.37em;box-sizing:border-box;vertical-align:middle;border-radius:50%;border:1px solid #fff0a6;background:linear-gradient(140deg,#fff991,#fab439 56%,#e0861a);box-shadow:inset 0 0 0 2px #b56418,0 1px 1px #57230b;color:#a85604;text-shadow:0 1px #fff494;font:900 .94em/1 system-ui}
-.academy-court :is(.court-shop,.court-house){position:absolute;top:94%;left:34%;width:min(17vmin,14vw,182px);border:0;background:none;box-shadow:none;min-width:0;margin:0;padding:0;transform:translate(-50%,-100%)}
-.academy-court .court-house{left:66%}
-.academy-court .rr-building{background-position-y:bottom!important;filter:drop-shadow(0 5px 3px #24183488)}
-.academy-court :is(.court-shop,.court-house) span{position:absolute;bottom:0;left:50%;transform:translate(-50%,30%);background:var(--court-enamel);box-shadow:var(--court-bevel);border:1px solid var(--court-line);border-radius:16px;font-size:clamp(12px,1.95vmin,21px);padding:5px 14px;white-space:nowrap}
-.academy-court :is(.court-shop,.court-house):hover .rr-building{filter:drop-shadow(0 0 7px #ffea91)}
-.academy-court:is(.workshops,.crossing,.in-orbit) :is(.court-shop,.court-house){display:none}
-.court-profile .court-coins{display:inline-flex;margin-left:9px;align-items:center;gap:4px;font:800 13px system-ui;color:#ffdf87}
-.academy-court .court-profile small{display:inline-block}
 .rr-pet{position:absolute;width:51%;right:-22%;bottom:1%;pointer-events:none;filter:drop-shadow(0 4px 3px #301c356b)}
 .court-actor.west .rr-pet{right:auto;left:-22%;transform:scaleX(-1)}
 @media(prefers-reduced-motion:no-preference){
@@ -21,22 +13,6 @@
  .walking .rr-pet i{animation:rr-hop .4s ease-in-out infinite alternate}
  @keyframes rr-bob{50%{transform:rotate(3deg) translateY(-4%)}}
  @keyframes rr-hop{to{transform:translateY(-12%) rotate(7deg)}}
-}
-@media(max-aspect-ratio:9/10){
- .academy-court :is(.court-shop,.court-house){width:min(23vw,11.6dvh);left:25%;top:89%}
- .academy-court .court-house{left:75%}
-}
-@media(max-width:760px){
- .court-profile .court-coins{font-size:11px;margin-left:5px}
- .academy-court :is(.court-shop,.court-house) span{padding:4px 9px}
-}
-@media(max-width:365px),(max-height:400px){
- .academy-court .court-profile small{display:none}
- .court-profile .court-coins{position:absolute;bottom:8px;left:100%;background:#11203eeb;border:1px solid #ffd481;border-radius:12px;padding:3px 6px}
-}
-@media(max-height:690px) and (max-aspect-ratio:9/10){
- .academy-court :is(.court-shop,.court-house){top:87%;left:34%;width:10.3dvh}
- .academy-court .court-house{left:66%}
 }
 .coin-reward{display:flex;position:fixed;z-index:2147483600;pointer-events:none;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:8px 17px;white-space:nowrap;border-radius:25px;color:#ffdf85;background:#14203b;border:2px solid #ffdc85;box-shadow:0 2px 14px #0005;font:800 15px system-ui;align-items:center;gap:6px}
 .coin-reward:before{content:'★';color:#ffd356}

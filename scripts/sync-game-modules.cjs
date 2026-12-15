@@ -68,7 +68,7 @@ const courtArt={};
 for(const [key,file] of Object.entries({
   court:'courtyard',courtPortrait:'courtyard-portrait',
   suncrest:'suncrest',moon:'neon-moon',
-  village:'village',market:'market',cottage:'cottage',
+  village:'village',market:'market',cottage:'cottage',travel:'court-travel',
   gravity:'gravity-workshop',gate:'flight-gate',hangar:'flight-hangar',hangarPortrait:'flight-hangar-portrait',
   workshop:'workshop-court',workshopPortrait:'workshop-portrait'
 })){

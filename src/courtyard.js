@@ -35,14 +35,13 @@ function mountAcademyCourt(home) {
     globe: '<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M3 8h18M3 16h18"/>',
     leaf: '<path d="M5 18C0 5 16 7 21 2c1 14-5 20-16 16Zm-3 4 13-12"/>',
     cell: '<circle cx="12" cy="12" r="10"/><circle cx="10" cy="10" r="4"/><path d="m16 16 1-2m-8 3h2m6-9v1"/>',
-    map: '<path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/>',
     settings: '<circle cx="12" cy="12" r="3.3"/><path d="M10 2h4l.6 2.7 2 .9 2.4-1.3 2.2 3-1.9 2 .6 2.2 2.4 1.3-1.1 3.7-2.7-.1-1.4 1.7.3 2.6-3.5 1.4-1.5-2.1h-2l-1.8 2-3.3-1.8.5-2.6-1.3-1.8-2.6-.2-.8-3.7 2.5-1.1.7-2-1.6-2.2 2.5-2.8 2.4 1.5 2-.8z"/>',
-    arrow: '<path d="M3 12h18m-7-7 7 7-7 7"/>',
     star: '<path fill="currentColor" stroke="none" d="M12 0Q13 11 22 12 13 13 12 24 11 13 2 12 11 11 12 0"/>'
   };
   const icon = key => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+marks[key]+'</svg>';
   const court = document.createElement('section');
   court.className = 'academy-court';
+  court.style.setProperty('--travel-art','url("'+ACADEMY_PAINT.travel+'")');
   court.setAttribute('aria-label','Explore Panther Academy');
   court.innerHTML = `
     <div class="court-view" tabindex="0" aria-label="Walk with the arrow keys or WASD. Select a destination to enter.">
@@ -54,32 +53,37 @@ function mountAcademyCourt(home) {
         <div class="court-actor" aria-hidden="true"></div>
         <button type="button" class="court-secret" aria-label="Investigate the magical light">${icon('star')}</button>
         <div class="court-doors"></div>
-        <button class="court-shop" type="button" aria-label="Store">${AcademyStore.building(false)}<span>Store</span></button>
-        <button class="court-house" type="button" aria-label="My House">${AcademyStore.building(true)}<span>My House</span></button>
       </div>
     </div>
     <div class="court-hud">
       <button type="button" class="court-profile" aria-label="Customize hero">
-        <span class="court-face"></span><span><strong></strong><small></small><span class="court-coins">${AcademyStore.coin}<b data-coin-total></b></span><span class="court-energy" aria-hidden="true"><i></i></span></span>
+        <span class="court-face"></span>
+        <span class="court-stats"><strong></strong><span class="court-energy" aria-hidden="true"><i></i></span></span>
+        <span class="court-totals">
+          <span class="court-coins">${AcademyStore.coin}<b data-coin-total></b></span>
+          <span class="court-seals">${icon('paw')}<small></small></span>
+        </span>
       </button>
-      <h1 class="court-name"></h1>
+      <h1 class="court-name"><span></span></h1>
       <div class="court-tools">
         <button type="button" class="court-round" aria-label="My learning" title="My learning">${icon('book')}</button>
         <button type="button" class="court-round" aria-label="Settings" title="Settings">${icon('settings')}</button>
       </div>
-      <button type="button" class="court-travel" aria-haspopup="dialog">
-        <span class="court-compass" aria-hidden="true">
-          <svg viewBox="-40 -40 80 80">
-            <circle r="33" fill="#132b42" stroke="#ffd786" stroke-width="2"/>
-            <circle r="28" fill="none" stroke="#dfb678" stroke-dasharray="1 3"/>
-            <path d="M0-21 4-5 16-16 6-3 38 0 6 3 16 16 3 5 0 37-3 5-16 16-6 3-38 0-6-3-16-16-4-5Z" fill="#e7b668"/>
-            <text y="-21" text-anchor="middle" fill="#fff2c3" font-size="12" font-weight="bold">N</text>
-            <g class="court-needle" transform="rotate(25)"><path d="M0-26 5 0H-5Z" fill="#ff7760"/><path d="M0 26 5 0H-5Z" fill="#fff1c3"/></g>
-            <circle r="4" fill="#ffdd8c" stroke="#704524"/>
-          </svg>
-        </span>Quick travel
-      </button>
-      <button type="button" class="court-wing"></button>
+      <nav class="court-dock" aria-label="Academy destinations">
+        <button type="button" class="court-travel" aria-haspopup="dialog">
+          <i class="court-compass" aria-hidden="true"></i><span>Quick travel</span>
+        </button>
+        <button type="button" class="court-shop" aria-haspopup="dialog">
+          ${AcademyStore.building(false)}<span>Store</span>
+        </button>
+        <button type="button" class="court-rocket" aria-label="Launch Suncrest to Neon Moon" aria-haspopup="dialog">
+          <i aria-hidden="true"><img alt="" src="${ACADEMY_PAINT.suncrest}"></i><span>Neon Moon</span>
+        </button>
+        <button type="button" class="court-house" aria-haspopup="dialog">
+          ${AcademyStore.building(true)}<span>My House</span>
+        </button>
+        <button type="button" class="court-wing"><i aria-hidden="true"></i><span></span></button>
+      </nav>
       <div class="court-message" role="status"></div>
     </div>`;
   home.prepend(court);
@@ -95,7 +99,7 @@ function mountAcademyCourt(home) {
   const message = find('.court-message');
   let model, effects;
   const portraitButton = find('.court-profile');
-  const needle = find('.court-needle');
+  const compass = find('.court-compass');
   let field = false;
   let plan, trails, position;
   let awake = false;
@@ -123,8 +127,8 @@ function mountAcademyCourt(home) {
     find('.court-face').innerHTML = '<svg viewBox="72 43 174 174" aria-hidden="true">'+renderGameHero(avatarLook,{idPrefix:'court-portrait',pose:'idle'})+'</svg>';
     find('.court-profile strong').textContent = heroName;
     refreshEnergy();
-    const count = questProgress+' / '+LANDS.length+' seals';
-    portraitButton.setAttribute('aria-label','Customize '+heroName+', '+count+', '+purse.coins+' coins');
+    const count = questProgress+' / '+LANDS.length;
+    portraitButton.setAttribute('aria-label','Customize '+heroName+', '+count+' seals, '+purse.coins+' coins');
     if (find('.court-profile small').textContent !== count) find('.court-profile small').textContent = count;
   }
   new MutationObserver(()=>{if(awake) refreshHero();}).observe(byId('avatar-preview'),{childList:true});
@@ -200,15 +204,13 @@ function mountAcademyCourt(home) {
   },true);
 
   const moonTrip = {};
-  const rocket = document.createElement('button');
-  rocket.type = 'button';
-  rocket.className = 'court-rocket';
-  rocket.setAttribute('aria-label','Launch Suncrest to Neon Moon');
-  rocket.innerHTML = '<i></i><img alt="" src="'+ACADEMY_PAINT.suncrest+'"><span>Neon Moon</span>';
-  world.append(rocket);
+  const rocket = find('.court-rocket');
   rocket.onclick = () => {
     if (pending===moonTrip) launch(moonTrip);
-    else walk(portrait.matches?[69,58]:[61,72],moonTrip);
+    // Approach the centre berth via the stairs, or the near edge of the
+    // plaza in paintings where the path ends at the water.
+    else walk(!field && !portrait.matches ? [50,85] :
+      [plan.centre[0],plan.centre[1]+plan.radius[1]],moonTrip);
   };
   function launch(room) {
     if (room===moonTrip) {
@@ -308,8 +310,9 @@ function mountAcademyCourt(home) {
     message.textContent = '';
     world.querySelector('.court-prints')?.remove();
     court.classList.toggle('workshops',field);
-    find('h1').textContent = field ? 'Field Workshops' : 'Panther Academy';
-    wing.innerHTML = field ? icon('arrow')+' Courtyard' : icon('map')+' Field workshops '+icon('arrow');
+    find('.court-name span').textContent = field ? 'Field Workshops' : 'Panther Academy';
+    wing.querySelector('span').textContent = field ? 'Courtyard' : 'Workshops';
+    wing.setAttribute('aria-label',field ? 'Return to courtyard' : 'Field workshops');
     place(secret,plan.secret);
     buildings.replaceChildren();
     doors.replaceChildren();
@@ -518,7 +521,8 @@ function mountAcademyCourt(home) {
     const moved=trails.distance(position,before)>.0001;
     if (moved) {
       const vx=(position[0]-before[0])*width,vy=(position[1]-before[1])*height;
-      needle.setAttribute('transform','rotate('+Math.atan2(vx,-vy)*180/Math.PI+')');
+      // The painted needle starts 40 degrees east of north.
+      compass.style.setProperty('--bearing',(Math.atan2(vx,-vy)*180/Math.PI-40)+'deg');
       if (Math.abs(vx)>Math.abs(vy)*.1) actor.classList.toggle('west',vx<0);
     }
     actor.classList.toggle('walking',!!path.length || (held.size>0 && moved));
