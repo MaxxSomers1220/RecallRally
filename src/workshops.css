@@ -334,21 +334,30 @@ dialog.rally-workshop.ocean-open[open]{position:fixed;inset:0;width:100%;max-wid
 }
 
 dialog.sun-deck[open]{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;border:0;border-radius:0;margin:0;padding:0;background:#060b1e;color:#f9f8ff;text-align:center;font:600 15px system-ui;isolation:isolate;--roof:max(9px,env(safe-area-inset-top))}
-.sun-deck canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
-.sun-deck canvas:active{cursor:grabbing}
-.sun-deck :is(header,aside,footer,section){position:absolute;left:50%;transform:translateX(-50%);box-sizing:border-box}
-.sun-deck header,.sun-deck footer div{display:flex;gap:8px;justify-content:center;align-items:center}
-.sun-deck header{top:0;width:100%;padding:var(--roof) 6px 8px;background:linear-gradient(#303e60,#080e22);border-bottom:3px solid #51648c}
-.sun-deck button,.sun-deck select{border:1px solid #799abb;background:linear-gradient(#253860,#10172d);color:#e7fbff;min-height:43px;min-width:42px;border-radius:9px;padding:5px 14px;margin:0;font:700 14px system-ui;cursor:pointer;box-shadow:inset 0 -3px #080d22}
-.sun-deck select{background:#08162d;color:#adfaff;text-align:center;max-width:44vw}
+.sun-deck>canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.sun-deck>canvas:active{cursor:grabbing}
+.sun-deck :is(header,footer,section){position:absolute;left:50%;transform:translateX(-50%);box-sizing:border-box}
+.sun-deck footer div{display:flex;gap:8px;justify-content:center;align-items:center}
+.sun-deck [hidden]{display:none!important}
+.sun-deck header{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:8px;top:0;width:100%;padding:var(--roof) max(12px,env(safe-area-inset-left)) 8px;background:linear-gradient(#263758,#080e22);border-bottom:2px solid #51648c}
+.sun-deck button,.sun-deck select{border:1px solid #799abb;background:linear-gradient(#253860,#10172d);color:#e7fbff;min-height:44px;min-width:44px;border-radius:9px;padding:5px 14px;margin:0;font:700 14px system-ui;cursor:pointer;box-shadow:inset 0 -3px #080d22}
+.sun-deck select{background:#08162d;color:#adfaff;text-align:center;justify-self:center;width:min(100%,340px);font-size:16px}
 .sun-deck button:hover,.sun-deck button:focus-visible{border-color:#ffdf72;color:#ffe19c}
 .sun-deck button:disabled{opacity:.48}
-.sun-deck aside{top:calc(var(--roof) + 53px);padding:8px 19px;background:#0b142be8;border:1px solid #617695;border-radius:0 0 16px 16px;white-space:nowrap;font:bold 13px monospace;color:#80edff;letter-spacing:2px}
-.sun-deck aside span{margin-left:14px;color:#ffda80;letter-spacing:0}
+.sun-deck aside{display:grid;gap:3px;min-width:158px;white-space:nowrap;text-align:right;font:700 14px system-ui}
+.sun-deck aside span{color:#ffda80}
+.sun-deck aside small{font:600 13px system-ui;color:#adfff5}
+.sun-deck nav{position:absolute;top:100%;left:50%;transform:translateX(-50%);display:flex;width:min(calc(var(--count)*112px),76%);justify-content:center;background:linear-gradient(#0a142af7,#071029cf);border:1px solid #587299;border-radius:0 0 20px 20px;box-shadow:0 5px 25px #00071977}
+.sun-deck nav:before{content:"";position:absolute;inset:25px calc(50% / var(--count)) auto;height:2px;background:linear-gradient(to right,#4ffff5 var(--path),#445c84 var(--path))}
+.sun-deck nav button{flex:1;min-width:0;display:grid;justify-items:center;gap:4px;position:relative;padding:8px 0;border:none;background:none;box-shadow:none;color:#bdd2ea;font:600 13px system-ui}
+.sun-deck nav canvas{display:block;width:34px;height:34px;border-radius:50%;background:#0a142b;box-shadow:0 0 0 1px #4b6288}
+.sun-deck nav [aria-current]{color:#9afffa}
+.sun-deck nav [aria-current] canvas{box-shadow:0 0 0 2px #64fff4,0 0 15px #00e7ff9c}
+.sun-deck nav button:hover canvas,.sun-deck nav button:focus-visible canvas{outline:2px solid #ffcf69}
 .sun-deck footer{bottom:0;width:min(650px,66vw);background:linear-gradient(150deg,#243053,#090f23 40%,#141c32);border:3px solid #52698f;box-shadow:0 -4px 12px #0a0b20,inset 0 2px #a9c8ed;border-radius:25px 25px 0 0;padding:14px 19px max(12px,env(safe-area-inset-bottom))}
 .sun-deck footer b,.sun-deck section small{color:#84f4ff;font:bold 15px monospace}
 .sun-deck footer p{font:500 15px/1.35 system-ui;color:#e5edff;margin:6px auto 12px}
-.sun-deck [data-next]{background:linear-gradient(#af336e,#701449);border-color:#ff91ca}
+.sun-deck [data-next]{background:linear-gradient(#ba366d,#751144);border-color:#ffa4cd;color:#fff9d2}
 .sun-deck [data-check]{color:#ffd066;border-color:#fbc376}
 .sun-deck section{top:50%;transform:translate(-50%,-50%);width:min(430px,92%);max-height:91%;overflow:auto;background:#0b1530;border:2px solid #69ecff;border-radius:18px;box-shadow:0 0 0 200vmax #00091dc9;padding:22px}
 .sun-deck section h3{margin:18px 0;color:white;font:bold 19px/1.3 system-ui}
@@ -359,15 +368,25 @@ dialog.sun-deck[open]{position:fixed;inset:0;width:100%;height:100dvh;max-width:
 @media(max-width:740px){
  .sun-deck footer{width:98%;padding:12px 8px max(11px,env(safe-area-inset-bottom))}
  .sun-deck button,.sun-deck select{font-size:13px;padding-inline:8px}
- .sun-deck aside{font-size:12px;letter-spacing:1px}
+ .sun-deck header{grid-template-columns:auto 1fr auto;gap:5px;padding-inline:7px}
+ .sun-deck [data-chart]{grid-area:1/3}
+ .sun-deck select{grid-area:1/2}
+ .sun-deck aside{grid-column:1/-1;display:flex;gap:18px;justify-content:center}
+ .sun-deck aside span,.sun-deck aside small{font-size:12px}
+ .sun-deck nav{width:95%}
+ .sun-deck nav button{font-size:clamp(10px,3vw,13px);padding-inline:0}
  .sun-deck footer b{font-size:13px}
 }
 @media(max-height:510px){
  .sun-deck footer{width:93%;padding:5px 12px;display:grid;grid-template-columns:1fr auto;column-gap:6px;text-align:left}
- .sun-deck footer div{grid-column:2;grid-row:1/3}
+ .sun-deck footer div,.sun-deck [data-resume]{grid-column:2;grid-row:1/3}
  .sun-deck footer p,.sun-deck footer b{font-size:11px;margin:1px}
  .sun-deck button,.sun-deck select{min-height:36px;padding-inline:7px;font-size:12px}
- .sun-deck aside{top:calc(var(--roof) + 46px);padding:4px 10px}
+ .sun-deck nav button{font-size:0;padding:5px 0;min-height:39px;gap:0}
+ .sun-deck nav canvas{width:28px;height:28px}
+ .sun-deck nav:before{top:19px}
+ .sun-deck header{padding-block:4px}
+ .sun-deck aside{font-size:12px}
 }
 .sun-deck header{max-width:none}
 .sun-deck section{z-index:2}
@@ -380,4 +399,16 @@ dialog.sun-deck[open]{position:fixed;inset:0;width:100%;height:100dvh;max-width:
 }
 @media(max-width:340px){
  .sky-open .atlas .sky-views{top:calc(118px + env(safe-area-inset-top))}
+}
+.sun-deck button[data-model]{position:absolute;transform:translateX(-50%);background:none;box-shadow:none;border:0;padding:0;color:#b0f9ff;font:700 13px system-ui}
+.sun-deck [data-model] span{display:inline-block;border:1px solid #84ddee;border-radius:12px;padding:6px 10px;background:#041531e8}
+.sun-deck button[data-recover]{position:absolute;left:75%;transform:translate(-50%,-50%);background:none;box-shadow:none;border:0;padding:0;color:#fff2bf;font:700 13px system-ui;min-width:0;width:min(140px,32vw)}
+.sun-deck [data-recover] svg{display:block;width:100%;height:clamp(52px,10vh,96px);filter:drop-shadow(0 0 8px #ffbb4a7a)}
+.sun-deck [data-recover] span{display:inline-block;max-width:100%;padding:7px 10px;border:1px solid #ffce69;border-radius:12px;background:#291c11f5;box-shadow:0 3px 12px #060d21a8}
+.sun-deck [data-recover]:disabled{opacity:1;color:#aeffde;cursor:default}
+.sun-deck [data-recover]:disabled span{border-color:#6ceacb;background:#092639ed}
+.sun-deck [data-recover]:disabled svg{opacity:0}
+@media(max-width:480px),(max-height:510px){
+ .sun-deck button[data-recover],.sun-deck button[data-model]{font-size:12px}
+ .sun-deck [data-recover] span,.sun-deck [data-model] span{padding:5px 6px}
 }

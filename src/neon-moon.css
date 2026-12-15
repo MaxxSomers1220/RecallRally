@@ -66,6 +66,7 @@ dialog.luna::backdrop{background:transparent}
 .luna .luna-flight-guide,.luna .luna-flight-door{position:absolute;background:linear-gradient(#4145ad,#532578);border-color:#ffdb8b;color:#ffeeb2;white-space:nowrap}
 .luna .luna-flight-guide{top:var(--top);left:50%;transform:translateX(-50%)}
 .luna .luna-flight-door{transform:translate(-50%,-50%);padding:0 12px;font-size:13px}
+.luna .luna-flight-door.ready{color:#152042;background:linear-gradient(#fff7bf,#ffbd59);border:2px solid #fff4cf;box-shadow:0 3px 0 #9e4c42,0 0 18px #ffbf5680;font-weight:900;font-size:16px;min-width:86px}
 @media(max-width:480px){
  .luna .luna-flight-guide{font-size:12px;padding:0 7px}
  .luna .luna-counter{gap:4px;padding:0 6px;font-size:12px}
@@ -78,3 +79,16 @@ dialog.luna::backdrop{background:transparent}
  .luna .luna-flight-guide{font-size:11px;padding:0 5px}
 }
 @media(max-height:620px) and (orientation:landscape){.luna .luna-flight-guide{left:auto;right:calc(var(--edge) + 165px);transform:none}}
+.luna[data-hangar]>:not(canvas,.luna-briefing){display:none!important}
+.luna[data-hangar] canvas{cursor:default}
+.luna .luna-briefing{position:absolute;bottom:var(--bottom);left:50%;transform:translateX(-50%);width:min(660px,94%);box-sizing:border-box;padding:18px 24px;border-radius:18px;border:2px solid #71ecff;background:linear-gradient(125deg,#252253,#0a102c);box-shadow:0 0 30px #0a0927;color:white}
+.luna-briefing strong{font:bold 14px monospace;letter-spacing:1px;color:#75ffff}
+.luna-briefing p{margin:8px 0 16px;font:600 17px/1.4 system-ui;color:#fff}
+.luna-briefing div{display:flex;justify-content:space-between;gap:6px}
+.luna .luna-briefing [data-board]{background:linear-gradient(#ffdc83,#ffad58);color:#1d1641;border-color:#ffeab8}
+@media(max-width:550px),(max-height:520px){
+ .luna .luna-briefing{padding:10px 12px}
+ .luna-briefing p{font-size:14px;margin:5px 0 9px}
+ .luna-briefing strong{font-size:12px}
+ .luna .luna-briefing button{padding:0 9px;font-size:13px}
+}

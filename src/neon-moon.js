@@ -5,7 +5,9 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     {x:740, name:'Comms Tower', mission:'Reconnect the base to Panther Academy.', restored:'Academy signal restored.', color:'#ff65c7'},
     {x:1310, name:'Habitat Hub', mission:'Bring the crew quarters online.', restored:'Crew quarters online.', color:'#ffda62'}
   ];
-  const flightBaseX=1640, deckEnd=1790;
+  const flightBaseX=1700, deckEnd=1870;
+  const doorstep=flightBaseX-112;
+  let doorOpen=0;
   const academy = berth.closest('.academy-court');
   const ship = berth.querySelector('img');
   const base = new Image();
@@ -15,6 +17,12 @@ function visitNeonMoon(berth, reduced, resetCourt) {
   dialog.setAttribute('aria-label','Neon Moon • Suncrest flight');
   dialog.innerHTML = `
     <canvas aria-label="Moon base. Tap a power star, or move with the arrow keys and jump with Space. Visit the Flight Base at the far end of the deck."></canvas>
+    <section class="luna-briefing" aria-label="Flight briefing" hidden>
+      <strong>PIP · NEON MOON TECHNICIAN</strong>
+      <p>Pilot! Moon Base needs those old satellites back for parts. Follow a spacecraft in the Kestrel, then tap our retired satellite at the last stop.</p>
+      <div><button type="button" data-leave-hangar>Back outside</button>
+      <button type="button" data-board>Board Kestrel ›</button></div>
+    </section>
     <button class="luna-exit" type="button">‹ Academy</button>
     <button class="luna-skip" type="button">Skip flight ›</button>
     <button type="button" class="luna-flight-guide" hidden>Flight Base ›</button>
@@ -254,6 +262,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     }
   }
   function tower(px,station,index){
+    if(px<-45||px>W+45)return;
     const {lit,color,name}=station;
     const py=ground-8;
     ctx.save();ctx.translate(px,py);
@@ -267,6 +276,10 @@ function visitNeonMoon(berth, reduced, resetCourt) {
       box(-2,-181,4,110,color);
       glow(0,-76,77,color+'9e');
     }
+    if(px<30||px>W-30){
+      ctx.restore();
+      return;
+    }
     const dy=-185+(reduced?0:7*Math.sin(t*2.8+index));
     ctx.strokeStyle=color;ctx.lineWidth=2;
     ctx.beginPath();ctx.arc(0,dy,41,0,tau);ctx.stroke();
@@ -278,34 +291,91 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     ctx.font='700 '+Math.max(18,12*W/canvas.clientWidth)+'px system-ui';
     ctx.textAlign='center';ctx.textBaseline='middle';
     const labelWidth=ctx.measureText(name).width+24;
+    ctx.translate(clamp(px,labelWidth/2+5,W-labelWidth/2-5)-px,0);
     box(-labelWidth/2,dy-112,labelWidth,32,'#101637ee');
     box(-labelWidth/2,dy-81,labelWidth,2,color);
     ctx.fillStyle='#fff9e1';ctx.fillText(name,0,dy-96);
     ctx.restore();
   }
-  function drawFlightBase(px,ready){
-    const color=ready?'#ffe59a':'#77e8fb';
-    ctx.save();ctx.translate(px,ground);
-    oval(0,1,132,10,'#0d1030');
-    path([[-127,-95],[-93,-151],[74,-151],[125,-110],[125,0],[-127,0]],'#343c68',0,true);
-    path([[-127,-95],[-93,-151],[74,-151],[125,-110]],'#a2c9ef',5);
-    box(-127,-99,252,8,'#131936');
-    box(-127,-91,252,3,'#77e8fb');
-    for(const sx of [-91,65]){
-      box(sx,-77,26,45,'#151d43');
-      box(sx+3,-73,20,16,'#73def0');
-      box(sx+3,-52,20,16,'#428eaf');
+  function drawFlightBase(px,dt){
+    const ready=atFlightBase();
+    const goal=ready?1:0;
+    doorOpen=reduced?goal:doorOpen+clamp(goal-doorOpen,-dt*2.5,dt*2.5);
+    if(px<-220||px>W+220)return;
+    ctx.save();
+    ctx.translate(px,ground);
+    const ink='#0d153a',ice='#8cfcff',gold='#ffe797';
+    const shell=gradient(-235,0,['#f2edff','#a6bce0','#59679f','#303965']);
+    const glass=gradient(-271,-224,['#161c4b','#287ab3','#7dffff']);
+    const metal=gradient(-145,0,['#899ec6','#4b527e','#182448']);
+    oval(0,2,211,13,'#080c29bb');
+
+    // Glazed observation deck and twin radio masts.
+    for(const side of [-1,1]){
+      ctx.save();ctx.scale(side,1);
+      const mast=side===1?331:306;
+      box(106,-mast,4,mast-201,'#adbce6');
+      box(102,-280,12,78,'#465181');
+      glow(108,-mast,16,'#ff427c');
+      oval(108,-mast,4,4,'#fff6cc');
+      ctx.restore();
     }
-    box(-53,-87,106,87,'#111936');
-    box(-44,-79,88,79,'#27365c');
-    box(-41,-76,39,75,'#435481');
-    box(2,-76,39,75,'#435481');
-    box(-44,-6,88,6,color);
-    box(-63,-76,5,61,color);box(58,-76,5,61,color);
-    box(-109,-189,218,35,'#101934');
-    box(-109,-156,218,2,'#a2c9ef');
-    ctx.fillStyle='#fff4cd';ctx.font='900 23px system-ui';ctx.textAlign='center';
-    ctx.fillText('FLIGHT BASE',0,-163);
+    const canopy=[[-126,-224],[-141,-257],[-99,-277],[99,-277],[141,-257],[126,-224]];
+    path(canopy,glass,0,true);
+    path(canopy,ink,6);
+    for(let i=-3;i<=3;i++)path([[i*37,-263],[i*33,-224]],ink,5);
+    path([[-146,-255],[-101,-278],[101,-278],[146,-255]],'#c9dafa',9);
+    path([[-143,-252],[-100,-273],[100,-273],[143,-252]],ice,3);
+    box(-131,-231,262,12,ink);
+    box(-129,-230,258,3,'#ff93dd');
+
+    // Recessed airlock with illuminated ribs and a sliding shutter on each side.
+    const facade=[[-203,0],[-203,-128],[-136,-221],[136,-221],[203,-128],[203,0]];
+    path(facade,shell,0,true);
+    path(facade,ink,7);
+    const arch=[[-104,0],[-104,-112],[-75,-151],[75,-151],[104,-112],[104,0]];
+    path(arch,ink,0,true);
+    ctx.save();
+    ctx.clip();
+    for(let i=0;i<4;i++){
+      ctx.save();
+      ctx.translate(0,-55*i*.19);
+      ctx.scale(1-i*.19,1-i*.19);
+      path(arch,i%2?'#514a94':'#21729b',8);
+      path(arch,ice,2);
+      ctx.restore();
+    }
+    path([[-99,0],[-29,-37],[29,-37],[99,0]],'#6260a3',0,true);
+    for(const side of [-1,1]){
+      ctx.save();ctx.scale(side,1);
+      path([[24,-36],[78,0]],gold,4);
+      ctx.translate(103*ease(doorOpen),0);
+      box(0,-152,106,152,metal);
+      for(let i=1;i<=6;i++)box(6,-i*21,99,3,'#23315a');
+      box(0,-150,4,150,ice);
+      ctx.restore();
+    }
+    ctx.restore();
+    path(arch,ink,13);
+    path(arch,ready?gold:ice,4);
+    for(const side of [-1,1]){
+      ctx.save();ctx.scale(side,1);
+      path([[123,-8],[123,-113],[152,-155],[189,-109],[189,-8]],metal,0,true);
+      box(134,-108,44,39,ink);
+      for(let i=0;i<3;i++)box(138+i*13,-103,10,29,ice);
+      for(let i=0;i<4;i++)box(139,-53+i*8,34,4,ink);
+      path([[139,-201],[191,-129]],'#fa528c',9);
+      path([[144,-201],[196,-129]],'#fff0c9',3);
+      box(110,-9,91,9,ink);
+      for(let i=0;i<3;i++)box(119+i*28,-7,15,4,gold);
+      ctx.restore();
+    }
+    box(-124,-211,248,49,ink);
+    ctx.textAlign='center';
+    ctx.font='900 30px system-ui';
+    ctx.fillStyle='#fff6ce';
+    ctx.fillText('FLIGHT BASE',0,-176);
+    box(-120,-165,240,3,'#ff84cc');
     ctx.restore();
   }
   function astronaut(px){
@@ -352,13 +422,14 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     }
   }
   function jump(){queued=.16;}
-  const atFlightBase=()=>Math.abs(x-flightBaseX)<=56;
+  const atFlightBase=()=>Math.abs(x-flightBaseX)<=135&&y===0;
   function approachFlightBase(){
     if(atFlightBase()){
       flightDoor.focus({preventScroll:true});
       return;
     }
-    target=flightBaseX;
+    if(!missionPanel.hidden)showMissions(false);
+    target=doorstep;
     assist=false;
     message.textContent='Heading to the Flight Base.';
   }
@@ -367,13 +438,14 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     flightDoor.hidden=px<60||px>canvas.clientWidth-60;
     if(flightDoor.hidden)return;
     flightDoor.style.left=px+'px';
-    flightDoor.style.top=(ground-42)*canvas.clientHeight/H+'px';
+    flightDoor.style.top=(ground-70)*canvas.clientHeight/H+'px';
     const ready=atFlightBase();
     const label=ready?'Enter Flight Base':'Walk to Flight Base';
     if(flightDoor.getAttribute('aria-label')===label)return;
     flightDoor.setAttribute('aria-label',label);
-    flightDoor.textContent=ready?'Enter':'Approach';
-    if(ready&&target===flightBaseX){
+    flightDoor.textContent=ready?'Enter ›':'Approach';
+    flightDoor.classList.toggle('ready',ready);
+    if(ready&&(target===doorstep||target===null)){
       message.textContent='Flight Base. Enter to choose a space flight.';
       if(document.activeElement===flightGuide)flightDoor.focus({preventScroll:true});
     }
@@ -411,7 +483,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     oval(pad,ground,shipHeight*.34,shipHeight*.042,'#131838','#98fcff',3);
     rocket(pad,ground,shipHeight,0);
     for(const [i,s] of stations.entries())tower(screenX+s.x,s,i);
-    drawFlightBase(screenX+flightBaseX,atFlightBase());
+    drawFlightBase(screenX+flightBaseX,dt);
     astronaut(screenX+x);
     placeFlightDoor();
     const nearest=stations.filter(s=>!s.lit).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
@@ -437,13 +509,113 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     ctx.globalAlpha=1;
     if(t<.45&&!reduced)box(0,0,W,H,'rgba(210,248,255,'+(1-t/.45)+')');
   }
+  const briefing=find('.luna-briefing');
+  const board=find('[data-board]');
+  let inside=false,entryTime=0,boardingTime=null;
+  function showHangar(show){
+    inside=show;
+    dialog.toggleAttribute('data-hangar',show);
+    briefing.hidden=!show;
+    releaseAll();
+    if(show){
+      entryTime=0;boardingTime=null;
+      board.disabled=false;
+      face=1;
+      board.focus({preventScroll:true});
+      chord([330,494,659]);
+    }else{
+      stride=0;
+      flightDoor.focus({preventScroll:true});
+    }
+  }
+  function drawHangar(dt){
+    entryTime+=dt;
+    const entered=reduced?1:ease(clamp(entryTime/1.1,0,1));
+    if(boardingTime!==null)boardingTime+=dt;
+    const boarding=boardingTime===null?0:reduced?1:clamp(boardingTime/2.4,0,1);
+    const climb=ease(Math.min(1,boarding*1.7));
+    const launch=ease(clamp((boarding-.62)/.38,0,1));
+    const floor=(briefing.offsetTop-17)*H/canvas.clientHeight;
+    const unit=Math.min(W/980,Math.max(1,floor)/520);
+    box(0,0,W,H,gradient(0,H,['#070e2a','#383472','#091738']));
+    if(base.naturalWidth){
+      const aspect=base.naturalWidth/base.naturalHeight;
+      const width=Math.max(W,floor*aspect);
+      // Keep Earth round and in view when the tablet rotates.
+      ctx.drawImage(base,(W-width)*.23,(floor-width/aspect)*.3,width,width/aspect);
+    }
+    box(0,0,W,floor,'#15154240');
+    box(0,floor*.82,W,H,gradient(floor*.82,H,['#6255a5','#151943','#080e27']));
+    for(let i=-8;i<=8;i++){
+      path([[W/2+i*W/19,floor*.82],[W/2+i*W/5,H]],'#7e9dcb',2);
+    }
+    for(const side of [-1,1]){
+      ctx.save();ctx.translate(W/2,0);ctx.scale(side,1);
+      const arch=[[W*.29,-10],[W*.44,floor*.27],[W*.44,floor*.82]];
+      for(const [color,width] of [['#090f27',100],['#505681',66],['#152047',55],['#67ffff',6]])
+        path(arch,color,width*unit);
+      path([[W*.24,floor*.82],[W*.44,H]],'#ff84df',5*unit);
+      ctx.restore();
+    }
+    ctx.save();ctx.translate(W/2,floor);ctx.scale(unit,unit);
+    oval(75,-22,326,51,'#101538','#78e7ff',4);
+    oval(75,-22,288,39,'#272961','#c06dca',3);
+    const hover=reduced?0:Math.sin(entryTime*2.2);
+    const shipX=98+launch*W/unit,shipY=-246+hover*4-launch*345;
+    ctx.save();
+    ctx.globalAlpha=1-launch;
+    oval(shipX-29,-22,209+hover*5,24,'#080d2dad');
+    ctx.translate(shipX-68,-19);ctx.scale(1,.16);
+    glow(-40,0,92,'#5894ff77');glow(49,0,103,'#36f4ff7a');
+    ctx.restore();
+    const [seatX,seatY]=drawKestrel(ctx,shipX,shipY,206,.7,-.28+.19*launch,
+      Math.sqrt(launch),climb===1?portrait:null);
+    // Pip's magnetic repair arm and work light.
+    ctx.save();ctx.translate(375,-100);
+    path([[-22,8],[-61,-4],[-64,-38]],'#1a2546',18);
+    path([[-78,-54],[-65,-38],[-51,-55]],'#ffd763',9);
+    path([[-22,8],[-61,-4],[-64,-38]],'#93a7cd',9);
+    oval(-61,-4,9,9,'#ffbf53','#141d3e',3);
+    box(-23,4,46,46,'#fa9e30');
+    box(-17,15,34,9,'#253467');
+    oval(0,58,21,21,'#15132d','#7882af',5);
+    oval(0,-24,46,37,'#ffb840','#191a43',5);
+    oval(0,-21,37,22,'#141d3e');
+    for(const side of [-1,1])oval(side*13,-22,5,9,'#91ffff');
+    box(-4,-78,8,21,'#f8be62');glow(0,-78,20,'#ff5980');
+    oval(0,-78,7,7,'#fff0aa');ctx.restore();
+    if(climb<1){
+      const heroX=-W/(2*unit)*(1-entered)-315*entered+(seatX+315)*climb;
+      // Aim the hero's helmet at the seat as the suit shrinks into the distance.
+      const heroY=-22*(1-climb)+(seatY+53)*climb-55*Math.sin(climb*Math.PI);
+      stride=entered<1||climb>0?entryTime*13:0;
+      ctx.save();ctx.translate(heroX,heroY);
+      ctx.scale(1.22-.72*climb,1.22-.72*climb);
+      ctx.translate(0,-ground);astronaut(0);ctx.restore();
+    }
+    ctx.restore();
+    if(boarding===1){
+      showHangar(false);
+      openCockpit();
+    }
+  }
+  board.onclick=()=>{
+    entryTime=1.1;
+    boardingTime=0;
+    board.disabled=true;
+    note(95,1.6,.08,0,false,590);
+  };
+  find('[data-leave-hangar]').onclick=()=>showHangar(false);
   function tick(now){
     if(!dialog.open)return;
     const dt=last?Math.min(.05,(now-last)/1000):0;
     last=now;
     ctx.setTransform(scale,0,0,scale,0,0);
     ctx.clearRect(0,0,W,H);
-    if(landed){t+=dt;play(dt);}
+    if(inside){
+      drawHangar(dt);
+      if(!inside)return;
+    }else if(landed){t+=dt;play(dt);}
     else{
       flight+=dt;
       if(flight>=4.2){arrive();play(0);}else ascent();
@@ -459,6 +631,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
   const keys={ArrowRight:'right',d:'right',ArrowLeft:'left',a:'left',ArrowUp:'jump',w:'jump',' ':'jump'};
   dialog.onkeydown=e=>{
     e.stopPropagation();
+    if(inside)return;
     if(e.key===' '&&e.target.closest('.luna-counter,.luna-missions,.luna-flight-guide,.luna-flight-door'))return;
     const key=keys[e.key];
     if(landed&&key&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
@@ -474,6 +647,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
   }
   counter.onclick=()=>showMissions(missionPanel.hidden);
   dialog.oncancel=event=>{
+    if(inside){event.preventDefault();showHangar(false);return;}
     if(missionPanel.hidden)return;
     event.preventDefault();
     showMissions(false);
@@ -502,12 +676,16 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     };
   }
   canvas.onclick=e=>{
-    if(!landed||screenX===undefined)return;
+    if(inside||!landed||screenX===undefined)return;
     const px=e.clientX*W/canvas.clientWidth-screenX,py=e.clientY*H/canvas.clientHeight;
     const match=Math.abs(py-ground+185)<95 && (
       guide&&Math.abs(px+screenX-guide.px)<65 ? guide.star :
       stations.find(s=>!s.lit&&Math.abs(px-s.x)<65)
     );
+    if(!match&&Math.abs(px-flightBaseX)<200&&py>=ground-277&&py<=ground){
+      flightDoor.click();
+      return;
+    }
     assist=!!match;
     target=match?match.x:clamp(px,shipX,deckEnd);
     if(!match&&py<ground-40)jump();
@@ -518,7 +696,13 @@ function visitNeonMoon(berth, reduced, resetCourt) {
       approachFlightBase();
       return;
     }
+    if(!missionPanel.hidden)showMissions(false);
     target=null;
+    assist=false;
+    queued=0;
+    showHangar(true);
+  };
+  function openCockpit(){
     cancelAnimationFrame(frame);
     releaseAll();
     const atlas=openFieldWorkshop(flightDoor,'Space Flights',workshopRoutes,'routes');
@@ -550,4 +734,216 @@ function visitNeonMoon(berth, reduced, resetCourt) {
   syncAdventureMusic();
   if(reduced)arrive();
   frame=requestAnimationFrame(tick);
+}
+
+// The Kestrel uses the same model on the launch pad and under the chase camera.
+// Coordinates run across the wings, up from the keel, and forward to the nose.
+function drawKestrel(ctx,x,y,size,yaw,bank,thrust,pilot){
+  const ink='#0a1534',cyan='#76ffff',gold='#ffd067';
+  const cosYaw=Math.cos(yaw),sinYaw=Math.sin(yaw);
+  const cosRoll=Math.cos(bank),sinRoll=Math.sin(bank);
+  const pitch=.46,cosPitch=Math.cos(pitch),sinPitch=Math.sin(pitch);
+  function project(span,height,forward){
+    const across=span*cosRoll-height*sinRoll;
+    const up=span*sinRoll+height*cosRoll;
+    const depth=forward*cosYaw-across*sinYaw;
+    return [across*cosYaw+forward*sinYaw,-up*cosPitch-depth*sinPitch];
+  }
+  function gradient(a,b,...colors){
+    const fill=ctx.createLinearGradient(...a,...b);
+    colors.forEach((color,i)=>fill.addColorStop(i/(colors.length-1),color));
+    return fill;
+  }
+  function paint(shape,fill,edge=ink,width=2){
+    if(fill){ctx.fillStyle=fill;ctx.fill(shape);}
+    if(edge){ctx.strokeStyle=edge;ctx.lineWidth=width;ctx.stroke(shape);}
+  }
+  function panel(points,fill,edge=ink,width=2){
+    const shape=new Path2D();
+    for(const point of points)shape.lineTo(...point);
+    if(fill)shape.closePath();
+    paint(shape,fill,edge,width);
+  }
+  function oval(rx,ry,fill,edge,width){
+    const shape=new Path2D();
+    shape.ellipse(0,0,rx,ry,0,0,Math.PI*2);
+    paint(shape,fill,edge,width);
+  }
+  function light(point,radius,color){
+    const glow=ctx.createRadialGradient(...point,0,...point,radius);
+    glow.addColorStop(0,'white');glow.addColorStop(.17,color);glow.addColorStop(1,color+'00');
+    ctx.fillStyle=glow;ctx.fillRect(point[0]-radius,point[1]-radius,2*radius,2*radius);
+  }
+
+  ctx.save();
+  ctx.translate(x,y);ctx.scale(size/200,size/200);
+  ctx.lineJoin='round';ctx.lineCap='round';
+  const pearl=gradient([0,-86],[0,72],'#ffffff','#ccdeff','#7e96c7','#455077');
+  const rose=gradient([0,-65],[0,75],'#ff8398','#ff275f','#aa114d');
+  const steel=gradient([0,-50],[0,55],'#6277a4','#26385b','#0b1429');
+
+  // Position markings along the chord so they follow the sweep and bank.
+  function wing(side,upper){
+    const span=upper?220:178,lift=upper?99:-92;
+    const root=upper?10:-14,tip=upper?-66:-40;
+    function at(t,chord){
+      const leading=(upper?62:46)*(1-t)+tip*t;
+      const trailing=-91*(1-t)+(tip-36)*t;
+      return project(side*(40+(span-40)*t),root+(lift-root)*t,leading+(trailing-leading)*chord);
+    }
+    const outline=[at(0,0),at(1,0),at(1,1),at(.9,1),at(.72,.84),at(.32,.84),at(.25,1),at(0,1)];
+    // A bevel keeps a rim visible even when a wing turns edge-on.
+    panel(outline.map(([x,y])=>[x,y+5]),'#23365e',ink,4);
+    panel(outline,upper?pearl:'#91a8d8',ink,3);
+    panel([at(0,.3),at(.76,.47),at(.88,.97),at(.72,.84),at(.32,.84),at(0,.73)],steel);
+    panel([at(.09,.51),at(.58,.61),at(.77,.78),at(.56,.7)],cyan,null);
+    panel([at(.54,0),at(1,0),at(1,1),at(.9,1)],rose);
+    panel([at(.26,0),at(.36,0),at(.61,.84),at(.49,.84)],'#ee295b',null);
+    panel([at(.15,0),at(.33,.5),at(.33,.84)],null,'#546995',1.6);
+    panel([at(0,0),at(.99,0)],null,'#fff8f5',2);
+    light(at(.98,.26),13,upper?'#ff516f':cyan);
+  }
+
+  function fuselage(){
+    const nose=project(0,0,266);
+    for(const side of [-1,1]){
+      const flank=(span,height,z)=>project(side*span,height,z);
+      const spine=project(0,31,-40);
+      const cheek=flank(42,0,49);
+      const chine=flank(27,-6,117);
+      const rear=flank(40,0,-94);
+      panel([nose,chine,cheek,rear,flank(23,-26,-80),flank(13,-17,106)],steel);
+      panel([nose,flank(13,-17,106),flank(23,-26,-80),project(0,-30,-96)],'#20274b');
+      panel([nose,flank(18,18,125),flank(37,23,40),spine,project(0,18,-109),rear,cheek,chine],pearl);
+      panel([nose,flank(12,4,151),flank(37,12,46),flank(40,2,0),chine],rose,null);
+      panel([flank(4,6,207),flank(11,9,155),flank(26,12,99)],'#fff8c7',null);
+    }
+    panel([nose,project(-23,19,113),project(-28,28,0),project(0,31,-40),
+      project(28,28,0),project(23,19,113)],pearl,'#526796',1.5);
+    panel([nose,project(-8,10,169),project(0,14,140),project(8,10,169)],rose);
+    // A recessed tail vent between the twin drives.
+    panel([project(-30,11,-92),project(30,11,-92),project(17,-22,-98),
+      project(0,-29,-98),project(-17,-22,-98)],steel);
+    for(let y=-14;y<=0;y+=7){
+      panel([project(-14,y,-99),project(0,y-5,-99),project(14,y,-99)],null,y===-14?cyan:'#839cc5',2.5);
+    }
+    // Dorsal spine and the golden navigation star.
+    panel([project(-31,25,12),project(0,32,47),project(31,25,12),project(26,22,-91),
+      project(0,14,-111),project(-26,22,-91)],steel);
+    for(let z=-75;z<=-30;z+=15){
+      panel([project(-18,26,z),project(0,30,z-9),project(18,26,z)],null,ink,5);
+      panel([project(-18,27,z),project(0,31,z-9),project(18,27,z)],null,'#869dbe',2.5);
+    }
+    const star=[];
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4,r=i%2?7:18;
+      star.push(project(Math.sin(a)*r,31,-3+Math.cos(a)*r*1.4));
+    }
+    panel(star,gold);
+  }
+
+  const seat=project(0,37,67);
+  function canopy(){
+    const sweep=Math.abs(sinYaw);
+    const glass=gradient([0,-24],[0,23],'#adfaff','#08acd9','#124482','#070f2e');
+    ctx.save();ctx.translate(...seat);ctx.rotate(-bank-.08*sweep);
+    const cowl=new Path2D();
+    const back=-27-18*sweep,front=27+32*sweep;
+    cowl.moveTo(back,11);
+    cowl.bezierCurveTo(-26-16*sweep,-36,22-12*sweep,-38,front,11-6*sweep);
+    cowl.quadraticCurveTo(-8,27,back,11);
+    paint(cowl,glass,ink,6);
+    ctx.save();ctx.clip(cowl);
+    if(pilot?.naturalWidth)ctx.drawImage(pilot,-22,-23,44,44);
+    const reflection=new Path2D('M-60 -34H3L-48 13H-60Z M-37 16L15 -30H25L-31 16Z');
+    paint(reflection,'#ffffff44',null);
+    const frame=new Path2D();
+    frame.moveTo(-19-11*sweep,17);
+    frame.quadraticCurveTo(-22-12*sweep,-18,-8-8*sweep,-29);
+    paint(frame,null,'#26376a',5);
+    ctx.restore();
+    const rim=new Path2D();
+    rim.moveTo(back,11);
+    rim.quadraticCurveTo(-8,27,front,11-6*sweep);
+    paint(rim,null,gold,3);
+    const glint=new Path2D();
+    glint.moveTo(-14-6*sweep,-15);
+    glint.quadraticCurveTo(-5-6*sweep,-26,11,-14);
+    paint(glint,null,'#edffff',3);
+    ctx.restore();
+  }
+
+  function enginePosition(side){
+    const tail=project(side*52,0,-112),front=project(side*52,0,40);
+    const angle=Math.atan2(front[1]-tail[1],front[0]-tail[0]);
+    const length=Math.hypot(front[0]-tail[0],front[1]-tail[1]);
+    return {tail,angle,length};
+  }
+  const band=gradient([0,-28],[0,28],'#4f6996','#101934','#64769b','#111730');
+  function engine({tail,angle,length}){
+    ctx.save();ctx.translate(...tail);ctx.rotate(angle);
+    const plating=gradient([0,-29],[0,29],'#788eb2','#fff','#e6f3ff','#8b9fc9','#29385d');
+    panel([[-1,-25],[length*.42,-30],[length,-16],[length+13,0],[length,16],[length*.42,30],[-1,25]],plating,ink,3);
+    panel([[length*.39,-29],[length*.52,-26],[length*.76,21],[length*.61,25]],rose,null);
+    panel([[length*.62,-24],[length*.82,-20],[length,-10]],null,'#faffff',3);
+    panel([[length*.73,-11],[length*.98,-6],[length+4,0],[length*.78,0]],steel,'#697fa7',1);
+    panel([[length*.79,-6],[length*.94,-4]],null,cyan,2);
+    panel([[0,-25],[length*.29,-28],[length*.29,28],[0,25]],band);
+    for(let i=0;i<3;i++){
+      const dx=length*(.08+i*.08);
+      panel([[dx,-24],[dx,24]],null,i===1?gold:'#9daed1',2);
+    }
+    ctx.restore();
+  }
+  function exhaust({tail,angle,length}){
+    ctx.save();ctx.translate(...tail);ctx.rotate(angle);
+    ctx.scale(Math.abs(cosYaw*cosPitch),1);
+    oval(27,27,band,ink,3);
+    oval(22,22,'#071229','#c0ebff',1.5);
+    for(let i=0;i<12;i++){
+      ctx.rotate(Math.PI/6);
+      panel([[17,-2],[22,-3],[22,3],[17,2]],i%3?'#547298':gold,null);
+    }
+    oval(17,17,'#134ad2','#59efff',2);
+    oval(12,12,'#58f6ff','#008af7',2);
+    oval(8,8,'white',null);
+    ctx.restore();
+    if(thrust>0){
+      const plume=(105+length*.5)*thrust;
+      ctx.save();ctx.translate(...tail);ctx.rotate(angle);
+      ctx.globalCompositeOperation='lighter';
+      // A soft halo around a tapering blue plume and white-hot core.
+      ctx.save();ctx.scale(plume/45,1);
+      const halo=ctx.createRadialGradient(-14,0,0,-14,0,34);
+      halo.addColorStop(0,'#087fffcc');halo.addColorStop(1,'#113aff00');
+      ctx.fillStyle=halo;ctx.fillRect(-48,-34,54,68);
+      ctx.restore();
+      for(const [r,color] of [[21,'#127bff'],[12,'#31ceff'],[6,'#ffffff']]){
+        const trail=gradient([0,0],[-plume,0],color,color+'80',color+'00');
+        const jet=new Path2D();
+        jet.moveTo(0,-r);jet.bezierCurveTo(-plume*.35,-r,-plume*.45,-r*.2,-plume,0);
+        jet.bezierCurveTo(-plume*.45,r*.2,-plume*.35,r,0,r);
+        paint(jet,trail,null);
+      }
+      ctx.restore();
+    }
+    light(tail,16+thrust*10,'#59edff');
+  }
+  const far=sinYaw>0?-1:1;
+  for(const side of [far,-far]){
+    wing(side,false);
+    wing(side,true);
+  }
+  const farEngine=enginePosition(far),nearEngine=enginePosition(-far);
+  // Only the side view puts an engine above the hull. Both nozzles sit aft of it.
+  const sideView=Math.abs(sinYaw)>.4;
+  engine(farEngine);
+  if(!sideView)engine(nearEngine);
+  fuselage();
+  if(sideView)engine(nearEngine);
+  canopy();
+  exhaust(farEngine);
+  exhaust(nearEngine);
+  ctx.restore();
+  return [x+seat[0]*size/200,y+seat[1]*size/200];
 }
