@@ -5,8 +5,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     {x:740, name:'Comms Tower', mission:'Reconnect the base to Panther Academy.', restored:'Academy signal restored.', color:'#ff65c7'},
     {x:1310, name:'Habitat Hub', mission:'Bring the crew quarters online.', restored:'Crew quarters online.', color:'#ffda62'}
   ];
-  const flightBaseX=1700, deckEnd=1870;
-  const doorstep=flightBaseX-112;
+  const flightBaseX=1700, gravityX=2360, deckEnd=gravityX+170;
   let doorOpen=0;
   const academy = berth.closest('.academy-court');
   const ship = berth.querySelector('img');
@@ -14,11 +13,13 @@ function visitNeonMoon(berth, reduced, resetCourt) {
   base.src = ACADEMY_PAINT.moon;
   const gate=new Image(),hangar=new Image();
   gate.src=ACADEMY_PAINT.gate;
+  const observatory=new Image();
+  observatory.src=ACADEMY_PAINT.gravity;
   const dialog = document.createElement('dialog');
   dialog.className = 'luna';
   dialog.setAttribute('aria-label','Neon Moon • Suncrest flight');
   dialog.innerHTML = `
-    <canvas aria-label="Moon base. Tap a power star, or move with the arrow keys and jump with Space. Walk right to the Flight Base or left to Suncrest to fly home."></canvas>
+    <canvas aria-label="Moon base. Tap a power star, or move with the arrow keys and jump with Space. Walk right to the Flight Base and Gravity Assist Workshop or left to Suncrest to fly home."></canvas>
     <section class="luna-briefing" aria-label="Flight briefing" hidden>
       <strong>PIP · FLIGHT CREW</strong><em>◉ +${SATELLITE_REWARD} PER SATELLITE</em>
       <p>Pilot, we need parts for Moon Base! Follow a spacecraft in the Kestrel. Tap the retired satellites at the end of each flight.</p>
@@ -27,13 +28,17 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     </section>
     <button class="luna-exit" type="button">‹ Academy</button>
     <button class="luna-skip" type="button">Skip flight ›</button>
-    <button type="button" class="luna-flight-guide" hidden>Flight Base ›</button>
+    <div class="luna-guides" hidden>
+      <button type="button" class="luna-flight-guide">Flight Base ›</button>
+      <button type="button" class="luna-gravity-guide" aria-label="Go to Gravity Assist Workshop">Gravity Assist ›</button>
+    </div>
     <button type="button" class="luna-counter" aria-expanded="false" aria-controls="luna-missions" hidden>
       Missions <span aria-hidden="true"><i>★</i><i>★</i><i>★</i></span>
     </button>
     <div class="luna-logo" hidden><b>NEON MOON</b><small>LUNAR BASE • 1986</small></div>
     <button type="button" class="luna-home" aria-label="Fly Suncrest back to Panther Academy" hidden><span>Fly home</span></button>
     <button type="button" class="luna-flight-door" hidden>Approach</button>
+    <button type="button" class="luna-gravity-door" hidden>Approach</button>
     <div class="luna-dock" hidden>
       <button type="button" data-luna="left" aria-label="Walk left">←</button>
       <button type="button" data-luna="right" aria-label="Walk right">→</button>
@@ -52,7 +57,12 @@ function visitNeonMoon(berth, reduced, resetCourt) {
   const canvas=find('canvas'), ctx=canvas.getContext('2d');
   const counter=find('.luna-counter'), message=find('output');
   const home=find('.luna-home'),skip=find('.luna-skip');
-  const flightGuide=find('.luna-flight-guide'), flightDoor=find('.luna-flight-door');
+  const flightDoor=find('.luna-flight-door'),gravityDoor=find('.luna-gravity-door');
+  const buildings=[
+    {x:flightBaseX,name:'Flight Base',guide:find('.luna-flight-guide'),door:flightDoor,enter:()=>showHangar(true)},
+    {x:gravityX,name:'Gravity Assist Workshop',guide:find('.luna-gravity-guide'),door:gravityDoor,
+      enter:()=>openAtlas(gravityDoor,true)}
+  ];
   const missionPanel=find('.luna-missions');
   const missionButtons=Array.from(missionPanel.querySelectorAll('button'));
   const indicators=Array.from(counter.querySelectorAll('i'));
@@ -215,14 +225,14 @@ function visitNeonMoon(berth, reduced, resetCourt) {
   function arrive(){
     if(landed)return;
     landed=true;dialog.dataset.landed='true';
-    for(const el of [counter,flightGuide,find('.luna-dock'),find('.luna-logo')])el.hidden=false;
+    for(const el of [counter,find('.luna-guides'),find('.luna-dock'),find('.luna-logo')])el.hidden=false;
     skip.hidden=true;
     find('.luna-exit').focus({preventScroll:true});
     message.textContent='Restore three stations. Jump into a power star or choose a station in Missions.';
     chord([440,554,659,880]);
   }
   function panorama(){
-    const progress=clamp(x/1400,0,1);
+    const progress=clamp(x/gravityX,0,1);
     const w=Math.max(W*1.1,Math.min(1680,H*2)),h=w/2;
     const shift=clamp(w*(.28+.46*progress)-W*(W<H ? .49 : .285),0,w-W);
     const horizon=W<H ? ground-h*.75 : (H-h)*.45;
@@ -307,7 +317,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     ctx.restore();
   }
   function drawFlightBase(px,dt){
-    const ready=atFlightBase(),goal=ready?1:0;
+    const ready=atBuilding(flightBaseX),goal=ready?1:0;
     doorOpen=reduced?goal:doorOpen+clamp(goal-doorOpen,-dt*2.5,dt*2.5);
     if(px<-250||px>W+250)return;
     ctx.save();ctx.translate(px,ground);
@@ -345,6 +355,34 @@ function visitNeonMoon(berth, reduced, resetCourt) {
         for(const side of [-1,1])glow(701+side*(105+175*d),989+68*d,12+37*d,'#ffb02adc');
       }
     }
+    ctx.restore();
+  }
+  function drawGravityWorkshop(px){
+    if(px<-266||px>W+266)return;
+    const width=Math.min(W*.76,526),clock=reduced?0:t;
+    ctx.save();ctx.translate(px,ground);
+    oval(0,2,width*.48,13,'#070a27b8');
+    ctx.scale(width/1457,width/1457);ctx.translate(-730,-1067);
+    if(observatory.naturalWidth)ctx.drawImage(observatory,0,0);
+    else box(240,550,980,516,'#152756');
+    ctx.textAlign='center';
+    ctx.font='italic 1000 63px system-ui';ctx.fillStyle='#9affff';
+    ctx.fillText('GRAVITY ASSIST',730,818,512);
+    // Miniature moving orrery behind the observatory glass.
+    ctx.save();ctx.translate(730,397);ctx.rotate(-.28);
+    glow(0,0,160,'#ff9b3fbd');
+    oval(0,0,55,55,'#ffcb42','#fffbd0',6);
+    for(const [i,c] of ['#5bfaff','#ff9fdc','#ffce7c'].entries()){
+      const r=118+i*79,a=clock*(.96-.32*i)+i*2.35;
+      oval(0,0,r,r*.39,'#00000000','#9aeaffb3',4);
+      const dx=r*Math.cos(a),dy=r*.39*Math.sin(a);
+      glow(dx,dy,46,c+'97');oval(dx,dy,i*4+15,i*4+15,c,'#efffff',3);
+      if(i===2)oval(dx,dy,42,9,'#00000000',c,4);
+    }
+    ctx.restore();
+    for(const [i,[a,b]] of [[332,16],[734,53],[1348,489]].entries())
+      glow(a,b,48+Math.cos(clock*3+i)*17,'#ff315bbe');
+    if(atBuilding(gravityX))glow(730,1020,180,'#52fffca8');
     ctx.restore();
   }
   function astronaut(px){
@@ -391,32 +429,23 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     }
   }
   function jump(){queued=.16;}
-  const atFlightBase=()=>Math.abs(x-flightBaseX)<=135&&y===0;
-  function approachFlightBase(){
-    if(atFlightBase()){
-      flightDoor.focus({preventScroll:true});
-      return;
-    }
-    if(!missionPanel.hidden)showMissions(false);
-    target=doorstep;
-    assist=false;
-    message.textContent='Heading to the Flight Base.';
-  }
-  function placeFlightDoor(){
-    const px=(screenX+flightBaseX)*canvas.clientWidth/W;
-    flightDoor.hidden=px<60||px>canvas.clientWidth-60;
-    if(flightDoor.hidden)return;
-    flightDoor.style.left=px+'px';
-    flightDoor.style.top=(ground-70)*canvas.clientHeight/H+'px';
-    const ready=atFlightBase();
-    const label=ready?'Enter Flight Base':'Walk to Flight Base';
-    if(flightDoor.getAttribute('aria-label')===label)return;
-    flightDoor.setAttribute('aria-label',label);
-    flightDoor.textContent=ready?'Enter ›':'Approach';
-    flightDoor.classList.toggle('ready',ready);
-    if(ready&&(target===doorstep||target===null)){
-      message.textContent='Flight Base. Enter to choose a space flight.';
-      if(document.activeElement===flightGuide)flightDoor.focus({preventScroll:true});
+  const approachX=location=>location-(location===gravityX?165:112);
+  const atBuilding=location=>Math.abs(x-location)<=(location===gravityX?176:135)&&y===0;
+  function placeDoor({door,guide,x:location,name}){
+    const px=(screenX+location)*canvas.clientWidth/W;
+    door.hidden=px<55||px>canvas.clientWidth-55;
+    if(door.hidden)return;
+    door.style.left=px+'px';
+    door.style.top=(ground-(door===gravityDoor?37:70))*canvas.clientHeight/H+'px';
+    const ready=atBuilding(location),label=(ready?'Enter ':'Walk to ')+name;
+    if(door.getAttribute('aria-label')===label)return;
+    door.setAttribute('aria-label',label);
+    door.textContent=ready?'Enter ›':'Approach';
+    door.classList.toggle('ready',ready);
+    if(ready&&(target===approachX(location)||target===null)){
+      message.textContent=door===flightDoor?'Flight Base. Enter to fly or walk right to the Gravity Assist Workshop.':
+        'Gravity Assist Workshop. Explore the Solar Atlas with Professor Fizzwick.';
+      if(document.activeElement===guide)door.focus({preventScroll:true});
     }
   }
   function beginReturn(){
@@ -461,19 +490,23 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     }
   }
   function drawMoonDeck(dt){
-    screenX=clamp(W*.43-x,W-deckEnd-W*.62,W*.49-shipX);
+    // Leave room for both the observatory and the astronaut on narrow screens.
+    const pan=clamp((x-flightBaseX)/420,0,1)*Math.max(0,165-.155*W);
+    screenX=clamp(W*.43-x-pan,W-deckEnd-W*.62,W*.49-shipX);
     panorama();deck();
     const pad=screenX+shipX,height=Math.min(W*.37,330);
     oval(pad,ground,height*.34,height*.042,'#131838','#98fcff',3);
     for(const [i,s] of stations.entries())tower(screenX+s.x,s,i);
     drawFlightBase(screenX+flightBaseX,dt);
+    drawGravityWorkshop(screenX+gravityX);
     return {pad,height};
   }
   function play(dt){
     score();
     const dir=Number(pressed('right'))-Number(pressed('left'));
     if(dir){target=null;assist=false;}
-    const dx=target===null?dir*300*dt:clamp(target-x,-300*dt,300*dt);
+    const pace=target===approachX(gravityX)?480:300;
+    const dx=target===null?dir*300*dt:clamp(target-x,-pace*dt,pace*dt);
     if(assist&&target!==null&&Math.abs(target-x)<174&&!y)jump();
     if(queued>0&&y===0){vy=592;queued=0;note(240,.36,.06,0,false,725);}
     queued=Math.max(0,queued-dt);
@@ -511,7 +544,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
       home.style.height=(shipHeight*ratio+38)+'px';
     }
     astronaut(screenX+x);
-    placeFlightDoor();
+    buildings.forEach(placeDoor);
     const nearest=stations.filter(s=>!s.lit).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
     guide=null;
     if(nearest){
@@ -652,7 +685,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     ctx.restore();
     if(boarding===1){
       showHangar(false);
-      openCockpit();
+      openAtlas(flightDoor,false);
     }
   }
   board.onclick=()=>{
@@ -689,7 +722,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
   dialog.onkeydown=e=>{
     e.stopPropagation();
     if(inside||homeTime!==null)return;
-    if(e.key===' '&&e.target.closest('.luna-counter,.luna-missions,.luna-flight-guide,.luna-flight-door,.luna-home'))return;
+    if(e.key===' '&&e.target.closest('.luna-counter,.luna-missions,.luna-guides,.luna-flight-door,.luna-gravity-door,.luna-home'))return;
     const key=keys[e.key];
     if(landed&&key&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
       e.preventDefault();if(!e.repeat)setKey(e.code,key);
@@ -739,8 +772,9 @@ function visitNeonMoon(berth, reduced, resetCourt) {
       guide&&Math.abs(px+screenX-guide.px)<65 ? guide.star :
       stations.find(s=>!s.lit&&Math.abs(px-s.x)<65)
     );
-    if(!match&&Math.abs(px-flightBaseX)<200&&py>=ground-325&&py<=ground){
-      flightDoor.click();
+    const building=buildings.find(b=>Math.abs(px-b.x)<226);
+    if(!match&&building&&py>=ground-365&&py<=ground){
+      building.door.click();
       return;
     }
     assist=!!match;
@@ -754,28 +788,35 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     queued=0;
     message.textContent='Boarding Suncrest for Panther Academy.';
   };
-  flightGuide.onclick=approachFlightBase;
-  flightDoor.onclick=()=>{
-    if(!atFlightBase()){
-      approachFlightBase();
-      return;
-    }
-    if(!missionPanel.hidden)showMissions(false);
-    target=null;
-    assist=false;
-    queued=0;
-    showHangar(true);
-  };
-  function openCockpit(){
+  for(const {x:location,name,door,guide,enter} of buildings){
+    guide.onclick=()=>{
+      if(!missionPanel.hidden)showMissions(false);
+      if(atBuilding(location)){door.focus({preventScroll:true});return;}
+      target=approachX(location);assist=false;
+      message.textContent='Heading to the '+name+'.';
+    };
+    door.onclick=()=>{
+      if(!atBuilding(location)){guide.click();return;}
+      if(!missionPanel.hidden)showMissions(false);
+      target=null;assist=false;queued=0;
+      enter();
+    };
+  }
+  function openAtlas(door,gravity){
     cancelAnimationFrame(frame);
     releaseAll();
-    const atlas=openFieldWorkshop(flightDoor,'Space Flights',workshopRoutes,'routes');
+    const atlas=openFieldWorkshop(door,gravity?'Gravity Assist Workshop':'Space Flights',
+      root=>workshopRoutes(root,gravity),'routes');
     atlas.addEventListener('close',()=>{
       if(dialog.open)frame=requestAnimationFrame(tick);
     },{once:true});
-    atlas.querySelector('[data-atlas-switch=space]').click();
-    atlas.querySelector('[data-suncrest]').click();
-  };
+    if(gravity){
+      atlas.querySelector('.solar-map').focus({preventScroll:true});
+    }else{
+      atlas.querySelector('[data-atlas-switch=space]').click();
+      atlas.querySelector('[data-suncrest]').click();
+    }
+  }
   find('.luna-exit').onclick=()=>dialog.close();
   skip.onclick=()=>homeTime===null?arrive():dialog.close();
   dialog.onclose=()=>{

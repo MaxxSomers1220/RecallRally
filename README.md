@@ -47,6 +47,27 @@ satellites recovered before the coin reward was added. Run
 `node tests/suncrest-browser.test.cjs` after building the hosted version to
 check all nine flights with Playwright.
 
+## Gravity Assist Workshop
+
+Walk right past the Flight Base on Neon Moon or tap **Gravity Assist**, then
+**Enter**. Follow Professor Fizzwick through the Solar Atlas with Voyager 2,
+Voyager 1 or New Horizons. Pause, choose a chapter or scrub the timeline.
+The gold arc traces a planet’s orbit to the future meeting point. Drag or
+use the arrow keys to rotate the map. Pinch or scroll to zoom.
+
+In **Flyby lab**, try passing behind Jupiter, then ahead. Compare each
+probe’s speed relative to the Sun. The lab models an unpowered hyperbolic
+flyby with Jupiter moving at a constant velocity over the short encounter.
+
+The tour animates the Atlas’s NASA/JPL samples through the final encounters
+and uses approximate planetary orbits. Purple paths illustrate later travel.
+The Voyagers reach the heliopause in 2012 and 2018. New Horizons is still
+inside it at the end of its tour in January 2025. The Atlas compresses
+distances and time and enlarges planets and spacecraft.
+
+Run `node tests/workshop-embedding.test.cjs` and, after the hosted build,
+`node tests/gravity-workshop-browser.test.cjs` to check the workshop.
+
 ## Explore Rescue Rigby
 
 Choose **Rescue Rigby** at the academy. Follow the glowing pawprints, tap

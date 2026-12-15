@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const source=['math','spaceflight','routes','plant','cell','launchers'].map(n=>read('src/workshop-'+n+'.js').trim()).join('\n');
+const source=['math','spaceflight','gravity','routes','plant','cell','launchers'].map(n=>read('src/workshop-'+n+'.js').trim()).join('\n');
 for(const file of ['index.html','Ellery_Recall_Rally_Librarian_v4.html']){
  const html=read(file);
  assert.equal(html.split('/* FIELD_WORKSHOPS_START */').length,2);
@@ -98,3 +98,38 @@ for(const i of [2,3]){
  if(i===3)assert.equal(route.filter(leg=>leg[3]===stops[2]).length,1);
 }
 console.log('Apollo routes are continuous with one Eagle landing.');
+
+// The workshop adds an illustrated continuation without altering the Atlas.
+const {gravityVoyage,gravityFlyby}=vm.runInNewContext(
+  read('src/workshop-gravity.js')+'\n({gravityVoyage,gravityFlyby})');
+for(const [id,date,distance] of [[4,'2018-11-05',119],[5,'2012-08-25',122],[8,'2025-01-01',61]]){
+  const track=geo.tracks[id],original=JSON.stringify(track);
+  const {route,chapters,end,finish}=gravityVoyage(id,track);
+  assert.equal(JSON.stringify(track),original);
+  assert.equal(end,track.at(-1)[0]);
+  assert.equal(route.at(-1)[0],finish);
+  assert.equal(new Date(Date.UTC(2000,0,1,12)+finish*86400000).toISOString().slice(0,10),date);
+  near(Math.hypot(...route.at(-1).slice(1)),distance);
+  assert(route.every((point,j)=>point.length===4&&point.every(Number.isFinite)&&(!j||point[0]>route[j-1][0])));
+  assert.equal(chapters[0].start,track[0][0]);
+  assert(chapters.every((c,i)=>c.start<=finish&&(!i||c.start>chapters[i-1].start)));
+  assert.equal(chapters.at(-1).title==='Interstellar space',id!==8);
+  for(const c of chapters.filter(c=>c.meeting)){
+    assert(c.meeting>c.start);
+    const planet=geo.orbitAt(c.world,c.meeting).point;
+    const closest=Math.min(...route.map(p=>Math.hypot(...planet.map((n,j)=>p[j+1]-n))));
+    assert(closest<.2,space[id].name+' meets the planet on the plotted route');
+  }
+}
+// Changing which side we pass changes heliocentric speed. In Jupiter's
+// frame the specific mechanical energy must be constant along either path.
+for(const side of [-1,1]){
+  for(const t of [0,.25,.5,.75,1]){
+    const {x,planetX,y,vx,vy,before,after}=gravityFlyby(side,t);
+    near(before,Math.hypot(13,18));
+    near(((vx-13)**2+vy*vy)/2-18**2/Math.hypot(x-planetX,y),18**2/2);
+    assert(side===-1?after>before:after<before);
+    if(t===.5)assert.equal(Math.sign(x-planetX),side);
+  }
+}
+console.log('Gravity Assist Workshop timelines, intercepts and both flyby energy changes verified.');

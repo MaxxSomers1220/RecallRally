@@ -446,3 +446,87 @@ dialog.sun-deck[open]{position:fixed;inset:0;width:100%;height:100dvh;max-width:
  .sun-deck .flight-cargo:enabled span{position:absolute;clip-path:inset(50%)}
  .sun-deck .flight-cargo:disabled{width:110px}
 }
+
+/* Neon Moon's guided Solar Atlas view */
+.sky-open .atlas.gravity{--bridge:74px;--roof:env(safe-area-inset-top,0px);font-family:system-ui,sans-serif}
+.sky-open .gravity [data-atlas-switch],.sky-open .gravity [hidden]{display:none!important}
+.sky-open .atlas.gravity .stellar-head{box-sizing:border-box;height:calc(var(--bridge) + var(--roof));padding:var(--roof) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));gap:14px;background:linear-gradient(120deg,#112148,#090e25 70%);border-bottom:1px solid #305481}
+.sky-open .atlas.gravity :is(button,select){border-radius:12px;padding:0 14px;font:700 14px system-ui;width:auto;max-width:none;min-width:0}
+.sky-open .gravity .gravity-name{display:grid;text-align:left;margin-right:auto;gap:2px;line-height:1.13}
+.gravity-name small{font:700 11px monospace;color:#87ede7;letter-spacing:.18em}
+.gravity-name strong{font-size:clamp(17px,2.1vw,26px);color:#fff1cd}
+.sky-open .atlas.gravity [data-lab],.sky-open .atlas.gravity [data-run]{color:#151833;background:linear-gradient(#ffe5a4,#ffb552);border-color:#ffe8a3;box-shadow:inset 0 -3px #d08035}
+.sky-open .gravity :is(.gravity-status,.gravity-test){position:absolute;left:0;right:0;top:calc(var(--bridge) + var(--roof));display:flex;align-items:center;justify-content:center;gap:20px;padding:8px;background:linear-gradient(#050b22db,transparent);font:600 14px system-ui;color:#b6d1ef}
+.gravity-stamp{font-variant-numeric:tabular-nums;color:#9cfff2;min-width:100px;text-align:right}
+.gravity-range{min-width:137px}
+.sky-open .atlas.gravity .gravity-status button{font-size:12px;color:#c2dbff;padding:0 10px;min-height:34px}
+.sky-open .atlas.gravity .gravity-test button[aria-pressed=true]{background:#86f6ef;color:#09182c;border-color:white}
+.sky-open .atlas.gravity .stellar-foot{box-sizing:border-box;padding:5px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:linear-gradient(transparent,#030719 90%)}
+.gravity-console{display:grid;grid-template-columns:118px 1fr;gap:8px 20px;align-items:center;box-sizing:border-box;max-width:910px;margin:auto;padding:17px 22px;border:1px solid #749ecb;background:linear-gradient(115deg,#193564f5,#0b1432f7 42%,#161938f7);border-radius:22px;box-shadow:0 1px 0 #88f9ff inset,0 6px 22px #01051596}
+.gravity-teacher{grid-row:1/3;align-self:center;border-radius:50%;position:relative;overflow:hidden;aspect-ratio:1;border:2px solid #7ae6ef;background:radial-gradient(#499fc0,#154660 60%,#0b173d);box-shadow:0 0 18px #33e4ff33}
+.gravity-teacher svg{position:absolute;left:0;top:-4%;width:100%;height:auto}
+.gravity-script{text-align:left;align-self:start}
+.gravity-script>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gravity-script strong{color:#7ffaf4;font:800 16px system-ui}
+.gravity-step{color:#ffdd88;font:700 14px system-ui;text-align:right}
+.sky-open .gravity .gravity-script p{margin:6px 0 0;min-height:2.75em;font:500 16px/1.36 system-ui;color:#f1f5ff;text-wrap:pretty}
+.gravity-player{display:flex;align-items:center;gap:8px}
+.gravity-player input{flex:1;width:0;min-width:20px;margin:0 5px;accent-color:#77ffec;height:40px;cursor:pointer;touch-action:none}
+.sky-open .atlas.gravity [data-run]{min-width:80px}
+.sky-open .atlas.gravity [data-gravity-chapter]{width:195px;padding-inline:6px}
+.sky-open .atlas.gravity :is([data-rewind],[data-forward]){width:44px;padding:0;font-size:25px}
+.sky-open .gravity button:disabled{opacity:.44;cursor:default}
+.gravity-key{margin-top:6px;color:#bfd1e6;font:600 12px/1.25 system-ui}
+@media(max-width:840px){
+ .sky-open .atlas.gravity .stellar-head{gap:8px;padding-inline:9px}
+ .sky-open .atlas.gravity :is(button,select){font-size:13px;padding-inline:9px}
+ .gravity-console{grid-template-columns:88px 1fr;gap:9px 12px;padding:12px}
+ .gravity-teacher{grid-row:1}
+ .gravity-player{grid-column:1/-1}
+ .sky-open .gravity .gravity-script p{font-size:15px}
+}
+@media(max-width:630px){
+ .sky-open .atlas.gravity{--bridge:96px}
+ .sky-open .atlas.gravity .stellar-head{display:grid;grid-template-columns:auto 1fr auto;gap:4px}
+ .sky-open .atlas.gravity .gravity-name{grid-row:1;grid-column:1/-1;display:flex;align-items:center;margin:0 auto;gap:9px}
+ .gravity-name strong{font-size:16px}
+ .gravity-name small{font-size:10px;letter-spacing:.08em}
+ .sky-open .atlas.gravity .stellar-head :is(select,button){font-size:12px;padding-inline:6px;min-height:40px}
+ .sky-open .atlas.gravity.testing .stellar-head{grid-template-columns:1fr 1fr}
+ .sky-open .gravity :is(.gravity-status,.gravity-test){font-size:12px;gap:10px;padding:6px}
+ .gravity-stamp,.gravity-range{min-width:0}
+ .sky-open .atlas.gravity .stellar-foot{padding-inline:6px}
+ .gravity-console{grid-template-columns:58px 1fr;gap:8px;padding:10px;border-radius:17px}
+ .gravity-teacher{align-self:start}
+ .gravity-script>div{display:grid;gap:1px}
+ .gravity-script strong,.gravity-step{text-align:left;font-size:13px}
+ .sky-open .gravity .gravity-script p{font-size:13px;min-height:5.45em;margin:4px 0 0}
+ .gravity-player{display:grid;grid-template-columns:68px 40px 1fr 40px;gap:4px}
+ .gravity-player input{grid-row:1;grid-column:1/-1;width:100%;margin:0;height:26px}
+ .sky-open .atlas.gravity [data-run]{min-width:0}
+ .sky-open .atlas.gravity .gravity-player :is(select,button){width:100%;padding:0;min-height:40px}
+ .gravity-key{font-size:10px}
+ .testing .gravity-player{display:flex}
+ .testing .gravity-player input{width:0}
+ .sky-open .atlas.gravity.testing [data-run]{width:70px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .sky-open .atlas.gravity{--bridge:44px}
+ .sky-open .atlas.gravity .stellar-head{display:flex;gap:5px;padding-inline:6px}
+ .sky-open .atlas.gravity .stellar-head :is(button,select){min-height:35px;font-size:12px;padding-inline:6px}
+ .sky-open .atlas.gravity .gravity-name{margin:0 auto}
+ .gravity-name small,.gravity-teacher{display:none}
+ .gravity-name strong{font-size:14px}
+ .sky-open .gravity :is(.gravity-status,.gravity-test){font-size:11px;gap:12px;padding:2px}
+ .sky-open .atlas.gravity :is(.gravity-test,.gravity-status) button{min-height:28px;font-size:11px}
+ .sky-open .atlas.gravity .stellar-foot{padding:3px 6px}
+ .gravity-console{padding:6px 9px;display:block;border-radius:12px}
+ .gravity-script>div{display:flex}
+ .gravity-script strong,.gravity-step{font-size:12px}
+ .sky-open .gravity .gravity-script p{font-size:12px;min-height:2.7em;margin:1px 0 2px}
+ .gravity-player{display:flex;gap:6px}
+ .sky-open .atlas.gravity .gravity-player :is(button,select){min-height:32px;width:auto;padding-inline:8px}
+ .sky-open .atlas.gravity .gravity-player [data-gravity-chapter]{width:180px}
+ .gravity-player input{height:30px;width:0}
+ .gravity-key{font-size:10px;margin-top:2px}
+}
