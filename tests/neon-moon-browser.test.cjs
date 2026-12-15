@@ -45,17 +45,42 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     await page.waitForSelector(landed);
     assert.equal(await page.isVisible('.luna-skip'),false);
     await energized(0);
-    // Tap the first star, then the guide for each star beyond the edge.
-    for(const [i,left] of [288,348,348].entries()){
+    // Tap the first star, then the guide for the next star beyond the edge.
+    for(const [i,left] of [288,348].entries()){
       await page.touchscreen.tap(left,501);
       await energized(i+1);
       await page.waitForTimeout(400);
     }
-    assert.match(await page.locator('.luna-dock output').textContent(),/Base online/);
+    // The mission list also lets a touch player travel to a named station.
+    await page.setViewportSize({width:820,height:1180});
+    const missions = page.getByRole('button',{name:'Missions',exact:true});
+    const missionList = page.getByRole('region',{name:'Moon Base missions'});
+    await missions.tap();
+    assert.equal(await missions.getAttribute('aria-expanded'),'true');
+    assert.match(await missionList.getByRole('button',{name:/Power Relay/}).textContent(),/Restored/);
+    await page.keyboard.press('Escape');
+    assert.equal(await missions.getAttribute('aria-expanded'),'false');
+    await page.keyboard.press('Space');
+    await missionList.getByRole('button',{name:/Habitat Hub/}).tap();
+    await energized(3);
+    assert.match(await page.locator('.luna-dock output').textContent(),/Crew quarters online.*Base online.*Flight Base/);
+    await page.keyboard.down('ArrowRight');
+    await page.getByRole('button',{name:'Enter Flight Base'}).waitFor();
+    await page.keyboard.up('ArrowRight');
+    assert.equal(await page.locator('.sun-deck[open]').count(),0,'Walking to the door does not launch a flight');
+    await missions.tap();
+    assert.equal(await missionList.getByText('Restored. Visit again.').count(),3);
+    await missionList.getByRole('button',{name:/Power Relay/}).tap();
+    assert.match(await page.locator('.luna-dock output').textContent(),/Revisiting Power Relay/);
+    await energized(3);
+    await page.setViewportSize({width:320,height:568});
+    const flightsBox = await page.locator('.luna-flight-guide').boundingBox();
+    const missionsBox = await missions.boundingBox();
+    assert.ok(flightsBox.x+flightsBox.width<=missionsBox.x,'Flight Base and Missions fit side by side');
     await page.locator('.luna-exit').tap();
     await page.waitForSelector('.luna',{state:'detached'});
     await rocket.waitFor();
     assert.deepEqual(errors,[]);
-    console.log(engine+' Neon Moon launch, keyboard, skip, reduced motion, touch mission and return passed');
+    console.log(engine+' Neon Moon launch, keyboard, skip, reduced motion, touch missions, mission list and return passed');
   }finally{await browser.close();}
 })();
