@@ -92,3 +92,7 @@ dialog.luna::backdrop{background:transparent}
  .luna-briefing strong{font-size:12px}
  .luna .luna-briefing button{padding:0 9px;font-size:13px}
 }
+.luna-briefing em{float:right;color:#ffe28e;font:800 13px monospace;letter-spacing:.5px}
+@media(max-width:550px),(max-height:520px){
+  .luna-briefing em{font-size:11px;letter-spacing:0}
+}

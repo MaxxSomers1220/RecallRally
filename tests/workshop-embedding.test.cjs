@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const source=['math','routes','plant','cell','launchers'].map(n=>read('src/workshop-'+n+'.js').trim()).join('\n');
+const source=['math','spaceflight','routes','plant','cell','launchers'].map(n=>read('src/workshop-'+n+'.js').trim()).join('\n');
 for(const file of ['index.html','Ellery_Recall_Rally_Librarian_v4.html']){
  const html=read(file);
  assert.equal(html.split('/* FIELD_WORKSHOPS_START */').length,2);

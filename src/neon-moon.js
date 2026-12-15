@@ -12,14 +12,16 @@ function visitNeonMoon(berth, reduced, resetCourt) {
   const ship = berth.querySelector('img');
   const base = new Image();
   base.src = ACADEMY_PAINT.moon;
+  const gate=new Image(),hangar=new Image();
+  gate.src=ACADEMY_PAINT.gate;
   const dialog = document.createElement('dialog');
   dialog.className = 'luna';
   dialog.setAttribute('aria-label','Neon Moon • Suncrest flight');
   dialog.innerHTML = `
     <canvas aria-label="Moon base. Tap a power star, or move with the arrow keys and jump with Space. Visit the Flight Base at the far end of the deck."></canvas>
     <section class="luna-briefing" aria-label="Flight briefing" hidden>
-      <strong>PIP · NEON MOON TECHNICIAN</strong>
-      <p>Pilot! Moon Base needs those old satellites back for parts. Follow a spacecraft in the Kestrel, then tap our retired satellite at the last stop.</p>
+      <strong>PIP · FLIGHT CREW</strong><em>◉ +${SATELLITE_REWARD} PER SATELLITE</em>
+      <p>Pilot, we need parts for Moon Base! Follow a spacecraft in the Kestrel. Tap the retired satellites at the end of each flight.</p>
       <div><button type="button" data-leave-hangar>Back outside</button>
       <button type="button" data-board>Board Kestrel ›</button></div>
     </section>
@@ -74,6 +76,8 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);
     H=w<h?Math.max(940,600*h/w):720;W=H*w/h;scale=canvas.height/H;
     ground=H*(w<h ? .736 : .78);
+    const bay=w<h?ACADEMY_PAINT.hangarPortrait:ACADEMY_PAINT.hangar;
+    if(hangar.getAttribute('src')!==bay)hangar.src=bay;
   }
 
   // The same audio graph and mute/volume preferences as the academy.
@@ -298,84 +302,44 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     ctx.restore();
   }
   function drawFlightBase(px,dt){
-    const ready=atFlightBase();
-    const goal=ready?1:0;
+    const ready=atFlightBase(),goal=ready?1:0;
     doorOpen=reduced?goal:doorOpen+clamp(goal-doorOpen,-dt*2.5,dt*2.5);
-    if(px<-220||px>W+220)return;
-    ctx.save();
-    ctx.translate(px,ground);
-    const ink='#0d153a',ice='#8cfcff',gold='#ffe797';
-    const shell=gradient(-235,0,['#f2edff','#a6bce0','#59679f','#303965']);
-    const glass=gradient(-271,-224,['#161c4b','#287ab3','#7dffff']);
-    const metal=gradient(-145,0,['#899ec6','#4b527e','#182448']);
-    oval(0,2,211,13,'#080c29bb');
-
-    // Glazed observation deck and twin radio masts.
-    for(const side of [-1,1]){
-      ctx.save();ctx.scale(side,1);
-      const mast=side===1?331:306;
-      box(106,-mast,4,mast-201,'#adbce6');
-      box(102,-280,12,78,'#465181');
-      glow(108,-mast,16,'#ff427c');
-      oval(108,-mast,4,4,'#fff6cc');
-      ctx.restore();
+    if(px<-250||px>W+250)return;
+    ctx.save();ctx.translate(px,ground);
+    const width=Math.min(W*.73,478),light=ready?'#ffe992':'#86ffff';
+    oval(0,1,width*.52,13,'#080c29bb');
+    // Lay out the lettering, beacons and sliding airlock in the gate artwork's coordinates.
+    ctx.scale(width/1402,width/1402);ctx.translate(-701,-1057);
+    if(gate.naturalWidth)ctx.drawImage(gate,0,0);
+    else box(20,490,1362,567,'#18254a');
+    ctx.textAlign='center';ctx.font='italic 1000 79px system-ui';
+    ctx.shadowColor=ready?'#ff8f00':'#31b5ff';ctx.shadowBlur=9;
+    ctx.fillStyle=light;ctx.fillText('FLIGHT BASE',701,669,601);
+    ctx.shadowBlur=0;
+    const clock=reduced?0:t;
+    for(const [i,[x,y]] of [[701,60],[620,184],[783,214],[160,339],[1270,345]].entries()){
+      const halo=43+24*Math.cos(clock*3+i);
+      glow(x,y,halo,'#ff426ddd');oval(x,y,8,8,'#fff8c3');
     }
-    const canopy=[[-126,-224],[-141,-257],[-99,-277],[99,-277],[141,-257],[126,-224]];
-    path(canopy,glass,0,true);
-    path(canopy,ink,6);
-    for(let i=-3;i<=3;i++)path([[i*37,-263],[i*33,-224]],ink,5);
-    path([[-146,-255],[-101,-278],[101,-278],[146,-255]],'#c9dafa',9);
-    path([[-143,-252],[-100,-273],[100,-273],[143,-252]],ice,3);
-    box(-131,-231,262,12,ink);
-    box(-129,-230,258,3,'#ff93dd');
-
-    // Recessed airlock with illuminated ribs and a sliding shutter on each side.
-    const facade=[[-203,0],[-203,-128],[-136,-221],[136,-221],[203,-128],[203,0]];
-    path(facade,shell,0,true);
-    path(facade,ink,7);
-    const arch=[[-104,0],[-104,-112],[-75,-151],[75,-151],[104,-112],[104,0]];
-    path(arch,ink,0,true);
-    ctx.save();
-    ctx.clip();
-    for(let i=0;i<4;i++){
+    const opening=[[348,1058],[348,820],[438,730],[964,730],[1054,820],[1054,1058]];
+    if(doorOpen<1){
       ctx.save();
-      ctx.translate(0,-55*i*.19);
-      ctx.scale(1-i*.19,1-i*.19);
-      path(arch,i%2?'#514a94':'#21729b',8);
-      path(arch,ice,2);
+      path(opening,'#0b112a00',0,true);ctx.clip();
+      const steel=gradient(725,1060,['#122044','#647ea0','#1f2851']);
+      for(const side of [-1,1]){
+        ctx.save();ctx.translate(701+side*360*ease(doorOpen),0);ctx.scale(side,1);
+        box(0,724,360,340,steel);
+        for(let i=0;i<7;i++)box(0,749+i*48,360,7,'#1c2946');
+        box(0,719,24,340,'#081a39');box(10,719,8,340,'#ff716b');ctx.restore();
+      }
       ctx.restore();
     }
-    path([[-99,0],[-29,-37],[29,-37],[99,0]],'#6260a3',0,true);
-    for(const side of [-1,1]){
-      ctx.save();ctx.scale(side,1);
-      path([[24,-36],[78,0]],gold,4);
-      ctx.translate(103*ease(doorOpen),0);
-      box(0,-152,106,152,metal);
-      for(let i=1;i<=6;i++)box(6,-i*21,99,3,'#23315a');
-      box(0,-150,4,150,ice);
-      ctx.restore();
+    if(ready){
+      for(let i=0;i<4;i++){
+        const d=(i/4+clock*.55)%1;
+        for(const side of [-1,1])glow(701+side*(105+175*d),989+68*d,12+37*d,'#ffb02adc');
+      }
     }
-    ctx.restore();
-    path(arch,ink,13);
-    path(arch,ready?gold:ice,4);
-    for(const side of [-1,1]){
-      ctx.save();ctx.scale(side,1);
-      path([[123,-8],[123,-113],[152,-155],[189,-109],[189,-8]],metal,0,true);
-      box(134,-108,44,39,ink);
-      for(let i=0;i<3;i++)box(138+i*13,-103,10,29,ice);
-      for(let i=0;i<4;i++)box(139,-53+i*8,34,4,ink);
-      path([[139,-201],[191,-129]],'#fa528c',9);
-      path([[144,-201],[196,-129]],'#fff0c9',3);
-      box(110,-9,91,9,ink);
-      for(let i=0;i<3;i++)box(119+i*28,-7,15,4,gold);
-      ctx.restore();
-    }
-    box(-124,-211,248,49,ink);
-    ctx.textAlign='center';
-    ctx.font='900 30px system-ui';
-    ctx.fillStyle='#fff6ce';
-    ctx.fillText('FLIGHT BASE',0,-176);
-    box(-120,-165,240,3,'#ff84cc');
     ctx.restore();
   }
   function astronaut(px){
@@ -528,6 +492,49 @@ function visitNeonMoon(berth, reduced, resetCourt) {
       flightDoor.focus({preventScroll:true});
     }
   }
+  function drawBay(floor,unit,clock,launch){
+    box(0,0,W,H,gradient(0,H,['#080e2b','#143764','#060921']));
+    const art=hangar.naturalWidth?hangar:base;
+    if(art.naturalWidth){
+      const aspect=art.naturalWidth/art.naturalHeight;
+      const height=Math.max(W/aspect,floor*(aspect>1?1.11:1.07));
+      const top=floor-height*(aspect>1?.90:.95);
+      ctx.drawImage(art,(W-height*aspect)/2,top,height*aspect,height);
+      box(0,floor,W,H-floor,gradient(floor,Math.min(H,top+height),['#080c2500','#090d29']));
+    }
+    // A rotating magnetic cradle. The outer stanchions light up for launch.
+    ctx.save();ctx.translate(W/2,floor);ctx.scale(unit,unit);
+    ctx.translate(62,-19);
+    oval(0,9,321,52,'#0a1135','#576697',4);
+    oval(0,0,320,50,'#14214a','#a1faff',3);
+    oval(0,0,287,42,'#050b29','#ff61cd',3);
+    oval(0,0,265,38,'#12316c','#4267b4',2);
+    ctx.save();ctx.scale(1,.153);ctx.rotate(clock*.23);
+    for(let i=0;i<36;i++){
+      ctx.rotate(tau/36);
+      box(293,-10,18,20,i%3?'#587ab1':'#fff5be');
+      if(i%6===0){
+        ctx.beginPath();ctx.arc(0,0,244,0,.78);
+        ctx.strokeStyle='#50faff';ctx.lineWidth=8;ctx.stroke();
+      }
+    }
+    ctx.restore();
+    ctx.globalCompositeOperation='lighter';
+    for(const side of [-1,1]){
+      ctx.save();ctx.scale(side,1);
+      for(let i=0;i<3;i++){
+        const dx=194+i*38;
+        const power=(.55+.25*Math.cos(clock*2.6+i))*(1-launch);
+        ctx.globalAlpha=power;
+        const beam=gradient(-210,0,['#42efff00','#1d7fff38','#60ffffd2']);
+        path([[dx-12,0],[dx-41,-210],[dx+38,-210],[dx+12,0]],beam,0,true);
+        glow(dx,0,35,'#24bfff');
+      }
+      ctx.restore();
+    }
+    if(launch)glow(30,-110,280,'#17baff'+Math.round(145*Math.sin(launch*Math.PI)).toString(16).padStart(2,'0'));
+    ctx.restore();
+  }
   function drawHangar(dt){
     entryTime+=dt;
     const entered=reduced?1:ease(clamp(entryTime/1.1,0,1));
@@ -536,32 +543,11 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     const climb=ease(Math.min(1,boarding*1.7));
     const launch=ease(clamp((boarding-.62)/.38,0,1));
     const floor=(briefing.offsetTop-17)*H/canvas.clientHeight;
-    const unit=Math.min(W/980,Math.max(1,floor)/520);
-    box(0,0,W,H,gradient(0,H,['#070e2a','#383472','#091738']));
-    if(base.naturalWidth){
-      const aspect=base.naturalWidth/base.naturalHeight;
-      const width=Math.max(W,floor*aspect);
-      // Keep Earth round and in view when the tablet rotates.
-      ctx.drawImage(base,(W-width)*.23,(floor-width/aspect)*.3,width,width/aspect);
-    }
-    box(0,0,W,floor,'#15154240');
-    box(0,floor*.82,W,H,gradient(floor*.82,H,['#6255a5','#151943','#080e27']));
-    for(let i=-8;i<=8;i++){
-      path([[W/2+i*W/19,floor*.82],[W/2+i*W/5,H]],'#7e9dcb',2);
-    }
-    for(const side of [-1,1]){
-      ctx.save();ctx.translate(W/2,0);ctx.scale(side,1);
-      const arch=[[W*.29,-10],[W*.44,floor*.27],[W*.44,floor*.82]];
-      for(const [color,width] of [['#090f27',100],['#505681',66],['#152047',55],['#67ffff',6]])
-        path(arch,color,width*unit);
-      path([[W*.24,floor*.82],[W*.44,H]],'#ff84df',5*unit);
-      ctx.restore();
-    }
+    const unit=Math.min(W/935,Math.max(1,floor)/565);
+    drawBay(floor,unit,reduced?0:entryTime,launch);
     ctx.save();ctx.translate(W/2,floor);ctx.scale(unit,unit);
-    oval(75,-22,326,51,'#101538','#78e7ff',4);
-    oval(75,-22,288,39,'#272961','#c06dca',3);
     const hover=reduced?0:Math.sin(entryTime*2.2);
-    const shipX=98+launch*W/unit,shipY=-246+hover*4-launch*345;
+    const shipX=112+launch*W/unit,shipY=-248+hover*4-launch*W*.36/unit;
     ctx.save();
     ctx.globalAlpha=1-launch;
     oval(shipX-29,-22,209+hover*5,24,'#080d2dad');
@@ -572,16 +558,24 @@ function visitNeonMoon(berth, reduced, resetCourt) {
       Math.sqrt(launch),climb===1?portrait:null);
     // Pip's magnetic repair arm and work light.
     ctx.save();ctx.translate(375,-100);
+    oval(0,77,47,9,'#080b2da1');
+    if(!reduced)ctx.translate(0,-3*Math.sin(entryTime*3));
     path([[-22,8],[-61,-4],[-64,-38]],'#1a2546',18);
     path([[-78,-54],[-65,-38],[-51,-55]],'#ffd763',9);
     path([[-22,8],[-61,-4],[-64,-38]],'#93a7cd',9);
     oval(-61,-4,9,9,'#ffbf53','#141d3e',3);
-    box(-23,4,46,46,'#fa9e30');
+    box(-23,4,46,46,gradient(4,50,['#fa9e30','#ffd464','#e77618']));
     box(-17,15,34,9,'#253467');
     oval(0,58,21,21,'#15132d','#7882af',5);
-    oval(0,-24,46,37,'#ffb840','#191a43',5);
+    oval(0,-24,46,37,gradient(-62,11,['#fff8a7','#ffb840','#d65618']),'#191a43',5);
     oval(0,-21,37,22,'#141d3e');
-    for(const side of [-1,1])oval(side*13,-22,5,9,'#91ffff');
+    for(const side of [-1,1]){
+      oval(side*13,-22,5,!reduced&&entryTime%3.4>3.26?1:9,'#91ffff');
+      box(42*side-4,-34,8,23,'#93a7cd');box(42*side-2,-31,4,14,'#80ffff');
+    }
+    path([[22,13],[45,26],[55,13]],'#7c92bc',9);
+    oval(55,13,10,10,'#ffca55','#172046',3);
+    box(-10,17,16,5,'#77faff');
     box(-4,-78,8,21,'#f8be62');glow(0,-78,20,'#ff5980');
     oval(0,-78,7,7,'#fff0aa');ctx.restore();
     if(climb<1){
@@ -682,7 +676,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
       guide&&Math.abs(px+screenX-guide.px)<65 ? guide.star :
       stations.find(s=>!s.lit&&Math.abs(px-s.x)<65)
     );
-    if(!match&&Math.abs(px-flightBaseX)<200&&py>=ground-277&&py<=ground){
+    if(!match&&Math.abs(px-flightBaseX)<200&&py>=ground-325&&py<=ground){
       flightDoor.click();
       return;
     }

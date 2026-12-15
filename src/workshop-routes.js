@@ -879,7 +879,13 @@ function workshopRoutes(root) {
       lathe([0,24,21],Z,[[0,0],[0,10,dark],[3,9.5,metal],[4,8,white],[4,7.4,black],[4,4.8,chrome],[4,0,black]]);
       camera(0,24,23,3.1);camera(15,29,15,3.8);
       for(let i=0;i<6;i++)tube(polar(i*.39,22.6,31),polar(i*.39,20,10),.55,chrome);
-    }else if(name==='Apollo 8'){
+    }else if(name==='Command module'){
+      // After service module separation the crew travels in this cone alone.
+      pitch=.24;roll=-.25;
+      stack([[-18,0],[-18,10,black],[-16,20,dark],[-14,22,black],[-12,22,chrome],
+        [-10,22,white],[16,6,[metal,white,metal,chrome]],[17,5,chrome],[18,5,black],[18,0,black]],40);
+      for(let i=0;i<5;i++)box(polar(i*.9,12,6),1.4,3,4,black,i*.9);
+    }else if(name==='Apollo 8'||name==='Command & service module'){
       center=[0,2,0];pitch=.28;roll=-.45;
       stack([[-48,0],[-50,13,black],[-49,14,metal],[-45,13,chrome],[-31,6,dark],[-26,6,metal],
         [-26,19,dark],[-25,20,metal],[-24,20,white],[9,20,[metal,metal,chrome,metal]],[10,20,white],[11,20,black],
@@ -1852,7 +1858,12 @@ function workshopRoutes(root) {
           </g>
         </svg><span>Collect satellite</span>
       </button>
-      <footer><b aria-live="polite"></b><p></p><div><button data-prev aria-label="Previous stop">‹</button>
+      <footer><b aria-live="polite"></b>
+      <div class="flight-timeline" hidden>
+        <button data-play></button><span></span>
+        <input type="range" min="0" max="1000" step="1" aria-label="Flight timeline">
+      </div>
+      <p aria-live="polite"></p><div class="flight-actions"><button data-prev aria-label="Previous stop">‹</button>
       <button data-check></button><button data-next></button></div>
       <button data-resume hidden>‹ Back to flight</button></footer>
       <section hidden><button aria-label="Close question">×</button><small>MISSION QUIZ</small><h3></h3><div></div><output aria-live="polite"></output></section>`;
@@ -1861,13 +1872,24 @@ function workshopRoutes(root) {
     let id=choices.space<0?(trace<0?4:trace):choices.space,stop=choices.space<0?0:selected;
     let angle=0,tilt=0,drag=null,raf=0,start=0,model=null;
     const inspectButton=get('[data-model]'),resume=get('[data-resume]');
+    const timeline=get('.flight-timeline'),play=get('[data-play]'),slider=get('.flight-timeline input');
+    const phaseLabel=get('.flight-timeline span'),description=get('footer p');
+    let lesson=null,progress=0,playing=false,lastTick=0,preview=false,justRecovered=false;
+    let craft;
+    function seek(value,run){
+      progress=value;playing=run;preview=false;lastTick=performance.now();draw();
+    }
+    slider.oninput=()=>seek(slider.valueAsNumber/1000,false);
+    play.onclick=()=>seek(preview||progress===1?0:progress,!playing);
     // The model uses its own rotation so returning preserves the pilot's view.
     function showModel(open){
       const v=space[id],[label,,,date,fact]=v.stops[stop];
       model=open?{yaw:0,pitch:0}:null;
-      get('footer div').hidden=open;
+      lastTick=performance.now();
+      timeline.hidden=true;
+      get('.flight-actions').hidden=open;
       resume.hidden=!open;
-      get('footer b').textContent=open?v.name+' · '+badge[id]:
+      get('footer b').textContent=open?v.name+' · '+(craft===v.name?badge[id]:craft):
         (stop+1)+' / '+v.stops.length+'  •  '+label+'  ·  '+date;
       get('footer p').textContent=open?'Drag or use the arrow keys to rotate the spacecraft.':fact;
       canvas.setAttribute('aria-label',open?'Rotate '+v.name+' in 3D with the arrow keys or drag':'Drag or use arrow keys to look around');
@@ -1923,7 +1945,7 @@ function workshopRoutes(root) {
           {transform:'translate('+dx+'px,'+dy+'px) scale(.12) rotate(160deg)',opacity:0}
         ],{duration:850,easing:'ease-in-out'});
       }
-      salvage.add(id);
+      salvage.add(id);justRecovered=true;
       try{localStorage.setItem(salvageKey(id),'recovered');}catch{volatile=true;}
       wallet();draw();
       get('[data-next]').focus();
@@ -1937,7 +1959,7 @@ function workshopRoutes(root) {
     catch{volatile=true;}
     function wallet(){
       get('aside small').textContent='Satellites '+salvage.size+' / '+space.length;
-      get('aside span').textContent='◉ '+wins.size*5+' Space Coins'+(volatile?' · session':'');
+      get('aside span').textContent='◉ '+(wins.size*5+salvage.size*SATELLITE_REWARD)+' Space Coins'+(volatile?' · session':'');
       get('[data-check]').textContent=wins.has(id)?'Quiz ✓':'Quiz +5 ◉';
       space.forEach((v,i)=>{picker.options[i].textContent=v.name+(salvage.has(i)?'  ✓':'');});
       const next=get('[data-next]'),v=space[id];
@@ -1949,7 +1971,7 @@ function workshopRoutes(root) {
           'Rejoin in orbit':'Lift off','Pacific splashdown':'Return to Earth'};
         next.textContent=(actions[label]||'Fly to '+target)+' ›';
       }else if(!salvage.has(id)){
-        next.textContent='Collect satellite';
+        next.textContent='Collect satellite +'+SATELLITE_REWARD+' ◉';
       }else if(salvage.size<space.length){
         next.textContent='Next flight ›';
       }else next.textContent='Replay ↻';
@@ -1988,6 +2010,7 @@ function workshopRoutes(root) {
       quiz.hidden=true;
       for(const node of bridge.children)node.inert=false;
       get('[data-check]').focus();
+      lastTick=performance.now();draw();
     }
     // A second body gives each flyby context. The apparent sizes are illustrative.
     const companions={Earth:'Moon',Moon:'Earth',Jupiter:'Io',Saturn:'Titan',Uranus:'Miranda',
@@ -2039,18 +2062,60 @@ function workshopRoutes(root) {
       }
       ctx.drawImage(terrain,0,y-16,w,terrain.height);
     }
+    function updateRecovery(ready,mid,span){
+      const finalStop=stop===space[id].stops.length-1;
+      const recovered=salvage.has(id);
+      recovery.hidden=!finalStop||!ready;
+      get('[data-next]').disabled=finalStop&&!recovered&&!ready;
+      if(!recovery.hidden){
+        recovery.style.top=(lesson?mid-span*.5+10:mid+span*.23)+'px';
+        recovery.disabled=recovered;
+        const bonus='+'+SATELLITE_REWARD+' Space Coins';
+        const status=!recovered?'Retired satellite':
+          salvage.size===space.length?'All '+space.length+' recovered!'+(justRecovered?' '+bonus:''):
+          justRecovered?bonus:'Cargo secured ✓';
+        const label=recovery.querySelector('span');
+        if(label.textContent!==status)label.textContent=status;
+      }
+    }
+    function showLesson(view){
+      const now=performance.now();
+      if(playing&&quiz.hidden){
+        progress=Math.min(1,progress+(now-lastTick)/lesson.duration);
+        if(progress===1)playing=false;
+        else raf=requestAnimationFrame(draw);
+      }
+      lastTick=now;
+      const {phase,caption}=drawFlightLesson(view.ctx,lesson,progress,view);
+      const action=playing?'Pause':progress===1?'Replay':'Play';
+      if(play.textContent!==action)play.textContent=action;
+      if(phaseLabel.textContent!==phase)phaseLabel.textContent=phase;
+      if(description.textContent!==caption)description.textContent=caption;
+      slider.value=Math.round(progress*1000);
+      slider.setAttribute('aria-valuetext',phase+', '+Math.round(progress*100)+'%');
+      inspectButton.style.left=Math.max(58,view.w*.19)+'px';
+      inspectButton.style.top=(view.mid+view.span*.5-51)+'px';
+      inspectButton.style.paddingTop='0';
+      inspectButton.style.width='100px';
+      updateRecovery(progress===1||(!playing&&(reduced.matches||justRecovered)),view.mid,view.span);
+    }
     const lunarScene=label=>label==='Earthrise'||label==='Sea of Tranquility';
     function draw(){
       cancelAnimationFrame(raf);
       if(!bridge.open)return;
       const size=prepare(canvas);if(!size)return;
       const {ctx,w,h}=size;
+      const v=space[id],label=v.stops[stop][0];
+      const name=destination(v,stop);
+      const t=reduced.matches||(lesson&&departure===name)?1:clamp((performance.now()-start)/3100,0,1);
+      // Lay out the controls first so the animation fills the remaining height.
+      if(lesson&&t===1&&!model&&timeline.hidden){
+        timeline.hidden=false;
+        lastTick=performance.now();
+      }
       const top=route.getBoundingClientRect().bottom;
       const bottom=get('footer').offsetTop;
       const span=Math.max(90,bottom-top),mid=(top+bottom)/2;
-      const v=space[id],label=v.stops[stop][0];
-      const name=destination(v,stop);
-      const t=reduced.matches?1:clamp((performance.now()-start)/3100,0,1);
       const u=t*t*(3-2*t),speed=4*t*(1-t);
       route.style.setProperty('--path',100*(fromStop+(stop-fromStop)*u)/(v.stops.length-1)+'%');
       const orbit=departure===name&&!lunarScene(fromLabel)&&!lunarScene(label);
@@ -2059,8 +2124,14 @@ function workshopRoutes(root) {
       inspectButton.hidden=!!model||t<1;
       if(model){
         recovery.hidden=true;
-        exhibitCraft(ctx,w/2,mid,Math.min(w*.38,span*.46),v.name,model.yaw,model.pitch);
+        exhibitCraft(ctx,w/2,mid,Math.min(w*.38,span*.46),craft,model.yaw,model.pitch);
         drawCockpit(ctx,w,h,mid,span,bottom,u);
+        return;
+      }
+      if(lesson&&t===1){
+        // Keep Kestrel's journey between worlds, then follow the mission itself.
+        showLesson({ctx,w,h,mid,span,angle,tilt,planet,escort});
+        drawCockpit(ctx,w,h,mid,span,bottom,progress);
         return;
       }
       function world(body,px,py,scale,longitude){
@@ -2133,16 +2204,7 @@ function workshopRoutes(root) {
         drawKestrel(ctx,cx+bank*w*.27,mid+span*(.16+.76*(1-speed)**1.5),
           Math.min(w*.23,span*.34),yaw,bank,speed);
       }
-      const finalStop=stop===v.stops.length-1;
-      const recovered=salvage.has(id);
-      recovery.hidden=!finalStop||t<1;
-      get('[data-next]').disabled=finalStop&&!recovered&&t<1;
-      if(!recovery.hidden){
-        recovery.style.top=(mid+span*.23)+'px';
-        recovery.disabled=recovered;
-        recovery.querySelector('span').textContent=!recovered?'Retired satellite':
-          salvage.size===space.length?'All '+space.length+' recovered!':'Cargo secured ✓';
-      }
+      updateRecovery(t===1,mid,span);
       drawCockpit(ctx,w,h,mid,span,bottom,u);
     }
     function drawCockpit(ctx,w,h,mid,span,bottom,u){
@@ -2188,15 +2250,28 @@ function workshopRoutes(root) {
       id=nextId;
       const v=space[id];
       stop=n;
+      justRecovered=false;
+      const [label,,,,fact]=v.stops[n];
+      lesson=spaceFlightLesson(v.name,label,destination(v,n),fact);
+      playing=!!lesson&&!reduced.matches;
+      preview=!!lesson&&reduced.matches;
+      progress=preview?lesson.preview:0;
+      recovery.classList.toggle('flight-cargo',!!lesson);
+      // The lunar lander stays behind when the crew returns to Earth.
+      craft=lesson?.kind==='apollo'?'Command module':
+        v.name==='Apollo 11'&&lesson?.kind==='orbit'?'Command & service module':v.name;
       picker.value=id;
       showModel(false);
       get('[data-prev]').disabled=!n;
-      if(escort.dataset.craft!==v.name){
+      if(escort.dataset.mission!==v.name){
         chartRoute(v);
+        escort.dataset.mission=v.name;
+      }
+      if(escort.dataset.craft!==craft){
         const layer=escort.getContext('2d');
         layer.clearRect(0,0,360,360);
-        exhibitCraft(layer,180,180,176,v.name,0,0);
-        escort.dataset.craft=v.name;
+        exhibitCraft(layer,180,180,176,craft,0,0);
+        escort.dataset.craft=craft;
       }
       Array.from(route.children).forEach((button,i)=>{
         if(i===n)button.setAttribute('aria-current','step');

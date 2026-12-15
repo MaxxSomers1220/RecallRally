@@ -25,6 +25,24 @@ the geometry and routes. With Playwright and Chromium installed, run
 `node tests/academy-courtyard-browser.test.cjs` for the hosted desktop and
 offline phone journeys. Set `CHROMIUM_PATH` if needed.
 
+## Fly from Neon Moon
+
+Take the academy rocket to Neon Moon, choose **Flight Base**, then enter the
+hangar and board the Kestrel. Choose **Vostok 1** in the cockpit to follow one
+orbit and watch Gagarin and the capsule land separately. Try **Apollo 11**
+for a Pacific splashdown or **Sputnik 1** for a satellite that burns up.
+
+Pause, replay or drag the flight timeline to study a particular moment. With
+reduced motion enabled, each sequence opens on a still frame. Choose **Play**
+to watch from the beginning. The scenes compress time and exaggerate sizes
+and distances for visibility.
+
+Each flight awards 3 Space Coins for its first satellite recovery and 5 for
+its first correct quiz answer. The browser remembers both milestones, including
+satellites recovered before the coin reward was added. Run
+`node tests/suncrest-browser.test.cjs` after building the hosted version to
+check all nine flights with Playwright.
+
 ## Explore Rescue Rigby
 
 Choose **Rescue Rigby** at the academy. Follow the glowing pawprints, tap

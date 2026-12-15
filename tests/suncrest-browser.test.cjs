@@ -52,6 +52,19 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     assert.ok(await page.locator('[data-model]').evaluate(b=>b===document.activeElement));
     await tap('[data-prev]');
     assert.equal(await pathButtons.first().getAttribute('aria-current'),'step');
+    const timeline=page.locator('.flight-timeline input');
+    const phase=page.locator('.flight-timeline span');
+    const play=page.locator('.sun-deck [data-play]');
+    const coins=async total=>assert.equal(await page.locator('.sun-deck aside span').innerText(),'◉ '+total+' Space Coins');
+    const seek=async (value,label)=>{
+      await timeline.fill(String(value));
+      assert.equal(await phase.innerText(),label);
+    };
+    await coins(0);
+    // A flyby should never substitute an orbit or a probe landing.
+    await pathButtons.nth(1).tap();
+    assert(await timeline.isHidden());
+    await pathButtons.first().tap();
     const answers=['Radio beeps','Yuri Gagarin','Earth','Sea of Tranquility','Neptune','Io','Jupiter','Titan','Pluto'];
     const steps=[4,3,4,5,5,4,4,5,4];
     // Recover Voyager 2 first. After Apollo 11 the next unfinished flight is Voyager 1.
@@ -66,21 +79,71 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
         await page.locator('[data-next]').evaluate(b=>b.click());
         assert((await page.locator('.sun-deck footer b').textContent()).startsWith((n+1)+' / '+steps[i]));
         assert.equal(await pathButtons.nth(n).getAttribute('aria-current'),'step');
+        if(i===0&&n===1){
+          assert.equal(await play.innerText(),'Play','Reduced motion starts paused');
+          await seek(340,'Forward motion');
+          const firstSide=await pixels();
+          await seek(740,'Far side');
+          assert.notEqual(firstSide,await pixels());
+          await tap('[data-model]');
+          assert(await timeline.isHidden());
+          await tap('.sun-deck [data-resume]');
+          assert.equal(await timeline.inputValue(),'740');
+          await seek(1000,'One full orbit');
+          assert.equal(await play.innerText(),'Replay');
+          await play.tap();
+          await page.waitForFunction(()=>document.querySelector('.flight-timeline input').valueAsNumber<300);
+          await play.tap();
+          assert.equal(await play.innerText(),'Play');
+        }
+        if(i===0&&n===3){
+          await seek(540,'Breaking apart');
+          await seek(1000,'Burned up');
+        }
+        if(i===1&&n===2){
+          await seek(520,'Ejection');
+          await seek(770,'Two parachutes');
+          assert.match(await page.locator('.sun-deck footer p').innerText(),/Gagarin/);
+          await seek(1000,'Touchdown');
+        }
+        if((i===2||i===3)&&n===steps[i]-1){
+          await seek(270,'Reentry');
+          await tap('[data-model]');
+          assert.match(await page.locator('.sun-deck footer b').innerText(),/Command module/);
+          await tap('.sun-deck [data-resume]');
+          const descent=await pixels();
+          await seek(520,'Drogue chutes');
+          await seek(760,'Main chutes');
+          assert.notEqual(descent,await pixels());
+          await seek(1000,'Splashdown');
+        }
+        if(i===6&&n===2){
+          await seek(660,'Parachute');
+          await seek(1000,'Deep clouds');
+        }
+        if(i===7&&n===3){
+          await seek(580,'Main chute');
+          await seek(810,'Descent chute');
+          await seek(1000,'Touchdown');
+        }
       }
       assert.match(await page.locator('[data-next]').innerText(),/Collect satellite/);
       await tap(round%2?'[data-next]':'[data-recover]');
       assert.equal(await page.locator('[data-recover]').isDisabled(),true);
+      await coins(round*8+3);
+      await page.locator('[data-recover]').evaluate(b=>b.click());
+      await coins(round*8+3);
       assert.match(await flight.locator('option:checked').innerText(),/✓/);
       assert.match(await page.locator('.sun-deck aside small').innerText(),new RegExp((round+1)+' / 9'));
       await tap('[data-check]');
       if(i===0){
         await tap('.sun-deck section div button:text("Engine noise")');
-        assert.match(await page.locator('.sun-deck aside').textContent(),/ 5 Space Coins/);
+        await coins(11);
       }
       await tap('.sun-deck section div button:text("'+answer+'")');
       assert.match(await page.locator('.sun-deck output').textContent(),/Correct/);
       await tap('.sun-deck section>button');
-      assert((await page.locator('.sun-deck aside').textContent()).includes(' '+(round+1)*5+' Space Coins'));
+      await coins((round+1)*8);
       if(round<order.length-1)await tap('[data-next]');
     }
     assert.match(await page.locator('[data-recover]').innerText(),/All 9 recovered/);
@@ -102,8 +165,21 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     await tap('[data-check]');
     await tap('.sun-deck section div button:text("Neptune")');
     assert.match(await page.locator('.sun-deck output').textContent(),/already earned/);
-    assert.match(await page.locator('.sun-deck aside').textContent(),/45 Space Coins/);
+    await coins(72);
     assert.match(await page.locator('.sun-deck aside small').innerText(),/9 \/ 9/);
+    await tap('.sun-deck section>button');
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await flight.selectOption('1');
+    await pathButtons.nth(1).tap();
+    await page.waitForFunction(()=>document.querySelector('.flight-timeline input').valueAsNumber>20);
+    assert.equal(await play.innerText(),'Pause');
+    await pathButtons.last().tap();
+    assert(await page.locator('[data-recover]').isHidden());
+    await seek(990,'Touchdown');
+    await play.tap();
+    await page.waitForFunction(()=>document.querySelector('.sun-deck [data-play]').textContent==='Replay');
+    assert(await page.locator('[data-recover]').isDisabled());
+    await coins(72);
     assert.deepEqual(errors,[]);
     console.log(engine+' passed Flight Base entry and return, 3D inspection, 9 cockpit flights, 38 stops, recovery, coin awards, retry, atlas and reload');
   }finally{await browser.close();}

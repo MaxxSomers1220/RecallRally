@@ -412,3 +412,37 @@ dialog.sun-deck[open]{position:fixed;inset:0;width:100%;height:100dvh;max-width:
  .sun-deck button[data-recover],.sun-deck button[data-model]{font-size:12px}
  .sun-deck [data-recover] span,.sun-deck [data-model] span{padding:5px 6px}
 }
+.sun-deck .flight-timeline{margin:5px auto 0;display:grid;grid-template-columns:74px auto minmax(0,1fr);gap:12px}
+.sun-deck [data-play]{padding-inline:5px;color:#95fff1;border-color:#4bbdc9;min-height:38px}
+.sun-deck .flight-timeline span{color:#ffdb85;font:bold 14px system-ui}
+.sun-deck .flight-timeline input{margin:0;min-width:0;width:100%;height:38px;accent-color:#60ede7;cursor:pointer;touch-action:none}
+.sun-deck .flight-timeline:not([hidden])+p{min-height:2.7em}
+@media(max-width:740px){
+ .sun-deck .flight-timeline{grid-template-columns:60px auto minmax(0,1fr);gap:7px}
+ .sun-deck .flight-timeline span{font-size:12px}
+ .sun-deck .flight-timeline:not([hidden])+p{font-size:14px;min-height:4.05em;margin-bottom:6px}
+ .sun-deck .flight-actions{gap:5px}
+}
+@media(max-height:510px){
+ .sun-deck .flight-timeline{grid-area:auto/1;grid-template-columns:55px auto minmax(0,1fr);gap:5px;margin:0;width:100%}
+ .sun-deck .flight-timeline span{font-size:11px}
+ .sun-deck .flight-actions{grid-row:1/4}
+ .sun-deck .flight-timeline input,.sun-deck [data-play]{min-height:30px;height:30px}
+}
+.sun-deck button.flight-cargo{left:auto;right:10%;transform:none;border:1px solid #d3af6e;border-radius:15px;padding:3px 0;background:linear-gradient(#0b2545ed,#060e23ea)}
+.sun-deck .flight-cargo svg{height:clamp(42px,8vh,78px)}
+.sun-deck .flight-cargo span{border:none;background:none;box-shadow:none;padding:4px}
+.sun-deck .flight-cargo:disabled{border-color:#6ceacb;background:#092639ed}
+.sun-deck .flight-cargo:disabled svg{position:absolute;inset:0;pointer-events:none}
+@media(max-width:740px){
+ .sun-deck button.flight-cargo{right:7%;width:110px;font-size:11px}
+ .sun-deck .flight-cargo svg{height:42px}
+}
+@media(max-height:510px){
+ .sun-deck .flight-timeline:not([hidden])+p{min-height:2.7em;font-size:11px;margin:1px}
+}
+@media(max-width:480px) and (max-height:740px) and (orientation:portrait){
+ .sun-deck button.flight-cargo{right:3%;width:20%;padding:0}
+ .sun-deck .flight-cargo:enabled span{position:absolute;clip-path:inset(50%)}
+ .sun-deck .flight-cargo:disabled{width:110px}
+}
