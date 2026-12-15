@@ -1916,7 +1916,7 @@ body[data-academy-view=classic] #home-view .home-choice {
  .academy-court button.court-rocket{width:12dvh}
  .court-rocket span{padding:3px 6px}
 }
-dialog.luna[open]{position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:transparent;overflow:hidden;color:white;isolation:isolate;user-select:none;-webkit-user-select:none;touch-action:none;font:700 15px system-ui,sans-serif}
+dialog.luna[open]{position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:transparent;overflow:hidden;color:white;isolation:isolate;user-select:none;-webkit-user-select:none;font:700 15px system-ui,sans-serif}
 dialog.luna::backdrop{background:transparent}
 .luna canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .luna button{margin:0;border:1px solid #8ce8ffab;box-shadow:inset 0 -4px #09092c8a,0 3px 12px #04052470;background:linear-gradient(#233061ef,#12143aed);color:#f4f9ff;padding:0 16px;min-height:46px;min-width:46px;border-radius:14px;cursor:pointer;touch-action:none;font:700 14px system-ui}
@@ -1927,9 +1927,15 @@ dialog.luna::backdrop{background:transparent}
 .luna-exit,.luna-skip,.luna-counter{position:absolute;top:var(--top)}
 .luna-exit{left:var(--edge)}
 .luna-skip,.luna-counter{right:var(--edge)}
-.luna-counter{display:flex;align-items:center;gap:8px;line-height:44px;background:#0a1031bf;border-radius:14px;padding:0 12px;border:1px solid #8583b8}
+.luna .luna-counter{display:flex;align-items:center;gap:8px;padding:0 12px}
+.luna-counter span{display:flex;align-items:center;gap:4px}
 .luna-counter i{font-style:normal;color:#8c90b9;font-size:23px}
 .luna-counter i.charged{color:#ffdc72;text-shadow:0 0 9px #ff8d20}
+.luna-missions{position:absolute;top:calc(var(--top) + 56px);right:var(--edge);box-sizing:border-box;width:min(320px,calc(100% - 2 * var(--edge)));max-height:calc(100% - var(--top) - var(--bottom) - 135px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:12px;background:#101637f7;border:1px solid #8ce8ffab;border-radius:14px;box-shadow:0 4px 18px #04052494}
+.luna-missions p{margin:0 0 9px;color:#ffe9a2;font-size:16px}
+.luna-missions ul{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.luna .luna-missions button{display:grid;gap:3px;align-content:center;width:100%;padding:7px 10px;text-align:left;touch-action:pan-y}
+.luna-missions button span{color:#d6e2ff;font-size:12px;font-weight:500}
 .luna-logo{position:absolute;top:max(9%,55px);left:50%;transform:translateX(-50%) skew(-10deg);white-space:nowrap;text-align:center;pointer-events:none}
 .luna-logo b{display:block;font:1000 clamp(30px,6.7vmin,70px)/1.14 'Arial Black',system-ui;letter-spacing:-.06em;color:#fff;background:linear-gradient(#fff 12%,#72ecff 38%,#8f90ff 49%,#271a83 50%,#ff5eeb 62%,#fff4e9 94%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:1px #ebedff;filter:drop-shadow(0 3px #620f8e) drop-shadow(0 0 9px #ec21db88)}
 .luna-logo small{letter-spacing:.27em;color:#ffe9a2;text-shadow:0 0 6px #ec239a;font:bold clamp(10px,1.6vmin,16px) monospace}
@@ -1955,14 +1961,21 @@ dialog.luna::backdrop{background:transparent}
  .luna-logo b{font-size:clamp(33px,9.6vw,58px)}
  .luna-logo small{text-shadow:0 1px 3px #13133c,0 0 5px #13133c}
 }
-.luna .luna-flights{position:absolute;top:var(--top);left:50%;transform:translateX(-50%);background:linear-gradient(#4145ad,#532578);border-color:#ffdb8b;color:#ffeeb2;white-space:nowrap}
+.luna .luna-flight-guide,.luna .luna-flight-door{position:absolute;background:linear-gradient(#4145ad,#532578);border-color:#ffdb8b;color:#ffeeb2;white-space:nowrap}
+.luna .luna-flight-guide{top:var(--top);left:50%;transform:translateX(-50%)}
+.luna .luna-flight-door{transform:translate(-50%,-50%);padding:0 12px;font-size:13px}
 @media(max-width:480px){
- .luna .luna-flights{font-size:12px;padding:0 7px}
- .luna .luna-counter{gap:2px;padding:0 5px}
+ .luna .luna-flight-guide{font-size:12px;padding:0 7px}
+ .luna .luna-counter{gap:4px;padding:0 6px;font-size:12px}
+ .luna-counter span{gap:2px}
  .luna .luna-counter i{font-size:16px}
  .luna{--edge:8px}
 }
-@media(max-height:620px) and (orientation:landscape){.luna .luna-flights{left:auto;right:calc(var(--edge) + 123px);transform:none}}
+@media(max-width:360px){
+ .luna .luna-counter i{font-size:11px}
+ .luna .luna-flight-guide{font-size:11px;padding:0 5px}
+}
+@media(max-height:620px) and (orientation:landscape){.luna .luna-flight-guide{left:auto;right:calc(var(--edge) + 165px);transform:none}}
 </style>
 <style id="rally-startup-styles">
 /* No loading overlay without JavaScript; the normal help/fallback stays readable. */
@@ -7064,6 +7077,12 @@ function academyTrails(plan) {
 }
 // A round trip from the academy. No profile, reward, or save mutations.
 function visitNeonMoon(berth, reduced, resetCourt) {
+  const stations = [
+    {x:185, name:'Power Relay', mission:'Light the landing deck.', restored:'Landing deck lit.', color:'#5efaff'},
+    {x:740, name:'Comms Tower', mission:'Reconnect the base to Panther Academy.', restored:'Academy signal restored.', color:'#ff65c7'},
+    {x:1310, name:'Habitat Hub', mission:'Bring the crew quarters online.', restored:'Crew quarters online.', color:'#ffda62'}
+  ];
+  const flightBaseX=1640, deckEnd=1790;
   const academy = berth.closest('.academy-court');
   const ship = berth.querySelector('img');
   const base = new Image();
@@ -7072,21 +7091,36 @@ function visitNeonMoon(berth, reduced, resetCourt) {
   dialog.className = 'luna';
   dialog.setAttribute('aria-label','Neon Moon • Suncrest flight');
   dialog.innerHTML = `
-    <canvas aria-label="Moon base. Tap a star to jump to it, or use the arrow keys and space bar."></canvas>
+    <canvas aria-label="Moon base. Tap a power star, or move with the arrow keys and jump with Space. Visit the Flight Base at the far end of the deck."></canvas>
     <button class="luna-exit" type="button">‹ Academy</button>
     <button class="luna-skip" type="button">Skip flight ›</button>
-    <button type="button" class="luna-flights" hidden>Space Flights ›</button>
-    <div class="luna-counter" hidden><i>★</i><i>★</i><i>★</i></div>
+    <button type="button" class="luna-flight-guide" hidden>Flight Base ›</button>
+    <button type="button" class="luna-counter" aria-expanded="false" aria-controls="luna-missions" hidden>
+      Missions <span aria-hidden="true"><i>★</i><i>★</i><i>★</i></span>
+    </button>
     <div class="luna-logo" hidden><b>NEON MOON</b><small>LUNAR BASE • 1986</small></div>
+    <button type="button" class="luna-flight-door" hidden>Approach</button>
     <div class="luna-dock" hidden>
       <button type="button" data-luna="left" aria-label="Walk left">←</button>
       <button type="button" data-luna="right" aria-label="Walk right">→</button>
       <output aria-live="polite"></output>
       <button type="button" data-luna="jump" class="luna-jump">Jump ↑</button>
-    </div>`;
+    </div>
+    <section class="luna-missions" id="luna-missions" aria-label="Moon Base missions" hidden>
+      <p>Restore the Moon Base</p>
+      <ul>${stations.map((station,index)=>`
+        <li><button type="button" data-station="${index}">
+          <strong>${station.name}</strong>
+          <span>${station.mission}</span>
+        </button></li>`).join('')}</ul>
+    </section>`;
   const find = s => dialog.querySelector(s);
   const canvas=find('canvas'), ctx=canvas.getContext('2d');
   const counter=find('.luna-counter'), message=find('output');
+  const flightGuide=find('.luna-flight-guide'), flightDoor=find('.luna-flight-door');
+  const missionPanel=find('.luna-missions');
+  const missionButtons=Array.from(missionPanel.querySelectorAll('button'));
+  const indicators=Array.from(counter.querySelectorAll('i'));
   const portrait = new Image();
   const art=renderGameHero(avatarLook,{idPrefix:'luna-face',pose:'idle'}).replace(/<image\b[^>]*>/g,'');
   portrait.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(
@@ -7096,11 +7130,9 @@ function visitNeonMoon(berth, reduced, resetCourt) {
   let seed=1986;
   const random=()=>((seed=seed*16807%2147483647)/2147483647);
   const dust=Array.from({length:160},()=>[random(),random(),random(),random()]);
-  const colors=['#5efaff','#ff65c7','#ffda62'];
   let W,H,ground,scale,screenX,t=0,flight=0,frame,last,landed=false,step=-1;
   let x=0,y=0,vy=0,face=1,stride=0,target=null,assist=false,queued=0;
   let guide=null,charge=0,celebrate=-10,beat=-1;
-  const stars=[{x:185},{x:740},{x:1310}];
   const held=new Map(), sparks=[];
   const pressed=key=>[...held.values()].includes(key);
   const shipX=-175;
@@ -7243,10 +7275,10 @@ function visitNeonMoon(berth, reduced, resetCourt) {
   function arrive(){
     if(landed)return;
     landed=true;dialog.dataset.landed='true';
-    for(const el of [counter,find('.luna-flights'),find('.luna-dock'),find('.luna-logo')])el.hidden=false;
+    for(const el of [counter,flightGuide,find('.luna-dock'),find('.luna-logo')])el.hidden=false;
     find('.luna-skip').hidden=true;
     find('.luna-exit').focus({preventScroll:true});
-    message.textContent='Jump for 3 power stars or tap them to fly!';
+    message.textContent='Restore three stations. Jump into a power star or choose a station in Missions.';
     chord([440,554,659,880]);
   }
   function panorama(){
@@ -7293,12 +7325,13 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     for(let i=-16;i<17;i++){
       const a=100*i-((x+250)%100),b=W/2+a;
       path([[b,y],[b+a*.9,H]],'#0c103b',3);
-      box(b+4,y+6,85,4,i%3?'#ffca71':'#fff1c5');
+      box(b+4,y+6,85,4,stations[0].lit?(i%3?'#ffca71':'#fff1c5'):'#82738e');
       box(b+4,y+35,90,10,'#171339');
       box(b+6,y+37,86,3,charge===3?'#ffe67f':'#fb62d1');
     }
   }
-  function tower(px,lit,color,index){
+  function tower(px,station,index){
+    const {lit,color,name}=station;
     const py=ground-8;
     ctx.save();ctx.translate(px,py);
     box(-38,-13,76,21,'#0e1032');
@@ -7319,6 +7352,37 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     if(!lit){
       path([[-10,dy-66],[0,dy-57],[10,dy-66]],'#fff5af',4);
     }
+    ctx.font='700 '+Math.max(18,12*W/canvas.clientWidth)+'px system-ui';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    const labelWidth=ctx.measureText(name).width+24;
+    box(-labelWidth/2,dy-112,labelWidth,32,'#101637ee');
+    box(-labelWidth/2,dy-81,labelWidth,2,color);
+    ctx.fillStyle='#fff9e1';ctx.fillText(name,0,dy-96);
+    ctx.restore();
+  }
+  function drawFlightBase(px,ready){
+    const color=ready?'#ffe59a':'#77e8fb';
+    ctx.save();ctx.translate(px,ground);
+    oval(0,1,132,10,'#0d1030');
+    path([[-127,-95],[-93,-151],[74,-151],[125,-110],[125,0],[-127,0]],'#343c68',0,true);
+    path([[-127,-95],[-93,-151],[74,-151],[125,-110]],'#a2c9ef',5);
+    box(-127,-99,252,8,'#131936');
+    box(-127,-91,252,3,'#77e8fb');
+    for(const sx of [-91,65]){
+      box(sx,-77,26,45,'#151d43');
+      box(sx+3,-73,20,16,'#73def0');
+      box(sx+3,-52,20,16,'#428eaf');
+    }
+    box(-53,-87,106,87,'#111936');
+    box(-44,-79,88,79,'#27365c');
+    box(-41,-76,39,75,'#435481');
+    box(2,-76,39,75,'#435481');
+    box(-44,-6,88,6,color);
+    box(-63,-76,5,61,color);box(58,-76,5,61,color);
+    box(-109,-189,218,35,'#101934');
+    box(-109,-156,218,2,'#a2c9ef');
+    ctx.fillStyle='#fff4cd';ctx.font='900 23px system-ui';ctx.textAlign='center';
+    ctx.fillText('FLIGHT BASE',0,-163);
     ctx.restore();
   }
   function astronaut(px){
@@ -7365,10 +7429,36 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     }
   }
   function jump(){queued=.16;}
+  const atFlightBase=()=>Math.abs(x-flightBaseX)<=56;
+  function approachFlightBase(){
+    if(atFlightBase()){
+      flightDoor.focus({preventScroll:true});
+      return;
+    }
+    target=flightBaseX;
+    assist=false;
+    message.textContent='Heading to the Flight Base.';
+  }
+  function placeFlightDoor(){
+    const px=(screenX+flightBaseX)*canvas.clientWidth/W;
+    flightDoor.hidden=px<60||px>canvas.clientWidth-60;
+    if(flightDoor.hidden)return;
+    flightDoor.style.left=px+'px';
+    flightDoor.style.top=(ground-42)*canvas.clientHeight/H+'px';
+    const ready=atFlightBase();
+    const label=ready?'Enter Flight Base':'Walk to Flight Base';
+    if(flightDoor.getAttribute('aria-label')===label)return;
+    flightDoor.setAttribute('aria-label',label);
+    flightDoor.textContent=ready?'Enter':'Approach';
+    if(ready&&target===flightBaseX){
+      message.textContent='Flight Base. Enter to choose a space flight.';
+      if(document.activeElement===flightGuide)flightDoor.focus({preventScroll:true});
+    }
+  }
   function play(dt){
     score();
     const dir=Number(pressed('right'))-Number(pressed('left'));
-    if(dir)target=null;
+    if(dir){target=null;assist=false;}
     const dx=target===null?dir*300*dt:clamp(target-x,-300*dt,300*dt);
     if(assist&&target!==null&&Math.abs(target-x)<174&&!y)jump();
     if(queued>0&&y===0){vy=592;queued=0;note(240,.36,.06,0,false,725);}
@@ -7376,27 +7466,32 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     vy-=890*dt;y=Math.max(0,y+vy*dt);
     if(!y)vy=0;
     if(dx)face=Math.sign(dx);
-    x=clamp(x+dx,shipX,1500);
+    x=clamp(x+dx,shipX,deckEnd);
     stride=dx?stride+dt*13:0;
     if(target===x&&!assist)target=null;
-    for(const [i,s] of stars.entries()){
+    for(const [i,s] of stations.entries()){
       if(s.lit||Math.abs(x-s.x)>55||y<62)continue;
       s.lit=true;charge++;celebrate=t;
       if(assist&&target===s.x)assist=false;
-      burst(s.x,ground-185,colors[i]);
-      counter.children[i].classList.add('charged');
+      burst(s.x,ground-185,s.color);
+      indicators[i].classList.add('charged');
+      missionButtons[i].querySelector('span').textContent='Restored. Visit again.';
       chord(charge===3?[440,554,659,880,1108,1318]:[523,659,784]);
-      message.textContent=charge===3?'Base online! All three stars are shining.':(3-charge===1?'One more star!':'Two stars to go!');
+      message.textContent=charge===3
+        ? s.restored+' Base online! Visit the Flight Base for a space flight.'
+        : s.restored+' '+charge+' of 3 stations restored.';
     }
-    screenX=clamp(W*.43-x,W-1500-W*.62,W*.49-shipX);
+    screenX=clamp(W*.43-x,W-deckEnd-W*.62,W*.49-shipX);
     panorama();deck();
     const pad=screenX+shipX;
     const shipHeight=Math.min(W*.37,330);
     oval(pad,ground,shipHeight*.34,shipHeight*.042,'#131838','#98fcff',3);
     rocket(pad,ground,shipHeight,0);
-    for(const [i,s] of stars.entries())tower(screenX+s.x,s.lit,colors[i],i);
+    for(const [i,s] of stations.entries())tower(screenX+s.x,s,i);
+    drawFlightBase(screenX+flightBaseX,atFlightBase());
     astronaut(screenX+x);
-    const nearest=stars.filter(s=>!s.lit).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
+    placeFlightDoor();
+    const nearest=stations.filter(s=>!s.lit).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
     guide=null;
     if(nearest){
       const pos=screenX+nearest.x;
@@ -7405,12 +7500,12 @@ function visitNeonMoon(berth, reduced, resetCourt) {
         ctx.save();ctx.translate(guide.px,ground-185);
         ctx.scale(pos<30?-1:1,1);
         oval(0,0,48,36,'#0b133cde','#ffeaab');
-        star(-9,0,21,colors[stars.indexOf(nearest)]);
+        star(-9,0,21,nearest.color);
         path([[18,-11],[30,0],[18,11]],'#fff4ab',5);ctx.restore();
       }
     }
     if(!reduced&&charge===3&&t-celebrate<5&&sparks.length<75)
-      burst(random()*W-screenX,H*(.18+.23*random()),colors[Math.floor(random()*3)]);
+      burst(random()*W-screenX,H*(.18+.23*random()),stations[Math.floor(random()*3)].color);
     for(let i=sparks.length-1;i>=0;i--){
       const p=sparks[i];p.px+=dt*p.vx;p.py+=dt*p.vy;p.vy+=dt*235;p.life-=dt;
       if(p.life<0){sparks.splice(i,1);continue;}
@@ -7441,12 +7536,36 @@ function visitNeonMoon(berth, reduced, resetCourt) {
   const keys={ArrowRight:'right',d:'right',ArrowLeft:'left',a:'left',ArrowUp:'jump',w:'jump',' ':'jump'};
   dialog.onkeydown=e=>{
     e.stopPropagation();
+    if(e.key===' '&&e.target.closest('.luna-counter,.luna-missions,.luna-flight-guide,.luna-flight-door'))return;
     const key=keys[e.key];
     if(landed&&key&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
       e.preventDefault();if(!e.repeat)setKey(e.code,key);
     }
   };
-  dialog.onkeyup=e=>held.delete(e.code);
+  dialog.onkeyup=e=>{held.delete(e.code);};
+  function showMissions(show){
+    missionPanel.hidden=!show;
+    counter.setAttribute('aria-expanded',String(show));
+    if(show)(missionButtons[stations.findIndex(station=>!station.lit)]||missionButtons[0]).focus();
+    else counter.focus();
+  }
+  counter.onclick=()=>showMissions(missionPanel.hidden);
+  dialog.oncancel=event=>{
+    if(missionPanel.hidden)return;
+    event.preventDefault();
+    showMissions(false);
+  };
+  for(const [i,button] of missionButtons.entries()){
+    button.onclick=()=>{
+      const station=stations[i];
+      target=station.x;
+      assist=!station.lit;
+      message.textContent=assist
+        ? 'Heading to '+station.name+'. '+station.mission
+        : 'Revisiting '+station.name+'. '+station.restored;
+      showMissions(false);
+    };
+  }
   for(const button of dialog.querySelectorAll('[data-luna]')){
     button.onpointerdown=e=>{
       button.setPointerCapture(e.pointerId);setKey(e.pointerId,button.dataset.luna);
@@ -7456,7 +7575,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     button.onclick=e=>{
       if(e.detail!==0)return;
       if(button.dataset.luna==='jump')jump();
-      else{target=clamp(x+(button.dataset.luna==='left'?-105:105),shipX,1500);assist=false;}
+      else{target=clamp(x+(button.dataset.luna==='left'?-105:105),shipX,deckEnd);assist=false;}
     };
   }
   canvas.onclick=e=>{
@@ -7464,17 +7583,22 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     const px=e.clientX*W/canvas.clientWidth-screenX,py=e.clientY*H/canvas.clientHeight;
     const match=Math.abs(py-ground+185)<95 && (
       guide&&Math.abs(px+screenX-guide.px)<65 ? guide.star :
-      stars.find(s=>!s.lit&&Math.abs(px-s.x)<65)
+      stations.find(s=>!s.lit&&Math.abs(px-s.x)<65)
     );
     assist=!!match;
-    target=match?match.x:clamp(px,shipX,1500);
+    target=match?match.x:clamp(px,shipX,deckEnd);
     if(!match&&py<ground-40)jump();
   };
-  const flights=find('.luna-flights');
-  flights.onclick=()=>{
+  flightGuide.onclick=approachFlightBase;
+  flightDoor.onclick=()=>{
+    if(!atFlightBase()){
+      approachFlightBase();
+      return;
+    }
+    target=null;
     cancelAnimationFrame(frame);
     releaseAll();
-    const atlas=openFieldWorkshop(flights,'Space Flights',workshopRoutes,'routes');
+    const atlas=openFieldWorkshop(flightDoor,'Space Flights',workshopRoutes,'routes');
     atlas.addEventListener('close',()=>{
       if(dialog.open)frame=requestAnimationFrame(tick);
     },{once:true});
@@ -11078,7 +11202,7 @@ function workshopRoutes(root) {
     bridge.setAttribute('aria-label','Suncrest cockpit');
     bridge.innerHTML=`
       <canvas tabindex="0" aria-label="Drag or use arrow keys to look around"></canvas>
-      <header><button data-return>‹ ${document.querySelector('.luna[open]')?'Moon':'Back'}</button>
+      <header><button data-return>‹ ${document.querySelector('.luna[open]')?'Flight Base':'Back'}</button>
       <select aria-label="Choose a flight">${space.map((v,i)=>'<option value="'+i+'">'+v.name+'</option>').join('')}</select>
       <button data-chart>Atlas ›</button></header>
       <aside>✦ SUNCREST <span></span></aside>

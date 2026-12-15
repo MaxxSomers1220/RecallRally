@@ -9,7 +9,7 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
 (async () => {
   const browser = await browserType.launch(engine==='chromium' ? {executablePath:process.env.CHROMIUM_PATH, args:['--disable-webgl']} : {});
   try {
-    const page = await browser.newPage({viewport:{width:1366,height:768},hasTouch:true});
+    const page = await browser.newPage({viewport:{width:820,height:1180},hasTouch:true});
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.setDefaultTimeout(20000);
@@ -22,9 +22,13 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     await page.goto('http://test.local/');
     await page.emulateMedia({reducedMotion:'reduce'});
     const tap=s=>page.locator(s).first().tap();
+    const door=page.getByRole('button',{name:'Enter Flight Base'});
     const board=async()=>{
       await tap('.court-rocket');
-      await tap('.luna-flights');
+      await tap('.luna-flight-guide');
+      await door.waitFor();
+      assert.equal(await page.locator('.sun-deck[open]').count(),0,'Reaching the door leaves entry up to the player');
+      await door.tap();
       await page.waitForSelector('.sun-deck[open]');
     };
     await board();
@@ -51,7 +55,10 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     assert.equal(await page.locator('.flight-slot select').inputValue(),'8');
     await tap('[data-suncrest]');
     await tap('[data-return]');
-    await page.locator('.luna-flights').waitFor();
+    await door.waitFor();
+    assert.ok(await door.evaluate(button=>button===document.activeElement),'Returning restores focus at the Flight Base door');
+    await door.press('Enter');
+    await page.waitForSelector('.sun-deck[open]');
     await page.reload();
     await board();
     await tap('[data-check]');
@@ -59,6 +66,6 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     assert.match(await page.locator('.sun-deck output').textContent(),/already earned/);
     assert.match(await page.locator('.sun-deck aside').textContent(),/45 Space Coins/);
     assert.deepEqual(errors,[]);
-    console.log(engine+' passed 9 cockpit flights, 38 stops, coin awards, retry, atlas and reload');
+    console.log(engine+' passed Flight Base entry and return, 9 cockpit flights, 38 stops, coin awards, retry, atlas and reload');
   }finally{await browser.close();}
 })();
