@@ -56,3 +56,47 @@ id='river';assert.equal(offline.init().coins,0);
 id='ellie';assert.equal(offline.init().wear.wand,'frost');
 assert.equal(load().current.coins,0);
 console.log('PASS coin migration, profile isolation, spending, placement bounds, satellite replay, storage failure and reload');
+
+// A pinned wish reserves no funds. The checkout price and profile remain current.
+id='sprout-test';
+const player=load();
+player.round();player.answer();player.answer();
+assert.equal(player.current.coins,12);
+assert(player.wish('pixel'));assert(player.wish('sprout'));
+assert(!player.wish('unknown'));assert(!player.buy('sprout'));
+assert.equal(load().current.wish,'sprout');
+for(let i=0;i<8;i++)player.answer();
+player.round();
+assert.equal(player.current.coins,30);
+assert(!player.buy('sprout',{balance:12}));
+assert(player.buy('sprout',{equipNow:false,balance:30}));
+assert(!player.buy('sprout'));assert(!player.wish('sprout'));
+assert.equal(player.current.wish,null);assert(!player.welcome());
+player.equip('sprout');
+assert(load().welcome());assert(!player.welcome());
+assert.equal(player.current.coins,6);
+assert.equal(player.current.owned.join(','),'sprout');
+assert(player.buy('rug'));assert.equal(player.current.coins,0);
+player.round();assert(player.buy('roses'));player.round();
+assert.equal(load().current.rounds-player.current.planted.roses,1);
+assert(player.buy('lamp'));player.toggleLight('lamp');
+assert.equal(load().current.lights.lamp,false);
+player.wish('planet');
+id='ellie';assert.equal(player.init().wish,null);assert.equal(player.current.placed.sofa.room,'House');
+id='sprout-test';assert.equal(player.init().wish,'planet');
+assert.equal(player.current.salvage.length,0);
+const blocked=load(true);
+blocked.answer();blocked.wish('sprout');
+assert.equal(blocked.current.wish,'sprout');
+assert.equal(load().current.wish,'planet');
+console.log('PASS wishes, exact checkout, one welcome, garden growth, lighting and session isolation');
+
+// A pre-upgrade plant keeps its placement and begins growing on the next round.
+id='old-garden';
+const key='recall-rally.wallet.v1',legacy=JSON.parse(storage.get(key));
+legacy[id]={coins:13,owned:['sunflowers'],placed:{sunflowers:{room:'Garden',x:51,y:77}}};
+storage.set(key,JSON.stringify(legacy));
+const old=load();assert.equal(old.current.coins,13);
+assert.equal(old.current.planted.sunflowers,0);old.round();
+assert.equal(load().current.rounds,1);assert.equal(old.current.placed.sunflowers.x,51);
+console.log('PASS existing garden migration');

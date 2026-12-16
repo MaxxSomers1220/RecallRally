@@ -22,18 +22,22 @@ const RallyWallet=(()=>{
     {id:'globe',name:'Atlas globe',group:'Furniture',price:8,art:6,rooms:['House','Garage'],width:17},
     {id:'chair',name:'Reading chair',group:'Furniture',price:9,art:7,rooms:['House'],width:22},
     {id:'lamp',name:'Starlight lamp',group:'Furniture',price:5,art:15,rooms:['House','Garage'],width:18},
+    {id:'rug',name:'Crescent rug',group:'Furniture',price:6,night:1,rooms:['House'],width:37,detail:'Step on the crescent to scatter stars.'},
+    {id:'planet',name:'Planet lamp',group:'Furniture',price:18,night:2,rooms:['House','Garage'],width:19,detail:'Light the room with a turquoise glow.'},
+    {id:'bed',name:'Charging bed',group:'Furniture',price:28,night:3,rooms:['House','Garage'],width:24,detail:'A cozy charging spot for a robot pet.'},
+    {id:'projector',name:'Star projector',group:'Furniture',price:54,night:4,rooms:['House'],width:20,detail:'Project moving constellations on the ceiling.'},
     {id:'peaks',name:'Academy dawn',group:'Art',price:4,rooms:['House'],width:20,wall:true},
     {id:'moon',name:'Neon Moon',group:'Art',price:7,rooms:['House'],width:20,wall:true},
     {id:'red',name:'Cherry Comet',group:'Cars',price:25,art:8,rooms:['Garage','Yard'],width:43},
     {id:'blue',name:'Sky Racer',group:'Cars',price:35,art:9,rooms:['Garage','Yard'],width:43},
     {id:'spring',name:'Star fountain',group:'Garden',price:16,art:10,rooms:['Yard','Garden'],width:28},
     {id:'bench',name:'Park bench',group:'Garden',price:9,art:11,rooms:['Yard','Garden'],width:26},
-    {id:'roses',name:'Roses',group:'Garden',price:3,art:12,rooms:['Garden','Yard','House'],width:15},
-    {id:'sunflowers',name:'Sunflowers',group:'Garden',price:4,art:13,rooms:['Garden','Yard'],width:16},
+    {id:'roses',name:'Roses',grows:true,group:'Garden',price:3,art:12,rooms:['Garden','Yard','House'],width:15},
+    {id:'sunflowers',name:'Sunflowers',grows:true,group:'Garden',price:4,art:13,rooms:['Garden','Yard'],width:16},
     {id:'apple',name:'Apple tree',group:'Garden',price:12,art:14,rooms:['Garden','Yard'],width:31}
   ];
   const items=new Map(catalog.map(item=>[item.id,item]));
-  const empty=()=>({coins:0,owned:[],wear:{},placed:{},salvage:[],wins:[]});
+  const empty=()=>({coins:0,owned:[],wear:{},placed:{},salvage:[],wins:[],wish:null,welcome:false,rounds:0,planted:{},lights:{}});
   const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
   function position(item,room,x,y){
     if(!item?.rooms?.includes(room)||!Number.isFinite(x)||!Number.isFinite(y))return null;
@@ -46,8 +50,17 @@ const RallyWallet=(()=>{
     if(Number.isSafeInteger(source.coins)&&source.coins>=0)data.coins=source.coins;
     const valid=(list,allowed)=>[...new Set(Array.isArray(list)?list.filter(allowed):[])];
     data.owned=valid(source.owned,id=>items.has(id));
+    if(items.has(source.wish)&&!data.owned.includes(source.wish))data.wish=source.wish;
+    data.welcome=source.welcome===true&&data.owned.includes('sprout');
+    if(Number.isSafeInteger(source.rounds)&&source.rounds>=0)data.rounds=source.rounds;
     for(const id of data.owned){
+      if(typeof source.lights?.[id]==='boolean')data.lights[id]=source.lights[id];
       const item=items.get(id);
+      if(item.grows){
+        // Start the extra blooms for flowers owned before this upgrade, too.
+        const start=source.planted?.[id];
+        data.planted[id]=Number.isSafeInteger(start)&&start>=0&&start<=data.rounds?start:data.rounds;
+      }
       if(item.slot&&source.wear?.[item.slot]===id)data.wear[item.slot]=id;
       const p=source.placed?.[id],pos=p&&position(item,p.room,p.x,p.y);
       if(pos)data.placed[id]=pos;
@@ -109,18 +122,36 @@ const RallyWallet=(()=>{
     if(flight&&flights.includes(flight)&&!data.wins.includes(flight))data.wins.push(flight);
     credit(1);
   }
-  function round(seal=false){init();credit(10,seal?'Seal earned':'Round complete');}
+  function round(seal=false){init();data.rounds++;credit(10,seal?'Seal earned':'Round complete');}
   function recover(name){
     init();
     if(!flights.includes(name)||data.salvage.includes(name))return false;
     data.salvage.push(name);credit(SATELLITE_REWARD,'Satellite');return true;
   }
-  function buy(id){
+  function wish(id){
+    init();
+    if(id!==null&&(!items.has(id)||data.owned.includes(id)))return false;
+    data.wish=id;save();return true;
+  }
+  function welcome(){
+    if(!init().welcome||data.wear.pet!=='sprout')return false;
+    data.welcome=false;save();return true;
+  }
+  function toggleLight(id){
+    if(!init().owned.includes(id)||!['lamp','planet','projector'].includes(id))return;
+    data.lights[id]=data.lights[id]===false;
+    save();
+  }
+  function buy(id,{equipNow=true,balance}={}){
     const item=items.get(id);
     init();
+    if(balance!==undefined&&data.coins!==balance)return false;
     if(!item||data.owned.includes(id)||data.coins<item.price)return false;
     data.coins-=item.price;data.owned.push(id);
-    if(item.slot)data.wear[item.slot]=id;
+    if(data.wish===id)data.wish=null;
+    if(id==='sprout')data.welcome=true;
+    if(item.grows)data.planted[id]=data.rounds;
+    if(item.slot&&equipNow)data.wear[item.slot]=id;
     save();return true;
   }
   function equip(id){
@@ -130,13 +161,25 @@ const RallyWallet=(()=>{
     else data.wear[slot]=id;
     save();
   }
+  // Restrict only new placements. Existing rooms load at their original coordinates.
+  function placement(item,room,x,y){
+    const p=position(item,room,x,y);
+    if(!p)return null;
+    if(room==='Yard'&&p.x-item.width/2<25){
+      const safeY=61+item.width*1.27;
+      if(safeY>97)p.x=26+item.width/2;
+      else p.y=Math.max(safeY,p.y);
+    }
+    if(item.id==='rug')p.y=Math.max(80,p.y);
+    return p;
+  }
   function place(id,room,x,y){
-    const pos=position(items.get(id),room,x,y);
+    const pos=placement(items.get(id),room,x,y);
     if(!pos||!init().owned.includes(id))return;
     data.placed[id]=pos;save();
   }
   function pack(id){if(init().owned.includes(id)){delete data.placed[id];save();}}
-  return {catalog,items,init,answer,round,recover,buy,equip,place,pack,position,
+  return {catalog,items,init,answer,round,recover,buy,wish,welcome,toggleLight,equip,place,pack,position,placement,
     get current(){return owner===RallyLearning.activeProfile().id?data:init();},
     get session(){return session;}};
 })();

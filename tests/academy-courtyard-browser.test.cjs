@@ -93,6 +93,11 @@ async function check(width,height,touch) {
     await page.goto(base, {waitUntil:'domcontentloaded'});
     await actor.waitFor();
     await page.waitForLoadState('load');
+    assert(await page.locator('.court-wish').isHidden());
+    await press('.court-shop');
+    await press('[data-wish="sprout"]');
+    await press('[data-act="exit"]');
+    await page.locator('.court-wish').waitFor();
     await inspect('court');
     await press('.court-secret');
     await page.locator('.court-prints').waitFor();
@@ -198,6 +203,13 @@ async function check(width,height,touch) {
       progress:questProgress
     }));
     assert.deepEqual(saved,{name:'River Scout',look:'panther',actor:'panther',progress:1});
+    await press('.court-house');
+    await press('[data-act=shelf]');
+    await press('[data-memory="0"]');
+    assert.match(await page.locator('.rr-pop p').innerText(),/Mosswood Meadows/);
+    await press('[data-dismiss]');
+    await press('[data-act=exit]');
+    assert.equal(await page.evaluate(()=>RallyWallet.current.coins),beforeSeal+14);
     await enter('Rescue Rigby','#world-next');
     assert.match(await page.locator('#world-next').innerText(),/Firefly Forest/);
     await home();

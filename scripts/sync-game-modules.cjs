@@ -69,7 +69,7 @@ for(const [key,file] of Object.entries({
   court:'courtyard',courtPortrait:'courtyard-portrait',
   suncrest:'suncrest',moon:'neon-moon',
   lunar:'lunar-court',lunarPortrait:'lunar-portrait',
-  village:'village',market:'market',cottage:'cottage',travel:'court-travel',
+  village:'village',market:'market',nights:'moon-nights',cottage:'cottage',travel:'court-travel',
   gravity:'gravity-workshop',gate:'flight-gate',hangar:'flight-hangar',hangarPortrait:'flight-hangar-portrait',
   workshop:'workshop-court',workshopPortrait:'workshop-portrait'
 })){

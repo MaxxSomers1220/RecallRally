@@ -41,18 +41,41 @@ or cell quiz for 10 more coins. A seal earns the same 10-coin bonus once
 for that duel. Ending a practice round early keeps the answer coins and
 skips the bonus. Worked examples and ungraded exploration remain free.
 
-Preview any item. **Buy & equip** puts a pet, outfit, hat or wand on the
-hero. The **Owned** tab lets you switch items or unequip them to restore
-your usual hero look. A robot pet follows your hero in the courtyard and
-joins you at home.
+Tap the heart next to any unowned item to pin one wish. Pick another heart
+to switch wishes, or tap the filled heart to clear it. No coins are reserved.
+Tap the picture under your courtyard wallet to visit the item. The Quick
+Recall and Written Practice results show the coins earned and offer a trip
+to the store or another round. A wish never appears on a question.
 
-Tap the blue cottage for **My House**. Choose the house, yard, garden or
-garage, select something you own and tap a spot to place it. Drag it or
-use the arrow keys to rearrange it. Pictures stay on the wall. **Put away**
-keeps the item in your collection. Items that fit more than one space can
-be moved between them.
+Use **Affordable**, **Wished** or **Owned** to browse. Check the subtraction
+before you confirm. Select **Equip now** for wearable items or **Place now**
+to decorate. Sprout's first **Take Sprout home** visit includes a welcome
+by the lamp. The **Owned** filter lets you switch or remove hero accessories.
 
-Balances, purchases and placements are saved per player in this browser,
+In **My House**, visit the house, yard, garden or garage. Tap the floor to
+walk or choose an object to interact. Try the lamps at night, a reading
+chair with Pixel, or a ride in a parked car. Roses and sunflowers grow extra
+blossoms over three completed rounds and never wilt. **Keepsakes** shows the
+active adventure's seals and your own flight quiz and recovery souvenirs.
+
+Open **Decorate** for your things. Select a piece and tap the floor or wall,
+drag a piece or use the arrow keys. **Undo** reverses the last placement,
+move or removal during that visit. **Put away** keeps your item. Switch to
+**Explore** to put the tray away. **Moon Nights** previews all four pieces
+together in a staged room. Try each individually in your furnished room.
+
+A 5-, 10- or 15-question practice round at 80% accuracy earns 14, 18 or 22
+coins including the completion bonus. From zero, with no other spending,
+these are the completed rounds needed to afford each piece on its own.
+
+| Neon Moon Nights piece | Coins | 5 questions | 10 questions | 15 questions |
+| --- | ---: | ---: | ---: | ---: |
+| Crescent rug | 6 | 1 | 1 | 1 |
+| Planet lamp | 18 | 2 | 1 | 1 |
+| Charging bed | 28 | 2 | 2 | 2 |
+| Star projector | 54 | 4 | 3 | 3 |
+
+Balances, wishes, purchases and home details are saved per player in this browser,
 separately from adventure and learning backups. If local storage is
 unavailable, the store shows a warning and works for the current visit.
 On first load the active player receives the browser’s old Space Coins

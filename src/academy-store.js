@@ -8,7 +8,7 @@ const AcademyStore=(()=>{
   // a megabyte, so never repeat it in each shelf card or during a drag.
   function mountArt(){
     const style=document.createElement('style');
-    const sheets={'rr-building':'village','rr-sprite':'market','rr-scene':'cottage','rr-peaks':'court','rr-moon':'moon'};
+    const sheets={'rr-building':'village','rr-sprite':'market','rr-night':'nights','rr-scene':'cottage','rr-peaks':'court','rr-moon':'moon'};
     style.textContent=Object.entries(sheets).map(([selector,key])=>
       `.${selector}{background-image:url("${ACADEMY_PAINT[key]}")}`).join('\n');
     document.head.append(style);
@@ -54,7 +54,9 @@ const AcademyStore=(()=>{
       if((slot==='hat'&&['hood','hoodUp','ears'].includes(key))||(look&&Object.hasOwn(look,key)))wallet.equip(id);
     }
   }
+  const night=i=>`<i class="rr-night" aria-hidden="true" style="background-position:${(i%3)*50}% ${i<3?0:100}%"></i>`;
   function icon(item){
+    if(item.night)return night(item.night);
     if(Number.isInteger(item.art))return sprite(item.art);
     if(item.slot==='hat')return svg('-91 -90 182 182',`<g transform="translate(0 17)">${hat(item.id)}</g>`);
     if(item.slot==='wand')return svg('-85 -85 170 170',`<g transform="rotate(34) translate(0 -44)">${wand(item.id)}</g>`);
@@ -75,120 +77,371 @@ const AcademyStore=(()=>{
     const i=rooms.indexOf(room);
     return `background-position:${i%2?'right':'left'} ${i<2?'top':'bottom'}`;
   }
-  function styleAt(item,pos){
-    return `width:${item.width}%;left:${pos.x}%;top:${pos.y}%;z-index:${Math.round(pos.y)}`;
+  function goalText(it,coins){
+    const gap=it.price-coins;
+    return gap>0?`${gap} more coin${gap===1?'':'s'} for ${it.name}!`:`You can bring ${it.name} home!`;
   }
-  function placed(room){
-    return Object.entries(wallet.current.placed).map(([id,pos])=>{
-      if(pos.room!==room)return '';
-      const it=items.get(id);
-      return `<button type="button" class="rr-piece" data-piece="${id}" style="${styleAt(it,pos)}" aria-label="Move ${it.name}">${icon(it)}</button>`;
-    }).join('');
+  function showWish(el,data){
+    const it=items.get(data.wish);
+    el.hidden=!it;
+    if(!it){el.replaceChildren();return;}
+    el.title=goalText(it,data.coins);
+    el.setAttribute('aria-label',`Visit ${it.name}. ${el.title}`);
+    el.innerHTML=`<span class="rr-thumb">${icon(it)}</span><span>${data.coins>=it.price?'Ready!':data.coins+' / '+it.price}
+      <progress value="${Math.min(it.price,data.coins)}" max="${it.price}"></progress></span>`;
   }
-  function open(home,opener){
-    const dialog=document.createElement('dialog');
+  function summary(correct,finished){
+    const root=document.getElementById('summary-view');
+    const panel=document.createElement('section');
+    panel.className='rr-earnings';
+    root.querySelector('.summary-hero').after(panel);
+    const profile=RallyLearning.activeProfile().id;
+    function refresh(){
+      if(RallyLearning.activeProfile().id!==profile){panel.remove();return;}
+      const data=wallet.init(),it=items.get(data.wish);
+      const text=finished?`${correct} for answers + 10 for finishing = ${correct+10} coins.`:
+        `${correct} coin${correct===1?'':'s'} for answers.`;
+      panel.innerHTML=`${coin}<div><strong>${text} You now have ${data.coins}.</strong>
+        ${it?`<div>${goalText(it,data.coins)}</div>`:''}</div>
+        ${it?`<button class="rr-progress"></button><button class="primary">Visit ${it.name}</button>
+          <button class="secondary">Keep playing</button>`:''}`;
+      if(!it)return;
+      const badge=panel.querySelector('.rr-progress'),visit=panel.querySelector('.primary');
+      showWish(badge,data);
+      badge.onclick=visit.onclick=()=>open(false,visit,it.id,refresh);
+      panel.querySelector('.secondary').onclick=()=>startRound();
+    }
+    refresh();
+  }
+  function styleAt(it,pos){
+    return `width:${it.width}%;left:${pos.x}%;top:${pos.y}%;z-index:${it.id==='rug'?1:Math.round(pos.y)}`;
+  }
+  // Preview positions are a temporary overlay. They never reach the wallet.
+  const collection={rug:[46,95],planet:[77,75],bed:[66,94],projector:[22,77]};
+  const sky=svg('0 0 600 160',`<g fill="none" stroke="#9bdbff" stroke-width="1.2">
+    <path d="M56 92 95 41 123 112 160 48 199 94M386 42 421 59 444 87 471 96 505 143 550 125 540 80 471 96"/>
+    ${[[56,92],[95,41],[123,112],[160,48],[199,94],[386,42],[421,59],[444,87],[471,96],[505,143],[550,125],[540,80]].map(([x,y])=>
+      `<path transform="translate(${x} ${y})" fill="#fff6bf" d="M0-9 2-2 9 0 2 2 0 9-2 2-9 0-2-2Z"/>`).join('')}
+    </g>`);
+  const flower=svg('0 0 40 40',`<g fill="currentColor" stroke="#fff0ad" stroke-width="1.2">
+    ${Array.from({length:8},(_,i)=>`<ellipse cx="20" cy="10" rx="5" ry="9" transform="rotate(${i*45} 20 20)"/>`).join('')}
+    <circle cx="20" cy="20" r="7" fill="#c46425"/><circle cx="18" cy="18" r="3" fill="#ffed77"/></g>`);
+  const blooms=(it,data)=>Math.min(3,data.rounds-(data.planted[it.id]??data.rounds));
+  function placed(room,samples=null,showSet=false){
+    const data=wallet.current;
+    // The collection staging clears freestanding furniture from the preview
+    // only. The individual item view always shows the player's own furniture.
+    const saved=showSet?Object.fromEntries(Object.entries(data.placed).filter(([id])=>items.get(id).wall)):data.placed;
+    const layout={...saved,...samples};
+    const on=id=>layout[id]?.room===room&&(samples?.[id]||data.lights[id]!==false);
+    let html='';
+    if(on('projector'))html+=`<div class="rr-sky" aria-hidden="true">${sky}</div>`;
+    else if(on('planet'))html+='<div class="rr-aqua"></div>';
+    else if(layout.lamp?.room===room&&!on('lamp'))html+='<div class="rr-dusk"></div>';
+    for(const [id,pos] of Object.entries(layout)){
+      if(pos.room!==room)continue;
+      const it=items.get(id),tag=samples?'span':'button';
+      const illuminated=['lamp','planet','projector'].includes(id)&&on(id);
+      const growth=it.grows?blooms(it,data):0;
+      html+=`<${tag} class="rr-piece piece-${id}${illuminated?' light-on':''}${samples?.[id]?' rr-trying':''}"
+        ${samples?'':`type="button" data-piece="${id}" aria-label="${it.name}"`}
+        style="${styleAt(it,pos)}">${icon(it)}
+        ${growth?`<span class="rr-blossoms" aria-hidden="true">${flower.repeat(growth)}</span>`:''}</${tag}>`;
+    }
+    return html;
+  }
+  function open(home,opener,initial,onReturn){
+    const dialog=document.createElement('dialog'),profile=RallyLearning.activeProfile().id;
     dialog.className='rr-shop';
     document.body.append(dialog);
-    let group=home?'Owned':'Pets',room='House',selected=home?null:catalog[0],notice='',drag=null;
+    wallet.init();
     const find=selector=>dialog.querySelector(selector);
-    const owned=item=>wallet.current.owned.includes(item.id);
-    const worn=item=>item.slot&&wallet.current.wear[item.slot]===item.id;
-    const available=()=>group==='Owned'?wallet.current.owned.map(id=>items.get(id)):catalog.filter(it=>it.group===group);
-    function roomItems(){
-      return catalog.filter(item=>item.rooms?.includes(room)&&owned(item));
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let selected=home?null:items.get(initial)||catalog[0],group=selected?.group||'Pets',room='House';
+    let notice='',editing=false,drag=null,undo=null,showSet=false;
+    let journey=0;
+    const owned=it=>wallet.current.owned.includes(it.id);
+    const worn=it=>it.slot&&wallet.current.wear[it.slot]===it.id;
+    function active(){
+      if(!dialog.open)return false;
+      if(profile===RallyLearning.activeProfile().id)return true;
+      dialog.close();return false;
+    }
+    function available(){
+      if(group==='Owned')return wallet.current.owned.map(id=>items.get(id));
+      if(group==='Affordable')return catalog.filter(it=>!owned(it)&&it.price<=wallet.current.coins);
+      if(group==='Wished')return catalog.filter(it=>it.id===wallet.current.wish);
+      if(group==='Moon Nights')return catalog.filter(it=>it.night);
+      return catalog.filter(it=>it.group===group);
     }
     function tabs(labels,value){
       return `<nav aria-label="${home?'Home spaces':'Store categories'}">${labels.map(label=>
         `<button data-tab="${label}" aria-pressed="${label===value}">${label}</button>`).join('')}</nav>`;
     }
     function card(it){
-      const pos=wallet.current.placed[it.id];
-      const state=worn(it)?'Equipped':pos?pos.room:'Owned';
-      return `<button class="rr-card" data-item="${it.id}" aria-pressed="${it===selected}">
-        <span class="rr-icon">${icon(it)}</span>
-        <strong>${it.name}</strong>
-        <small>${owned(it)?'✓ '+state:coin+' '+it.price}</small>
-      </button>`;
-    }
-    function shelf(){
-      const list=available();
-      if(!list.length)return '<div class="rr-empty">Your collection will appear here. Choose a category to start exploring.</div>';
-      return list.map(card).join('');
+      const data=wallet.current,here=data.placed[it.id]?.room,hearted=data.wish===it.id;
+      const status=worn(it)?'Equipped':here||'Owned';
+      return `<div class="rr-tile"><button class="rr-card" data-item="${it.id}" aria-pressed="${selected===it}">
+        <span class="rr-icon">${icon(it)}</span><strong>${it.name}</strong>
+        ${home?'':`<small>${owned(it)?'✓ '+status:coin+' '+it.price}</small>`}
+        </button>${home||owned(it)?'':`<button class="rr-heart" data-wish="${it.id}" aria-pressed="${hearted}"
+        aria-label="${hearted?'Clear wish for':'Wish for'} ${it.name}">${hearted?'♥':'♡'}</button>`}</div>`;
     }
     function preview(it){
-      if(!it)return '';
       const data=wallet.current,wear={...data.wear};
       if(it.slot)wear[it.slot]=it.id;
-      const where=it.rooms?.[0]||'Yard',gap=it.price-data.coins;
-      const pos=wallet.position(it,where,55,it.wall?47:87);
-      const display=it.slot?hero(wear,'shop-preview'):
-        `<span class="rr-sample" style="${styleAt(it,pos)}">${icon(it)}</span>`;
-      const use=it.slot?(worn(it)?'Unequip':it.slot==='pet'?'Take along':'Equip'):'Place in '+where;
-      const describe=it.detail?it.detail+' · Follows your hero':it.rooms?it.rooms.join(' · '):'Try it on your hero';
+      const where=showSet?'House':data.placed[it.id]?.room||it.rooms?.[0]||'Yard';
+      const samples={};
+      if(!it.slot){
+        const choices=showSet?Object.keys(collection):[it.id];
+        for(const id of choices){
+          const piece=items.get(id),point=collection[id]||[55,piece.wall?47:88];
+          samples[id]=!showSet&&data.placed[id]||wallet.placement(piece,where,...point);
+        }
+      }
+      const display=it.slot?hero(wear,'shop-preview'):placed(where,samples,showSet);
+      const use=it.slot?(worn(it)?'Unequip':it.id==='sprout'&&data.welcome?'Take Sprout home':'Equip now'):'Place now';
+      const desc=showSet?'Neon Moon Nights · Each piece sold separately':it.detail||it.rooms?.join(' · ')||'Try it on your hero';
+      const progress=data.wish===it.id?goalText(it,data.coins):'';
       return `<section class="rr-preview" aria-label="Preview">
-        <div class="rr-scene" style="${roomImage(where)}">${display}</div>
+        <div class="rr-scene" style="${roomImage(where)}">${display}
+          ${it.night?`<button class="rr-set" data-act="collection" aria-pressed="${showSet}">${showSet?'Just this piece':'Preview full room'}</button>`:''}
+        </div>
         <div class="rr-details">
-          <h3>${it.name}</h3><p>${describe}</p>
+          <h3>${it.name}</h3><p>${desc}</p>
           ${owned(it)?`<button class="rr-action" data-act="use">${use}</button>`:
-          `<button class="rr-action" data-act="buy" ${gap>0?'disabled':''}>${it.slot?'Buy & equip':'Buy for'} ${coin} ${it.price}</button>`}
-          <div class="rr-note" role="status">${notice||(!owned(it)&&gap>0?'Earn '+gap+' more coin'+(gap===1?'':'s'):owned(it)?'In your collection':'')}</div>
+          `<button class="rr-action" data-act="buy" ${data.coins<it.price?'disabled':''}>Buy for ${coin} ${it.price}</button>`}
+          <div class="rr-note" role="status">${notice||progress||(!owned(it)&&data.coins<it.price?goalText(it,data.coins):
+            owned(it)?'In your collection':'Tap ♡ to save a wish.')}</div>
         </div>
       </section>`;
     }
     function shop(){
-      return `${tabs(groups,group)}
-        <div class="rr-store-main"><div class="rr-grid">${shelf()}</div>${preview(selected)}</div>
-        <footer>Earn 1 coin per correct answer and 10 for each seal or completed round.</footer>`;
-    }
-    function cottage(){
-      const it=selected,pos=it&&wallet.current.placed[it.id],here=pos?.room===room;
-      const instruction=it?(it.wall?'Tap the wall to hang your art.':'Tap a spot to place your item.'):'Select an item or drag it to move it.';
-      const list=roomItems();
-      return `${tabs(rooms,room)}
-        <div class="rr-home-main">
-          <div class="rr-stage">
-            <div class="rr-scene ${it?'editing':''}" tabindex="0" aria-label="${room}. ${instruction} Arrow keys move the selected item." style="${roomImage(room)}">
-              ${placed(room)}${hero(wallet.current.wear,'house-hero')}
-              ${it?`<div aria-hidden="true" class="rr-zone ${it.wall?'wall':''}"></div>`:''}
-            </div>
-          </div>
-          <section class="rr-inventory">
-            <div class="rr-line"><h3>${it?it.name:'My things'}</h3>
-              ${it?`${here?'<button data-act="pack">Put away</button>':''}<button data-act="done">Done</button>`:''}</div>
-            <div role="status" class="rr-hint">${notice||(!list.length?'Find something for your '+room.toLowerCase()+' at the store.':instruction)}</div>
-            ${it&&!here?`<button class="rr-action" data-act="put">${pos?'Move here':'Place here'}</button>`:''}
-            <div class="rr-grid">${list.map(card).join('')}</div>
-            <button class="rr-browse" data-act="browse">Shop for the ${room.toLowerCase()} ›</button>
-          </section>
-        </div>`;
+      const list=available();
+      const filters=['Affordable','Wished','Owned'];
+      const prompt=group==='Wished'?'Choose a heart to pin one wish.':group==='Affordable'?'Earn coins by playing a round.':'Your purchases will appear here.';
+      return `${tabs([...groups.filter(g=>g!=='Owned'),'Moon Nights'],group)}
+        <div class="rr-filter"><strong>${group==='Moon Nights'?'Neon Moon Nights':group}</strong>${filters.map(f=>
+          `<button data-tab="${f}" aria-pressed="${group===f}">${f==='Wished'?'♥ ':''}${f}</button>`).join('')}</div>
+        <div class="rr-store-main">${list.length?`<div class="rr-grid">${list.map(card).join('')}</div>${preview(selected)}`:
+          `<div class="rr-empty">${night(0)}${prompt}<button data-tab="Pets">Browse pets</button></div>`}</div>`;
     }
     function render(focus){
       const title=home?'My House':'Starlight Store';
-      const oldScroll=find('.rr-grid')?.scrollTop||0;
+      const greeting=group==='Moon Nights'?'Tap a treasure to try it in your room.':
+        wallet.current.wish?'Your wish is safe. Change it with a heart.':'Choose a heart to save for one treasure.';
+      const back=onReturn?'Results':'Courtyard';
+      const scroll=find('.rr-grid')?.scrollTop||0;
+      const nav=find('nav')?.scrollLeft||0;
+      drag=null;journey++;
       dialog.setAttribute('aria-label',title);
       dialog.classList.toggle('rr-home',home);
       dialog.innerHTML=`<div class="rr-frame">
         <header>
-          <button data-act="exit" aria-label="Return to courtyard">‹<span> Courtyard</span></button>
-          <h2>${building(home)}${title}</h2>
-          <span class="rr-total">${coin} <b data-coin-total>${wallet.current.coins}</b> Coins</span>
+          <button data-act="exit" aria-label="Return to ${back}">‹<span> ${back}</span></button>
+          <h2>${home?building(true):night(0)}<span>${title}${home?'':`<small>${greeting}</small>`}</span></h2>
+          <span class="rr-total">${coin} <b data-coin-total>${wallet.current.coins}</b></span>
           <button data-act="switch">${home?'Store':'My House'} ›</button>
         </header>
-        ${wallet.session?'<div role="alert" class="rr-warning">Saving unavailable. Purchases and rewards are for this visit only.</div>':''}
+        ${wallet.session?'<div role="alert" class="rr-warning">Saving unavailable. Rewards and purchases last for this visit only.</div>':''}
         ${home?cottage():shop()}
       </div>`;
       if(home&&selected)find('[data-piece="'+selected.id+'"]')?.classList.add('chosen');
-      if(focus){
-        if(focus.startsWith('[data-item')||focus.startsWith('[data-act'))find('.rr-grid').scrollTop=oldScroll;
-        find(focus)?.focus({preventScroll:true});
-      }
+      if(!home)find('nav').scrollLeft=nav;
+      const grid=find('.rr-grid');
+      if(focus&&grid&&!focus.startsWith('[data-tab'))grid.scrollTop=scroll;
+      const target=focus&&find(focus);
+      if(target)target.focus({preventScroll:true});
+      if(target?.matches('[data-tab],[data-item]'))target.scrollIntoView({block:'nearest',inline:'nearest'});
+      if(home)welcomeSprout();
     }
-    function browse(category){
-      home=false;group=category;selected=available()[0]||null;
+    function browse(category,item){
+      home=false;editing=false;group=category;showSet=false;
+      selected=item||available()[0]||null;
       render('[data-tab="'+group+'"]');
     }
+    function popup(title,html){
+      const pop=document.createElement('dialog');
+      pop.className='rr-pop';
+      pop.setAttribute('aria-label',title);
+      pop.innerHTML=`<h3>${title}</h3>${html}`;
+      pop.onkeydown=e=>e.stopPropagation();
+      pop.onclick=e=>{e.stopPropagation();if(e.target.closest('[data-dismiss]'))pop.close();};
+      pop.onclose=()=>pop.remove();
+      dialog.append(pop);pop.showModal();
+      return pop;
+    }
+    function checkout(it){
+      const balance=wallet.init().coins;
+      if(owned(it)||balance<it.price){render();return;}
+      const pop=popup('Bring home '+it.name+'?',`<div class="rr-icon">${icon(it)}</div>
+        <p>${balance} − ${it.price} = ${balance-it.price} coins left</p>
+        <button data-dismiss>Cancel</button> <button class="rr-action" data-confirm>Confirm purchase</button>`);
+      const confirm=pop.querySelector('[data-confirm]');
+      confirm.onclick=()=>{
+        if(confirm.disabled||!pop.open||!active())return;
+        confirm.disabled=true;
+        const ok=wallet.buy(it.id,{equipNow:false,balance});
+        pop.close();
+        notice=ok?'Added to your collection!':'Balance changed. Check your coins.';
+        if(['Affordable','Wished'].includes(group))group=it.group;
+        render(ok?'[data-act="use"]':'[data-act="buy"]');
+      };
+    }
+    function welcomeSprout(){
+      if(room!=='House'||editing||!wallet.welcome())return;
+      const stage=find('.rr-stage .rr-scene'),friend=stage.querySelector('.rr-pet');
+      const lamp=wallet.current.placed.lamp;
+      const near=lamp?.room==='House'?lamp:{x:77,y:86};
+      if(near!==lamp)stage.insertAdjacentHTML('beforeend',`<span class="rr-guest-light" style="${styleAt(items.get('lamp'),near)}">${sprite(15)}</span>`);
+      stage.append(friend);
+      const x=near.x+(near.x>50?-13:13);
+      friend.className='rr-welcome';
+      friend.style.left=x+'%';friend.style.top=near.y+'%';
+      const settle=()=>{friend.innerHTML=night(5);friend.classList.add('asleep');};
+      find('.rr-hint').textContent='Welcome home, Sprout!';
+      if(reduced){settle();return;}
+      friend.animate([
+        {left:'98%',top:'27%'},{left:'54%',top:'45%'},{left:'33%',top:'70%'},
+        {left:'29%',top:'62%'},{left:'33%',top:'70%'},{left:'47%',top:'51%'},
+        {left:x+'%',top:near.y+'%'}
+      ],{duration:2700,easing:'ease-in-out'}).onfinish=settle;
+    }
+    function keepsakes(){
+      const {salvage,wins}=wallet.init();
+      const souvenirs=questKeys.map(i=>{
+        const land=LANDS[i];
+        return [land.icon,land.reward,`You earned this seal in ${land.land} by defeating ${land.name}.`];
+      });
+      for(const name of new Set([...salvage,...wins])){
+        const memories=[];
+        if(wins.includes(name))memories.push('You answered the flight quiz correctly.');
+        if(salvage.includes(name))memories.push('You recovered a satellite for Moon Base.');
+        souvenirs.push(['🪐',name,memories.join(' ')]);
+      }
+      const pop=popup('My keepsakes',`<div class="rr-souvenirs">${souvenirs.map(([art,name],i)=>
+        `<button data-memory="${i}"><span aria-hidden="true">${art}</span>${name}</button>`).join('')}</div>
+        <p role="status">${souvenirs.length?'Choose a keepsake to remember your adventure.':'Earn a seal in Rescue Rigby or recover a satellite on Neon Moon.'}</p>
+        <button data-dismiss>Back to ${room}</button>`);
+      pop.querySelectorAll('[data-memory]').forEach((btn,i)=>btn.onclick=()=>{
+        pop.querySelector('p').textContent=souvenirs[i][2];
+      });
+    }
+    function restPet(stage,id,pos){
+      const petId=id==='chair'?'pixel':wallet.current.wear.pet;
+      const hint=find('.rr-hint');
+      if(!petId||!wallet.current.owned.includes(petId)){
+        hint.textContent=id==='chair'?'A cozy spot for reading.':'The bed lights up. Bring a robot pet along for a nap!';
+        stage.querySelector('.piece-'+id).classList.add('light-on');return;
+      }
+      const item=items.get(petId);
+      const rest=document.createElement('span');
+      rest.className='rr-nap';
+      rest.style.left=pos.x+'%';
+      rest.style.top=(pos.y-(id==='chair'?6:4))+'%';
+      rest.innerHTML=(petId==='sprout'?night(5):icon(item))+'<b>Z z z</b>';
+      if(petId===wallet.current.wear.pet)stage.querySelector('.rr-hero .rr-pet')?.setAttribute('hidden','');
+      stage.append(rest);
+      hint.textContent=`${item.name} is ${id==='chair'?'napping in the reading chair.':'curled up in the charging bed.'}`;
+    }
+    // Only the trip is temporary. A car parked in the garage stays there.
+    function drive(it){
+      const pop=popup('A spin in the yard',`<div class="rr-drive rr-scene" style="${roomImage('Yard')}">
+        <div class="rr-cruiser">${hero({...wallet.current.wear,pet:null},'driver')}${icon(it)}</div>
+        </div><p role="status">${reduced?'A sunny stop under the trees.':it.name+' is on the move!'}</p>
+        <button data-dismiss>Back to ${room}</button>`);
+      if(reduced)return;
+      const car=pop.querySelector('.rr-cruiser');
+      const lap=car.animate([
+        {left:'82%',top:'85%',transform:'scale(1)'},
+        {left:'18%',top:'86%',transform:'scale(1)',offset:.38},
+        {left:'14%',top:'68%',transform:'scale(.55,.74)',offset:.46},
+        {left:'19%',top:'59%',transform:'scale(-.66,.66)',offset:.54},
+        {left:'79%',top:'59%',transform:'scale(-.66,.66)',offset:.86},
+        {left:'85%',top:'69%',transform:'scale(-.4,.8)',offset:.93},
+        {left:'82%',top:'85%',transform:'scale(1)'}
+      ],{duration:4500,easing:'ease-in-out'});
+      lap.onfinish=()=>{pop.querySelector('p').textContent='Back from your drive!';};
+    }
+    async function explore(id,point){
+      const stage=find('.rr-stage .rr-scene'),actor=stage.querySelector('.rr-hero');
+      const hint=find('.rr-hint'),step=++journey;
+      const it=items.get(id),pos=wallet.current.placed[id];
+      const [x,y]=pos?[pos.x+(pos.x>50?-1:1)*(it.width*.45+8),pos.y+3]:point;
+      stage.querySelectorAll('.rr-nap,.rr-welcome,.rr-guest-light,.rr-burst').forEach(el=>el.remove());
+      actor.querySelector('.rr-pet')?.removeAttribute('hidden');
+      if(wallet.current.wear.pet&&!actor.querySelector('.rr-pet'))actor.insertAdjacentHTML('beforeend',pet());
+      const from=actor.getBoundingClientRect(),area=stage.getBoundingClientRect();
+      const left=(from.left+from.width/2-area.left)/area.width*100;
+      const top=(from.bottom-area.top)/area.height*100;
+      const dest={left:Math.min(82,Math.max(12,x))+'%',top:Math.min(97,Math.max(68,y))+'%'};
+      actor.getAnimations().forEach(anim=>anim.cancel());
+      Object.assign(actor.style,dest);
+      if(!reduced){
+        const ms=Math.max(240,Math.min(1050,Math.hypot(x-left,y-top)*15));
+        actor.classList.add('rr-walking');
+        const walk=actor.animate([{left:left+'%',top:top+'%'},dest],{duration:ms,easing:'ease-in-out'});
+        try{await walk.finished;}catch{return;}
+        if(step!==journey||!active())return;
+        actor.classList.remove('rr-walking');
+      }
+      if(!it){hint.textContent='Tap something to explore.';return;}
+      if(['lamp','planet','projector'].includes(id)){
+        wallet.toggleLight(id);
+        const light=wallet.current.lights[id]?'on':'off';
+        notice=it.name+' turned '+light+'.';
+        render('[data-piece="'+id+'"]');
+        Object.assign(find('.rr-hero').style,dest);return;
+      }
+      if(id==='chair'||id==='bed'){restPet(stage,id,pos);return;}
+      if(it.group==='Cars'){drive(it);return;}
+      const actions={
+        rug:'A shower of shooting stars!',
+        globe:'Spin the globe. Where would you explore?',
+        books:'A spellbook opens to a map of the stars.',
+        sofa:'A soft seat for a story.',
+        spring:'The stars in the fountain sparkle.',
+        apple:'A bright apple from your tree!',
+        bench:'A little rest in the sun.',
+        moon:'A view from the Neon Moon flight deck.',
+        peaks:'The sun rises over Panther Academy.'
+      };
+      hint.textContent=it.grows?(blooms(it,wallet.current)===3?'In full bloom!':`${blooms(it,wallet.current)} of 3 blossoms. Finish a round to grow another!`):actions[id]||it.name;
+      const sparkle=document.createElement('div');
+      sparkle.className='rr-burst';sparkle.style.left=pos.x+'%';sparkle.style.top=pos.y+'%';
+      sparkle.setAttribute('aria-hidden','true');
+      sparkle.textContent=it.grows?'✿ ❀ ✿':id==='apple'?'🍎':'✧ ✦ ✧';
+      stage.append(sparkle);
+    }
+    function cottage(){
+      const it=selected,pos=it&&wallet.current.placed[it.id],here=pos?.room===room;
+      const list=catalog.filter(item=>owned(item)&&item.rooms?.includes(room));
+      const hint=it?(it.wall?'Tap the wall to hang your art.':'Tap the floor or use the arrow keys.'):
+        editing?'Choose a piece or drag it to move.':'Tap to walk. Try a piece of furniture!';
+      return `${tabs(rooms,room)}
+        <div class="rr-stage"><div class="rr-scene ${editing?'editing':''}" tabindex="0" aria-label="${room}. ${hint}" style="${roomImage(room)}">
+          ${placed(room)}${hero(wallet.current.wear,'house-hero')}
+          ${room==='Yard'&&!editing?'<button data-act="door" class="rr-door" aria-label="Enter the house">⌂</button>':''}
+          ${it?`<div aria-hidden="true" class="rr-zone ${it.wall?'wall':''}"></div>`:''}
+        </div></div>
+        <div class="rr-controls">
+          <button data-act="decorate" aria-pressed="${editing}">${editing?'Explore':'Decorate'}</button>
+          <div role="status" class="rr-hint">${notice||hint}</div>
+          ${editing?`<button data-act="undo" ${undo?'':'disabled'}>Undo</button>
+            ${it?`<button data-act="${here?'pack':'put'}">${here?'Put away':pos?'Move here':'Place here'}</button>
+            <button data-act="done">Done</button>`:'<button data-act="browse">Shop</button>'}`:
+            '<button data-act="shelf">Keepsakes</button>'}
+        </div>
+        ${editing?`<section class="rr-grid rr-tray" aria-label="My things">${list.map(card).join('')||'Find something new in the store.'}</section>`:''}`;
+    }
+    function move(x,y){
+      if(!selected||!editing)return;
+      const id=selected.id;
+      undo={id,pos:wallet.current.placed[id],room};
+      wallet.place(id,room,x,y);
+      notice='';render('.rr-scene');
+    }
     function placeHere(){
-      // Spread new pieces out so a second purchase doesn't hide the first.
       const points=selected.wall?[[50,48],[69,46],[31,46]]:[[54,87],[79,78],[32,78],[65,69],[42,96],[83,95]];
       const others=Object.entries(wallet.current.placed).filter(([id,p])=>
         p.room===room&&!!items.get(id).wall===!!selected.wall);
@@ -196,61 +449,75 @@ const AcademyStore=(()=>{
         Math.hypot(x-p.x,y-p.y)>(items.get(id).width+selected.width)*.4));
       move(...(spot||points[0]));
     }
-    function move(x,y){
-      if(!selected)return;
-      wallet.place(selected.id,room,x,y);
-      notice='';
-      render('.rr-scene');
-    }
     function coords(e){
       const r=find('.rr-scene').getBoundingClientRect();
       return [(e.clientX-r.left)*100/r.width,(e.clientY-r.top)*100/r.height];
     }
+    function enterRoom(name,edit=false,it=null){
+      home=true;room=name;editing=edit;selected=it;
+      render(it?'.rr-scene':'[data-tab="'+room+'"]');
+    }
     dialog.onclick=e=>{
+      if(!active())return;
       const button=e.target.closest('button');
+      notice='';
       if(!button){
-        if(home&&selected&&e.target.closest('.rr-scene'))move(...coords(e));
+        if(home&&e.target.closest('.rr-scene')){
+          if(editing)move(...coords(e));else explore(null,coords(e));
+        }
         return;
       }
-      const {tab,item,piece,act}=button.dataset;
-      notice='';
+      const {tab,item,piece,act,wish}=button.dataset;
+      if(act==='collection'){showSet=!showSet;render('[data-act="collection"]');return;}
       if(act==='exit'){dialog.close();return;}
-      if(act==='switch'){
-        if(home){browse('Pets');return;}
-        home=true;selected=null;render('[data-tab="'+room+'"]');return;
+      if(act==='switch'){if(home)browse('Pets');else enterRoom(room);return;}
+      if(tab){if(home)enterRoom(tab,editing);else browse(tab);return;}
+      if(wish){
+        const clear=wallet.current.wish===wish;
+        wallet.wish(clear?null:wish);
+        if(group==='Wished'&&clear)group=items.get(wish).group;
+        showSet=false;selected=items.get(wish);
+        if(clear)notice='Wish cleared.';
+        render('[data-wish="'+wish+'"]');return;
       }
-      if(tab){
-        if(!home){browse(tab);return;}
-        room=tab;selected=null;render('[data-tab="'+room+'"]');return;
+      if(piece&&editing&&selected&&!wallet.current.placed[selected.id]&&e.detail){
+        move(...coords(e));return;
       }
       if(item||piece){
-        selected=items.get(item||piece);
+        if(piece&&!editing){explore(piece);return;}
+        showSet=false;selected=items.get(item||piece);
         render(piece?'.rr-scene':'[data-item="'+item+'"]');return;
       }
+      if(act==='door'){enterRoom('House');return;}
+      if(act==='decorate'){enterRoom(room,!editing);return;}
+      if(act==='shelf'){keepsakes();return;}
       if(act==='browse'){browse({House:'Furniture',Yard:'Garden',Garden:'Garden',Garage:'Cars'}[room]);return;}
+      if(act==='undo'&&undo){
+        const {id,pos}=undo;
+        if(pos)wallet.place(id,pos.room,pos.x,pos.y);else wallet.pack(id);
+        room=pos?.room||undo.room;undo=null;selected=null;
+        notice='Move undone.';render('.rr-scene');return;
+      }
       if(!selected)return;
       const id=selected.id;
-      if(act==='buy'){
-        if(wallet.buy(id)){
-          notice=selected.slot?'Purchased and equipped!':'Added to your collection!';
-        }
-        render('[data-act="use"]');return;
-      }
+      if(act==='buy'){checkout(selected);return;}
       if(act==='use'){
         if(selected.slot){
-          wallet.equip(id);notice=worn(selected)?'Equipped!':'Unequipped.';
+          wallet.equip(id);
+          if(id==='sprout'&&worn(selected)&&wallet.current.welcome){enterRoom('House');return;}
+          notice=worn(selected)?'Equipped!':'Unequipped.';
           render('[data-act="use"]');return;
         }
-        home=true;room=wallet.current.placed[id]?.room||selected.rooms[0];
-        render('.rr-scene');return;
+        enterRoom(wallet.current.placed[id]?.room||selected.rooms[0],true,selected);return;
       }
       if(act==='put'){placeHere();return;}
-      if(act==='pack')wallet.pack(id);
+      if(act==='pack'){undo={id,pos:wallet.current.placed[id],room};wallet.pack(id);}
       selected=null;render('[data-item="'+id+'"]');
     };
     dialog.onpointerdown=e=>{
       const piece=e.target.closest('[data-piece]');
-      if(!piece||e.button!==0||drag)return;
+      if(!piece||!editing||e.button!==0||drag||!active())return;
+      if(selected&&!wallet.current.placed[selected.id])return;
       const id=piece.dataset.piece;
       drag={piece,id,pointer:e.pointerId,start:coords(e),base:wallet.current.placed[id]};
       piece.setPointerCapture(e.pointerId);
@@ -260,25 +527,38 @@ const AcademyStore=(()=>{
       const [x,y]=coords(e),[sx,sy]=drag.start;
       if(!drag.next&&Math.hypot(x-sx,y-sy)<1)return;
       const it=items.get(drag.id);
-      drag.next=wallet.position(it,room,drag.base.x+x-sx,drag.base.y+y-sy);
+      drag.next=wallet.placement(it,room,drag.base.x+x-sx,drag.base.y+y-sy);
       drag.piece.style.cssText=styleAt(it,drag.next);
     };
     dialog.onpointerup=e=>{
-      if(!drag||drag.pointer!==e.pointerId)return;
+      if(!drag||drag.pointer!==e.pointerId||!active())return;
       const {id,next}=drag;drag=null;
       if(next){selected=items.get(id);move(next.x,next.y);}
     };
-    dialog.onpointercancel=()=>{drag=null;render();};
+    dialog.onpointercancel=()=>{if(drag)render('.rr-scene');};
     dialog.onkeydown=e=>{
-      if(!home||!selected)return;
+      if(!home||!active())return;
       const direction={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]}[e.key];
       if(!direction)return;
+      if(!editing&&e.target.matches('.rr-scene')){
+        e.preventDefault();
+        const actor=find('.rr-stage .rr-hero');
+        explore(null,[(parseFloat(actor.style.left)||15)+direction[0]*3,(parseFloat(actor.style.top)||92)+direction[1]*2]);
+        return;
+      }
+      if(!editing||!selected)return;
       e.preventDefault();
       const p=wallet.current.placed[selected.id];
       move((p?.x??54)+direction[0],(p?.y??(selected.wall?47:87))+direction[1]);
     };
-    dialog.onclose=()=>{dialog.remove();renderAvatarPreview();opener.focus({preventScroll:true});};
-    wallet.init();render();dialog.showModal();
+    dialog.onclose=()=>{
+      dialog.remove();renderAvatarPreview();
+      onReturn?.();
+      const keepFocus=opener.isConnected&&!opener.hidden&&(!opener.matches('.court-wish')||wallet.current.wish);
+      const back=keepFocus?opener:document.querySelector(onReturn?'#summary-title':'.court-shop');
+      back?.focus({preventScroll:true});
+    };
+    render();dialog.showModal();
   }
-  return {open,building,coin,outfit,pet,mountArt,chooseBase};
+  return {open,building,coin,outfit,pet,mountArt,chooseBase,showWish,summary};
 })();

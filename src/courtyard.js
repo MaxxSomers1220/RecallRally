@@ -64,6 +64,7 @@ function mountAcademyCourt(home) {
           <span class="court-seals">${icon('paw')}<small></small></span>
         </span>
       </button>
+      <button type="button" class="court-wish" hidden></button>
       <h1 class="court-name"><span></span></h1>
       <div class="court-tools">
         <button type="button" class="court-round" aria-label="My learning" title="My learning">${icon('book')}</button>
@@ -122,6 +123,7 @@ function mountAcademyCourt(home) {
   function refreshHero() {
     const purse=RallyWallet.init();
     find('[data-coin-total]').textContent=purse.coins;
+    AcademyStore.showWish(find('.court-wish'),purse);
     profileAttempts = RallyLearning.snapshot().attempts;
     actor.innerHTML = '<svg viewBox="-35 0 390 425">'+renderGameHero(avatarLook,{idPrefix:'court-hero',pose:'idle'})+'</svg>'+AcademyStore.pet();
     find('.court-face').innerHTML = '<svg viewBox="72 43 174 174" aria-hidden="true">'+renderGameHero(avatarLook,{idPrefix:'court-portrait',pose:'idle'})+'</svg>';
@@ -136,6 +138,7 @@ function mountAcademyCourt(home) {
     const button=find(house?'.court-house':'.court-shop');
     button.onclick=()=>{stop();AcademyStore.open(house,button);};
   }
+  find('.court-wish').onclick=e=>{stop();AcademyStore.open(false,e.currentTarget,RallyWallet.current.wish);};
   portraitButton.onclick = () => openHeroCreator('settings');
   find('[aria-label="My learning"]').onclick = () => byId('open-learning').click();
 

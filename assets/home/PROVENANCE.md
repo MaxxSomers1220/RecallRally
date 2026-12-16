@@ -76,3 +76,10 @@ were generated for Recall Rally with OpenAI image generation and encoded as
 WebP. The wall prints reuse the existing courtyard and Neon Moon paintings.
 The hero accessories and clothing details are original SVG drawings in
 src/academy-store.js.
+
+Neon Moon Nights
+----------------
+The shopkeeper, crescent rug, planet lamp, charging bed, star projector and
+sleeping Sprout in moon-nights.webp were generated for Recall Rally with
+OpenAI image generation using market.webp as a visual reference. The game
+adds the projection, flowers, lighting and movement at runtime.

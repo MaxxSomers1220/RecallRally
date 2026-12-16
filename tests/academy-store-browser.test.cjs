@@ -37,7 +37,8 @@ const files=require(path.join(dist,'hosted-build.json')).files;
     const purchase=async(group,id)=>{
       await tab(group);await tap('[data-item="'+id+'"]');
       const before=await wallet();
-      await act('buy');
+      await act('buy');await tap('[data-confirm]');
+      if(['Pets','Clothes','Wands','Hats'].includes(group))await act('use');
       const price=await p.evaluate(id=>RallyWallet.items.get(id).price,id);
       await coins(before.coins-price);
       assert((await wallet()).owned.includes(id));
@@ -149,10 +150,68 @@ const files=require(path.join(dist,'hosted-build.json')).files;
     await tap('.court-tools [aria-label="My learning"]');await tap('#learning-add-player');
     await p.fill('#learning-new-name','Quinn');await tap('#learning-new-player button');
     await tap('#learning-dialog [data-close]');await coins(0);
+    const second=await p.evaluate(()=>RallyLearning.activeProfile().id);
     assert.deepEqual((await wallet()).owned,[]);
     await tap('.court-house');assert.equal(await p.locator('[data-piece]').count(),0);await act('exit');
     await tap('.court-tools [aria-label="My learning"]');await p.selectOption('#learning-profile',first);
     await tap('#learning-dialog [data-close]');assert.deepEqual(await wallet(),saved);
+    // Quinn starts from zero. Use the actual Written Practice handlers for
+    // both the 12-coin starting balance and the 8/10 wish journey.
+    const switchPlayer=async id=>{
+      await tap('.court-tools [aria-label="My learning"]');
+      await p.selectOption('#learning-profile',id);await tap('#learning-dialog [data-close]');
+    };
+    const profile=()=>p.evaluate(()=>RallyLearning.activeProfile().id);
+    const round=points=>p.evaluate(points=>{
+      mode='written';$('clock').value='0';$('round-length').value='10';startRound();
+      if(document.querySelector('.rr-earnings button:enabled')?.getClientRects().length)throw Error('Shop during quiz');
+      for(let i=0;i<10;i++){
+        choose(game.choices.findIndex(v=>(v===current().answer)===(i<points)));advance();
+      }
+      finish(); // Visiting an already complete summary must be idempotent.
+    },points);
+    await switchPlayer(second);
+    await round(2);await coins(12);await p.evaluate(()=>goHome());
+    await enter();await tap('[data-wish="pixel"]');await tap('[data-wish="sprout"]');
+    assert.equal((await wallet()).wish,'sprout');
+    assert.match(await p.locator('.rr-note').innerText(),/12 more coins for Sprout!/);
+    assert(await p.locator('[data-act="buy"]').isDisabled());
+    await tab('Affordable');assert.equal(await p.locator('[data-item=sprout]').count(),0);
+    await tab('Wished');assert.equal(await p.locator('.rr-card').count(),1);
+    await tap('[data-wish=sprout]');assert.equal((await wallet()).wish,null);
+    await tap('[data-wish=sprout]');await act('exit');await coins(12);
+    await p.reload();await tap('.court-wish');assert.equal(await p.locator('.rr-preview h3').innerText(),'Sprout');
+    await act('exit');await round(8);await coins(30);
+    assert.equal(await p.locator('.rr-earnings strong').innerText(),'8 for answers + 10 for finishing = 18 coins. You now have 30.');
+    await tap('.rr-earnings .primary');await act('buy');
+    assert.equal(await p.locator('.rr-pop p').innerText(),'30 − 24 = 6 coins left');
+    await tap('[data-dismiss]');await coins(30);await act('buy');
+    await p.locator('[data-confirm]').evaluate(b=>{b.click();b.click();});
+    await coins(6);await act('use');await p.waitForSelector('.rr-welcome.asleep');
+    await p.reload();await p.waitForSelector('.court-house');
+    assert.equal(await profile(),second);
+    assert.deepEqual((await wallet()).owned,['sprout']);await coins(6);
+    assert.equal((await wallet()).wear.pet,'sprout');
+    await tap('.court-house');assert.equal(await p.locator('.rr-welcome').count(),0);
+    await act('exit');await switchPlayer(first);assert.deepEqual(await wallet(),saved);
+    console.log('PASS practice, single wish, cancel and double confirmation, one reduced-motion welcome and profile reload');
+
+    await switchPlayer(second);await enter();await tab('Moon Nights');
+    await act('collection');
+    assert.equal(await p.locator('.rr-preview .rr-trying').count(),4);
+    assert.deepEqual((await wallet()).placed,{});await coins(6);
+    await act('buy');await tap('[data-confirm]');await act('use');await act('put');
+    await coins(0);const rug=(await wallet()).placed.rug;
+    await p.keyboard.press('ArrowRight');assert.equal((await wallet()).placed.rug.x,rug.x+2);
+    await act('undo');assert.deepEqual((await wallet()).placed.rug,rug);
+    await act('exit');await switchPlayer(first);
+    await tap('.court-house');await tap('[data-piece=chair]');await p.waitForSelector('.rr-nap .sprite-0');
+    await act('shelf');await tap('[data-memory]');assert.match(await p.locator('.rr-pop p').innerText(),/satellite/);
+    await tap('[data-dismiss]');await tab('Garage');await tap('[data-piece=red]');await p.waitForSelector('.rr-drive');
+    await tap('[data-dismiss]');await tab('Yard');await act('door');await act('exit');
+    assert.deepEqual(await wallet(),saved);
+    console.log('PASS non-mutating collection, independent rug, keyboard undo, Pixel, keepsake and car ride');
+
     assert.deepEqual(errors,[]);
     console.log('PASS small screens and profile isolation');
   }finally{await browser.close();}

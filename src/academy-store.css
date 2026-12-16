@@ -20,161 +20,267 @@
  .coin-reward{animation:rr-reward 1.85s both}
  @keyframes rr-reward{0%,100%{opacity:0;transform:translate(-50%,-12px)}13%,83%{opacity:1;transform:translate(-50%,0)}}
 }
-/* Store and home */
+/* The courtyard pin and the practice receipt share the same artwork. */
+.rr-night {display:block;width:100%;aspect-ratio:1;background-size:300% 200%;background-repeat:no-repeat}
+.rr-thumb {display:block;width:35px;height:35px}
+.rr-thumb svg {width:100%;height:100%}
+.academy-court .court-wish,.rr-earnings .rr-progress {
+ display:flex;align-items:center;justify-content:center;gap:5px;min-height:46px;padding:3px 11px 3px 5px;
+ color:#ffedb5;background:linear-gradient(140deg,#543266,#192448);box-shadow:0 3px 7px #23163766,inset 0 0 0 2px #131e39;
+ border:2px solid #ffc675;border-radius:22px;font:800 13px system-ui
+}
+.academy-court .court-wish{position:absolute;top:calc(var(--edge) + 69px + env(safe-area-inset-top));left:calc(var(--edge) + 12px + env(safe-area-inset-left))}
+.academy-court .court-wish[hidden]{display:none}
+.rr-progress progress,.court-wish progress{display:block;width:52px;height:9px;accent-color:#ff71ab}
+.rr-earnings{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin:12px auto;padding:14px;border:2px solid #c78535;border-radius:22px;color:#243058;background:#fff2cc}
+.rr-earnings>div{font:500 16px/1.5 system-ui}
+.rr-earnings .rr-coin{font-size:24px}
+.rr-earnings button{min-height:44px}
+@media(max-width:1100px),(max-height:610px){.academy-court .court-wish{top:calc(65px + env(safe-area-inset-top));left:var(--edge)}}
+@media(max-width:700px) and (orientation:portrait){
+ .academy-court .court-wish{top:calc(102px + env(safe-area-inset-top))}
+}
+
+/* Starry enamel frame, shared across the store, checkout and home. */
 dialog.rr-shop[open]{
- --gold:#ffda8e;--pale:#fff3d7;--ink:#132039;--edge:#b38a5e;
- display:grid;place-items:center;position:fixed;inset:0;margin:auto;border:none;border-radius:0;padding:clamp(8px,2vmin,22px);
+ --gold:#ffda8e;--pale:#fff3db;--ink:#162443;--edge:#b38a5e;
+ display:grid;place-items:center;position:fixed;inset:0;margin:auto;border:none;border-radius:0;
+ padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
  max-width:none;max-height:none;width:100%;height:100dvh;box-sizing:border-box;overflow:auto;
- background:radial-gradient(ellipse at top,#314568af,#091228ee 84%);color:var(--pale);font:500 15px/1.35 system-ui
+ background:radial-gradient(ellipse at top,#314568b0,#091228ed 84%);color:var(--pale);font:500 15px/1.35 system-ui
 }
-.rr-shop::backdrop{background:#0e102466;backdrop-filter:blur(5px)}
+.rr-shop::backdrop,.rr-pop::backdrop{background:#090d27a6;backdrop-filter:blur(6px)}
 .rr-shop *{box-sizing:border-box}
-.rr-shop .rr-frame{
- width:min(100%,1120px);max-height:100%;min-height:0;display:flex;flex-direction:column;
- background:radial-gradient(ellipse at top,#304765,#101d36 75%);border:2px solid #f7c784;border-radius:26px;
- box-shadow:inset 0 0 0 5px #141b30,inset 0 0 0 6px #9c7e56,0 22px 80px #050820aa;
- padding:clamp(15px,2.4vmin,28px);gap:clamp(9px,1.9vmin,18px);text-align:left
+.rr-shop .rr-frame,.rr-shop .rr-pop{
+ position:relative;background:radial-gradient(ellipse at top,#403965,#19284b 45%,#111b36);
+ border:2px solid #f5c784;border-radius:26px;box-shadow:inset 0 0 0 5px #101631,inset 0 0 0 6px #a48e69,0 22px 80px #05082099;
+ color:var(--pale);padding:clamp(15px,2.4vmin,26px);
 }
-.rr-shop header,.rr-shop .rr-total,.rr-shop h2,.rr-shop .rr-line{display:flex;align-items:center;gap:10px}
+.rr-shop .rr-frame{width:min(100%,1160px);min-width:0;min-height:0;display:flex;flex-direction:column;gap:11px;text-align:left}
+.rr-shop header,.rr-shop .rr-total,.rr-shop h2,.rr-filter,.rr-controls{display:flex;align-items:center;gap:10px}
 .rr-shop header{width:100%;max-width:none;margin:0;justify-content:space-between;flex-wrap:nowrap;background:none;padding:0;position:static;box-shadow:none;border:0}
 .rr-shop h2,.rr-shop h3{margin:0;color:var(--pale);font:bold clamp(22px,3.55vmin,36px)/1.08 Georgia,serif;letter-spacing:0}
-.rr-shop h2{flex:1;justify-content:center}
-.rr-shop h2 .rr-building{width:clamp(44px,7vmin,75px)}
-.rr-shop .rr-total{background:#0d1931;color:var(--gold);border:1px solid var(--edge);font:bold 16px system-ui;white-space:nowrap;gap:6px;border-radius:24px;padding:9px 15px}
-.rr-shop button{margin:0;padding:9px 14px;color:#ffefca;cursor:pointer;box-shadow:0 3px 0 #0b1224;min-height:42px;min-width:0;
+.rr-shop h2{flex:1;justify-content:center;text-shadow:0 3px 4px #110c32}
+.rr-shop h2:after,.rr-shop h2:before{content:'✦';color:#ffcf77;font-size:.64em;margin-inline:.35em}
+.rr-shop h2 .rr-building{width:clamp(44px,6vmin,70px)}
+.rr-shop h2 .rr-night{width:clamp(67px,11.5vmin,110px);margin:-12px 0 -7px;filter:drop-shadow(0 0 10px #fcb7644d)}
+.rr-shop .rr-total{background:#0d1931;color:var(--gold);border:1px solid var(--edge);font:bold 17px system-ui;white-space:nowrap;gap:6px;border-radius:24px;padding:9px 15px}
+.rr-shop button{margin:0;padding:9px 14px;color:#ffefca;cursor:pointer;box-shadow:0 3px 0 #0b1224;min-height:44px;min-width:44px;
  background:linear-gradient(160deg,#3e5676,#192b4c);border:1px solid #9db4ce70;border-radius:13px;font:700 14px system-ui;touch-action:manipulation}
 .rr-shop button:focus-visible,.rr-shop [tabindex]:focus-visible{outline:3px solid #76ffdf;outline-offset:-3px}
 .rr-shop button:disabled{cursor:default;filter:grayscale(.65);opacity:.74}
 .rr-shop button:hover:enabled{filter:brightness(1.09)}
-.rr-shop nav{display:flex;gap:5px;flex-shrink:0;align-items:stretch;background:#0c162a;border:1px solid #6c82a54d;border-radius:16px;padding:5px}
-.rr-shop nav button{flex:1;white-space:nowrap;background:none;border:1px solid transparent;border-radius:11px;box-shadow:none;padding:7px 5px;color:#d0dfef}
-.rr-shop nav button[aria-pressed=true],.rr-shop .rr-action,.rr-shop [data-act=switch],.rr-shop [data-act=done]{
+.rr-shop nav,.rr-filter{display:flex;gap:5px;flex-shrink:0;align-items:stretch;background:#0c162a;border:1px solid #8698cb42;border-radius:16px;padding:4px;overflow:auto;scrollbar-width:thin;scrollbar-color:#b6a2cd transparent}
+.rr-shop nav button,.rr-filter button{flex:1;white-space:nowrap;background:none;border:1px solid transparent;border-radius:11px;box-shadow:none;padding:7px 9px;color:#d0dfef;min-width:max-content}
+.rr-shop [data-tab="Moon Nights"]{color:#97f7ff;background:linear-gradient(120deg,#5e3285,#203c72)}
+.rr-shop [data-tab="Moon Nights"]:before{content:'☾ ';color:#fff6ab}
+.rr-shop [data-tab][aria-pressed=true],.rr-shop .rr-action,.rr-shop [data-act=switch],.rr-shop [data-act=done],.rr-shop [data-act=decorate]{
  color:#3f2617;background:linear-gradient(#fff3b0,#ffcb63 70%,#edad49);border:1px solid #ffe19a;box-shadow:inset 0 -3px #bf742d,0 2px 3px #08091980}
-.rr-store-main,.rr-home-main{display:grid;grid-template-columns:1.19fr 1fr;min-height:0;gap:20px;align-items:stretch}
-.rr-store-main{height:min(59dvh,530px)}
-.rr-shop .rr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(150px,1fr);gap:12px;overflow:auto;scrollbar-width:thin;scrollbar-color:#c7985e transparent;padding:3px}
-.rr-shop .rr-card{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;position:relative;padding:9px;min-height:0;
- border:2px solid #896144;border-radius:17px;box-shadow:inset 0 0 0 3px #ffe8b4,0 3px 0 #231b2b;
- background:radial-gradient(ellipse at 50% 30%,#fffdf3 8%,#fbeac8 72%,#e9c68b);color:#322339}
-.rr-shop .rr-card[aria-pressed=true]{outline:3px solid #6af0eb;outline-offset:0;border-color:#1a8393;background:radial-gradient(#fffff6,#c6f6ed)}
+.rr-filter{background:none;border:none;padding:0 3px;align-items:center;gap:9px}
+.rr-filter strong{flex:1;font:700 clamp(21px,3vmin,29px) Georgia;color:#ffdfa2}
+.rr-filter button{flex:none;padding:4px 18px;border:1px solid #9288b4;border-radius:23px;color:#fff6df;background:#10183180}
+.rr-filter [data-tab=Wished]{color:#ffb5cd}
+.rr-store-main{display:grid;grid-template-columns:1fr 1.03fr;min-width:0;gap:18px;height:clamp(380px,calc(100dvh - 295px),560px)}
+.rr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max(162px,calc(50% - 7px));gap:12px;overflow:auto;scrollbar-width:thin;scrollbar-color:#d6ac75 transparent;padding:4px}
+.rr-tile{position:relative;min-height:0}
+.rr-shop .rr-card{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;position:relative;padding:10px;
+ border:2px solid #b27c47;border-radius:19px;box-shadow:inset 0 0 0 3px #ffedc7,0 3px 0 #0b1021;
+ background:radial-gradient(ellipse at 50% 30%,#fffdfa 8%,#fbeacc 72%,#edcc95);color:#322339}
+.rr-shop .rr-card[aria-pressed=true]{outline:3px solid #67f2e4;outline-offset:0;border-color:#147878;background:radial-gradient(#fffff6,#c6f6ed)}
 .rr-shop .rr-card strong{font:700 clamp(16px,2.1vmin,22px)/1.1 Georgia,serif}
 .rr-shop .rr-card small{font:bold 14px system-ui;color:#663d27;display:flex;align-items:center;gap:5px}
-.rr-shop .rr-icon{display:block;min-height:0;aspect-ratio:1;height:100%;max-width:94%;flex:0 1 auto}
-.rr-icon svg,.rr-sample svg,.rr-piece svg,.rr-hero svg{display:block;width:100%;height:auto;overflow:visible}
-.rr-grid .rr-empty{grid-column:1/-1;place-self:center;padding:22px;text-align:center}
-.rr-shop .rr-preview,.rr-shop .rr-inventory{min-height:0;background:linear-gradient(145deg,#233b58,#182745);border-radius:18px;overflow:hidden;border:1px solid #b39366;display:flex;flex-direction:column}
+.rr-shop .rr-heart{position:absolute;right:6px;top:6px;background:#fff7e6e8;border:1px solid #d2aa80;box-shadow:0 2px 3px #44161c1f;border-radius:50%;color:#b52157;font:800 26px/1 system-ui;padding:0}
+.rr-shop .rr-heart[aria-pressed=true]{background:#b52757;color:white;border:2px solid #fff7e6}
+.rr-shop .rr-icon{display:grid;grid-template:100% / 100%;place-items:center;min-height:0;aspect-ratio:1;max-width:95%;height:100%;flex:0 1 auto}
+.rr-icon svg,.rr-hero svg{display:block;width:100%;height:auto;overflow:visible}
+.rr-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.rr-empty .rr-night{width:145px}
+.rr-shop .rr-preview{min-height:0;min-width:0;background:linear-gradient(140deg,#33496c,#1a2545);border-radius:20px;overflow:hidden;border:1px solid #cb9c62;display:flex;flex-direction:column}
 .rr-shop .rr-details{text-align:center;display:grid;align-content:center;justify-items:center;padding:10px;flex:1}
-.rr-shop .rr-details p,.rr-shop .rr-hint,.rr-shop footer,.rr-shop .rr-note{font:500 14px/1.38 system-ui;color:#d4e4f8;margin:6px 0 10px}
-.rr-shop .rr-details .rr-action{min-width:64%;font-size:17px;min-height:45px}
-.rr-shop .rr-note{color:var(--gold);min-height:1.38em;margin:7px 0 0}
-.rr-shop footer{text-align:center;padding:0;color:#f5dbb4;margin:0;background:none;border:none}
+.rr-shop .rr-details p,.rr-shop .rr-hint,.rr-shop .rr-note{font:500 15px/1.32 system-ui;color:#dae8ff;margin:6px 0 10px}
+.rr-shop .rr-details .rr-action{min-width:64%;font-size:17px}
+.rr-shop .rr-note{color:var(--gold);min-height:1.38em;margin:7px 0 0;font-weight:700}
 .rr-shop .rr-warning{color:#fff4be;text-align:center}
+.rr-shop .rr-pop{margin:auto;text-align:center;max-width:min(94vw,510px);width:100%;max-height:95dvh}
+.rr-shop .rr-pop .rr-icon{width:clamp(64px,20dvh,180px);height:auto;margin:12px auto}
+.rr-shop .rr-pop p{color:var(--gold);font:700 clamp(16px,2.3vmin,21px) system-ui;margin:15px 0}
 .rr-scene{position:relative;aspect-ratio:1.5;background-size:201% 201%;background-repeat:no-repeat;overflow:hidden;width:100%;isolation:isolate}
-.rr-preview .rr-scene{flex:0 1 auto;min-height:0;max-height:67%}
-.rr-hero{position:absolute;bottom:7%;left:3%;width:23%;pointer-events:none;z-index:87}
+.rr-preview .rr-scene{flex:1 1 auto;min-height:130px;max-height:70%}
+.rr-hero{position:absolute;bottom:7%;left:3%;width:23%;pointer-events:none;z-index:101}
 .rr-preview .rr-hero{width:40%;left:31%;bottom:4%}
 .rr-preview .rr-pet{width:59%;right:-39%;bottom:3%}
-.rr-shop .rr-piece,.rr-sample{position:absolute;display:block;transform:translate(-50%,-90%);border:none;background:none;box-shadow:none;padding:0;min-height:0;aspect-ratio:1;touch-action:none;cursor:grab;border-radius:8px}
-.rr-piece>*{pointer-events:none}
-.rr-shop .rr-piece.chosen{filter:drop-shadow(0 0 5px #fffa5d);outline:2px dashed #fff68d}
-.rr-shop .rr-piece:active{cursor:grabbing}
-.rr-shop .rr-home-main{grid-template-columns:minmax(0,2.5fr) minmax(243px,1fr)}
+.rr-shop .rr-piece,.rr-guest-light,.rr-welcome{position:absolute;display:block;transform:translate(-50%,-90%);border:none;background:none;box-shadow:none;padding:0;aspect-ratio:1;touch-action:none;border-radius:8px}
+.rr-piece>*,.rr-guest-light,.rr-welcome{pointer-events:none}
+.rr-shop .rr-piece.chosen{filter:drop-shadow(0 0 5px #fffa5d);outline:2px dashed #fff9ad}
 .rr-shop .rr-stage{display:grid;place-items:center;min-height:0;overflow:hidden;background:#0c162980;border-radius:18px}
-.rr-stage .rr-scene{border-radius:16px;max-width:calc((100dvh - 225px)*1.5);touch-action:manipulation}
-.rr-shop .rr-scene.editing{cursor:crosshair}
-.rr-zone{position:absolute;pointer-events:none;inset:62% 2% 2%;border-radius:12px;border:2px dashed #fff8b499;box-shadow:inset 0 0 26px #fff09626}
+.rr-stage .rr-scene{border-radius:16px;max-width:max(400px,calc((100dvh - 255px)*1.5));touch-action:manipulation}
+.rr-stage .rr-scene.editing{cursor:crosshair;max-width:max(370px,calc((100dvh - 365px)*1.5))}
+.rr-zone{position:absolute;pointer-events:none;inset:62% 2% 2%;border-radius:12px;border:2px dashed #fff8b499;box-shadow:inset 0 0 26px #fff09626;z-index:3}
 .rr-zone.wall{inset:18% 21% 44% 21%}
-.rr-shop .rr-inventory{padding:16px;gap:7px;max-height:calc(100dvh - 215px)}
-.rr-line h3{font-size:22px;flex:1}
-.rr-line button{padding:4px 9px;font-size:13px}
-.rr-shop .rr-inventory .rr-grid{min-height:0;grid-auto-rows:129px;gap:8px;flex:1}
-.rr-shop .rr-inventory .rr-card{padding:6px;gap:3px}
-.rr-shop .rr-inventory .rr-card strong{font:700 13px system-ui}
-.rr-shop .rr-inventory .rr-card small{font-size:11px}
-.rr-inventory .rr-browse{margin-top:auto}
-.rr-shop .rr-hint{margin:0}
-.rr-shop .rr-line{gap:5px}
-.rr-shop .rr-browse{flex-shrink:0}
-.rr-shop .rr-inventory .rr-action{flex-shrink:0}
-@media(max-width:930px){
+.rr-controls{justify-content:center;flex-wrap:wrap}
+.rr-controls .rr-hint{margin:0;flex:1;text-align:center}
+.rr-tray{display:flex;min-height:92px;align-items:center;justify-content:safe center}
+.rr-tray .rr-tile{height:94px;min-width:112px}
+.rr-shop .rr-tray .rr-card{padding:5px}
+.rr-shop .rr-tray strong{font:700 13px system-ui}
+.rr-welcome{width:17%;z-index:120;filter:drop-shadow(0 0 8px #ffefaf99)}
+.rr-welcome.asleep{transform:translate(-50%,-84%)}
+.rr-guest-light{filter:drop-shadow(0 0 22px #ffdb58)}
+@media(prefers-reduced-motion:no-preference){
+ .rr-welcome:not(.asleep) i{animation:rr-flight .32s ease-in-out infinite alternate}
+ @keyframes rr-flight{to{transform:translateY(-8%) rotate(-9deg)}}
+ .rr-welcome.asleep i{animation:rr-bob 3s ease-in-out infinite}
+}
+@media(max-width:960px){
  .rr-shop nav button{font-size:13px}
- .rr-shop .rr-store-main,.rr-shop .rr-home-main{gap:10px}
- .rr-shop [data-act=exit] span{display:none}
- .rr-shop [data-act=exit]{width:42px;padding:0;font-size:22px}
- .rr-shop .rr-total{font-size:14px;padding:8px}
- .rr-shop .rr-inventory{padding:10px}
- .rr-shop .rr-grid{gap:9px}
+ .rr-shop h2:after,.rr-shop h2:before{display:none}
+ .rr-shop .rr-card strong{font-size:15px}
 }
-@media(max-width:760px),(max-aspect-ratio:4/5){
- dialog.rr-shop[open]{padding:0;display:block}
- .rr-shop .rr-frame{width:100%;min-height:100%;max-height:none;border-radius:0;border:none;box-shadow:none;
- padding:max(10px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom));gap:10px}
- .rr-shop header{gap:6px}
- .rr-shop h2{font-size:clamp(16px,4vw,24px);text-align:center}
- .rr-shop h2 .rr-building{display:none}
- .rr-shop header button,.rr-shop .rr-total{padding:5px 8px;font-size:12px;gap:4px}
- .rr-shop nav{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:3px}
- .rr-shop.rr-home nav{grid-template-columns:repeat(4,1fr)}
- .rr-shop nav button{min-height:36px;font-size:clamp(11px,2.95vw,15px);padding:4px 0}
- .rr-shop .rr-home-main,.rr-shop .rr-store-main{display:flex;flex-direction:column;height:auto;flex:1}
- .rr-shop .rr-preview{order:-1;flex-direction:row;align-items:center;flex:none;min-height:147px}
- .rr-preview .rr-scene{width:50%;aspect-ratio:1.1;flex:none;max-height:none;align-self:center;border-radius:15px}
- .rr-preview .rr-hero{width:48%;left:21%}
- .rr-shop h3{font-size:19px}
- .rr-shop .rr-details{padding:7px}
- .rr-shop .rr-details p,.rr-shop .rr-note,.rr-shop footer{font-size:12px;margin:4px 0}
- .rr-shop .rr-details .rr-action{width:100%;font-size:14px;min-height:41px;padding:5px}
- .rr-shop .rr-grid{grid-auto-rows:clamp(130px,21dvh,204px);max-height:54dvh;align-content:start}
- .rr-shop .rr-card{padding:7px}
- .rr-shop .rr-inventory{flex:1;max-height:none}
- .rr-shop .rr-inventory .rr-grid{grid-template-columns:repeat(3,1fr);max-height:36dvh;flex:auto}
- .rr-shop .rr-stage .rr-scene{max-width:none}
- .rr-shop .rr-grid .rr-card small{font-size:12px}
- .rr-shop .rr-grid .rr-card strong{font-size:16px}
- .rr-shop .rr-inventory .rr-card strong{font-size:13px}
+@media(max-aspect-ratio:9/10){
+ .rr-store-main{display:flex;flex-direction:column-reverse;height:clamp(475px,calc(100dvh - 296px),976px);gap:12px}
+ .rr-store-main .rr-grid{flex:1}
+ .rr-preview .rr-scene{aspect-ratio:1.67}
+ .rr-store-main .rr-preview{flex:0 0 54%}
+ .rr-empty{margin:auto}
 }
-@media(max-width:370px){
- .rr-shop nav button{font-size:10px}
- .rr-shop header button{font-size:11px;padding-inline:6px}
+@media(max-width:710px),(max-height:590px){
+ dialog.rr-shop[open]{padding:0}
+ .rr-shop .rr-frame{width:100%;padding:12px;gap:7px;border-radius:14px}
+ .rr-shop .rr-total{padding:6px;font-size:14px;gap:2px}
+ .rr-shop h2{font-size:clamp(17px,4vw,23px);gap:4px}
+ .rr-shop h2 .rr-night,.rr-shop h2 .rr-building{width:50px;margin:0}
+ .rr-shop header,.rr-controls{gap:4px}
+ .rr-shop [data-act=exit] span,.rr-filter strong{display:none}
+ .rr-filter button{flex:1}
+ .rr-shop button{font-size:12px;padding:6px}
+ .rr-shop [data-act=exit]{font-size:22px;line-height:1}
+ .rr-shop nav button{font-size:12px}
+ .rr-shop .rr-card{padding:5px}
+ .rr-shop .rr-heart{top:2px;right:2px;font-size:21px}
+ .rr-shop .rr-details{padding:6px}
+ .rr-shop .rr-details h3{font-size:19px}
+ .rr-shop .rr-details p,.rr-shop .rr-note,.rr-shop .rr-hint{font-size:13px;margin:4px 0}
+ .rr-controls .rr-hint{flex-basis:100%;order:3}
+ .rr-shop .rr-details .rr-action{font-size:14px}
+ .rr-store-main{gap:7px}
+}
+@media(max-width:710px) and (orientation:portrait){
+ .rr-store-main{height:max(425px,calc(100dvh - 204px))}
+ .rr-store-main .rr-preview{flex-basis:60%}
+ .rr-preview .rr-scene{min-height:100px}
+ .rr-store-main .rr-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max(136px,calc(75% - 6px));gap:6px}
+}
+@media(max-width:375px){
+ .rr-shop h2 .rr-night,.rr-shop h2 .rr-building{display:none}
  .rr-shop h2{font-size:15px}
- .rr-shop .rr-total{font-size:11px}
+ .rr-shop .rr-card strong{font-size:13px}
 }
-@media(min-width:540px) and (orientation:portrait){
- .rr-shop .rr-grid,.rr-shop .rr-inventory .rr-grid{grid-template-columns:repeat(4,1fr)}
- .rr-shop .rr-preview .rr-scene{aspect-ratio:1.5}
- .rr-shop .rr-preview .rr-hero{width:38%;left:30%}
+@media(max-height:590px) and (orientation:landscape){
+ .rr-store-main{height:310px}
+ .rr-shop .rr-details p{display:none}
+ .rr-grid{gap:6px;grid-auto-rows:146px}
+ .rr-stage .rr-scene,.rr-stage .rr-scene.editing{max-width:max(330px,calc((100dvh - 115px)*1.5))}
 }
-@media(max-height:575px) and (orientation:landscape){
- dialog.rr-shop[open]{display:block;padding:0}
- .rr-shop .rr-frame{width:100%;border:0;box-shadow:none;margin:auto;padding:7px 10px;gap:6px;min-height:100dvh;max-height:none}
- .rr-shop header h2{font-size:20px}
- .rr-shop header .rr-building,.rr-shop footer{display:none}
- .rr-shop header button,.rr-shop .rr-total,.rr-shop nav button{font-size:12px;min-height:32px;padding:3px 7px}
- .rr-shop nav{display:flex;padding:3px;gap:2px}
- .rr-shop nav button{font-size:clamp(10px,1.6vw,14px);padding:2px}
- .rr-shop .rr-store-main,.rr-shop .rr-home-main{display:grid;grid-template-columns:1.2fr 1fr;height:max(224px,calc(100dvh - 102px));flex:none}
- .rr-shop .rr-home-main{grid-template-columns:1.6fr 1fr}
- .rr-shop .rr-grid{grid-auto-rows:133px;max-height:none}
- .rr-shop .rr-preview{flex-direction:column;order:0;min-height:0}
- .rr-shop .rr-preview .rr-scene{width:100%;flex:1;min-height:0}
- .rr-preview .rr-hero{width:clamp(87px,26dvh,164px);left:35%}
- .rr-shop .rr-details{flex:none;padding:4px;width:100%}
- .rr-shop .rr-details .rr-action{min-height:32px;font-size:13px;padding:4px}
- .rr-shop .rr-details p,.rr-shop .rr-note,.rr-shop .rr-hint{font-size:12px;margin:2px 0}
- .rr-shop h3{font-size:17px}
- .rr-shop .rr-stage .rr-scene{max-width:calc((100dvh - 102px)*1.5)}
- .rr-shop .rr-inventory{max-height:none;gap:4px}
- .rr-shop .rr-inventory .rr-grid{grid-template-columns:1fr 1fr;max-height:none}
- .rr-shop .rr-inventory button{font-size:12px;min-height:30px;padding:3px 6px}
+/* In Explore the child can move around the painted room. Decorations
+   and lights stay in the same coordinate system in the store preview. */
+.rr-stage .rr-hero {bottom:auto;left:16%;top:92%;transform:translate(-50%,-100%)}
+.rr-stage .rr-hero .rr-pet[hidden]{display:none}
+.rr-scene .rr-sky,.rr-dusk,.rr-aqua{position:absolute;inset:0;pointer-events:none}
+.rr-dusk{background:#231b5270;z-index:100}
+.rr-aqua{background:linear-gradient(#16215a88,#287aba61);z-index:2}
+.rr-sky{background:linear-gradient(#0a1238f7,#402275be 40%,#22235185);z-index:2}
+.rr-sky svg{width:96%;margin:1% 2%;filter:drop-shadow(0 0 4px #64e8ff)}
+.rr-shop .rr-set{position:absolute;right:8px;top:8px;z-index:150;color:#ffefad;background:#171e48e8;border:1px solid #94dfff}
+.rr-shop .rr-set[aria-pressed=true]{background:#c8fffc;color:#162548}
+.rr-shop .rr-trying{filter:drop-shadow(0 0 5px #fff0a6)}
+.rr-shop .piece-rug {transform:translate(-50%,-77%);clip-path:inset(20% 0 18% 0 round 24%)}
+.rr-shop .light-on{filter:drop-shadow(0 0 12px #8bffff) drop-shadow(0 0 23px #9070ff)}
+.rr-shop .light-on.piece-lamp{filter:drop-shadow(0 0 17px #ffde57)}
+.rr-shop .piece-planet:not(.light-on),.rr-shop .piece-projector:not(.light-on){filter:saturate(.4) brightness(.73)}
+.rr-stage .editing .rr-piece{cursor:grab}
+.rr-stage .editing .rr-piece:active{cursor:grabbing}
+.rr-nap,.rr-burst{position:absolute;z-index:105;pointer-events:none;width:14%;transform:translate(-50%,-90%)}
+.rr-nap b,.rr-burst{color:#fff2a6;white-space:nowrap;text-shadow:0 0 8px #fd8f31,0 2px 3px #1c032e;font:bold clamp(18px,3.5vmin,36px) Georgia}
+.rr-nap b{position:absolute;top:-10%;left:60%;transform:rotate(-22deg)}
+.rr-blossoms{position:absolute;inset:0;color:#ff92ac;filter:drop-shadow(0 1px 2px #692541)}
+.piece-sunflowers .rr-blossoms{color:#ffbe21}
+.rr-blossoms svg{position:absolute;width:37%;left:3%;top:9%}
+.rr-blossoms svg:nth-child(2){left:38%;top:-9%}
+.rr-blossoms svg:nth-child(3){left:66%;top:20%}
+.rr-burst{width:auto;transform:translate(-50%,-240%)}
+.rr-shop .rr-pop:has(.rr-drive){max-width:min(94vw,760px)}
+.rr-drive{border-radius:16px;margin:12px 0;max-width:85dvh;margin-inline:auto}
+.rr-cruiser{position:absolute;width:34%;left:82%;top:85%;translate:-50% -76%}
+.rr-cruiser .rr-hero{width:51%;bottom:62%;left:22%;z-index:0}
+.rr-cruiser>.rr-sprite{position:relative;z-index:1}
+.rr-souvenirs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;max-height:52dvh;overflow:auto}
+.rr-souvenirs span{display:block;font-size:30px}
+.rr-pop .rr-souvenirs button{border-bottom:5px ridge #cb9051}
+@media(prefers-reduced-motion:no-preference){
+ .rr-sky svg{animation:rr-drift 12s linear infinite alternate}
+ .rr-walking>svg{animation:rr-step .29s ease-in-out infinite;transform-origin:50% 92%}
+ .rr-burst{animation:rr-burst 1.6s ease-out both}
+ .rr-nap b{animation:rr-bob 2.2s ease-in-out infinite}
+ .rr-nap i{animation:rr-bob 3s ease-in-out infinite}
+ @keyframes rr-burst{from{opacity:0;translate:0 60%}25%{opacity:1}to{opacity:0;translate:0 -140%}}
+ @keyframes rr-step{0%,100%{transform:rotate(-3deg)}25%,75%{translate:0 -3%}50%{transform:rotate(3deg)}}
+ @keyframes rr-drift{from{transform:translateX(-4%) rotate(-3deg)}to{transform:translateX(4%) rotate(5deg)}}
 }
-
-@media(min-width:761px) and (orientation:portrait){
- .rr-shop .rr-frame{justify-content:center}
- .rr-shop .rr-store-main{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto;flex:1}
- .rr-shop .rr-preview{flex-direction:column;order:-1}
- .rr-shop .rr-preview .rr-scene{width:100%;max-height:42dvh}
- .rr-shop .rr-preview .rr-hero{width:36%;left:30%}
- .rr-shop .rr-grid{grid-auto-rows:clamp(145px,18dvh,210px)}
- .rr-shop .rr-home-main{display:flex;flex-direction:column}
- .rr-shop .rr-inventory{max-height:34dvh;min-height:260px}
+.rr-preview .rr-scene{container-type:size}
+.rr-preview .rr-hero{width:min(40%,69cqh)}
+@media(min-width:711px) and (max-aspect-ratio:9/10) {
+ .rr-store-main .rr-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:100%}
+ .rr-store-main .rr-preview{flex-basis:69%}
 }
+@media(max-width:710px),(max-height:590px) {
+ dialog.rr-shop[open]{align-items:safe center;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+ .rr-shop .rr-set{max-height:44px}
+ .rr-shop header h2{white-space:nowrap}
+ .rr-store-main .rr-grid{padding:3px}
+}
+@media(max-height:590px) and (orientation:landscape){
+ .rr-shop .rr-frame{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto 1fr;gap:5px}
+ .rr-shop .rr-filter{grid-area:1/2;gap:4px}
+ .rr-shop h2 .rr-night,.rr-shop h2 .rr-building{display:none}
+ .rr-shop nav,.rr-shop .rr-store-main,.rr-shop .rr-warning,.rr-controls{grid-column:1/-1}
+ .rr-shop nav{padding:1px}
+ .rr-shop .rr-store-main{height:max(183px,calc(100dvh - 133px))}
+ .rr-shop .rr-preview .rr-scene{min-height:75px}
+ .rr-shop .rr-details{padding:4px}
+ .rr-shop .rr-details h3{font-size:16px}
+ .rr-shop .rr-note{margin:1px 0;font-size:12px}
+ .rr-shop .rr-card strong{font-size:13px}
+ .rr-shop .rr-set{top:2px;right:2px;background:#15244dba}
+ .rr-shop .rr-store-main .rr-grid{grid-auto-rows:max(125px,calc(50% - 5px))}
+ .rr-shop.rr-home .rr-frame{grid-template-columns:1fr;grid-template-rows:auto auto auto}
+ .rr-shop.rr-home header{grid-column:1/-1}
+ .rr-shop .rr-controls .rr-hint{flex-basis:130px}
+ .rr-stage .rr-scene,.rr-stage .rr-scene.editing{max-width:max(214px,calc((100dvh - 178px)*1.5))}
+ .rr-shop.rr-home .rr-frame:has(.rr-tray){grid-template-columns:1fr 125px}
+ .rr-shop .rr-tray{grid-area:3/2;display:grid;grid-template-columns:1fr;grid-auto-rows:auto;max-height:max(145px,calc(100dvh - 178px))}
+}
+@media(max-width:660px) and (orientation:landscape) {
+ .rr-shop header h2{font-size:14px}
+ .rr-shop:not(.rr-home) header h2{display:none}
+ .rr-filter button{font-size:11px}
+ .rr-shop .rr-heart{right:0;top:0;background:#fff8eaac}
+}
+/* Storekeeper, room lighting and compact touch controls. */
+.rr-shop header h2 small{display:block;text-align:center;font:500 clamp(12px,1.66vmin,16px)/1.3 system-ui;color:#ffdf9c;letter-spacing:0;margin-top:5px}
+.rr-shop header h2 span{text-align:center}
+.rr-shop .rr-frame{
+ background:
+  radial-gradient(circle at 11% 14%,#ffd59229,transparent 22%),
+  radial-gradient(ellipse at 65% 0,#633b797d,transparent 51%),
+  linear-gradient(160deg,#152549,#111c3c 70%,#352656)
+}
+.rr-shop nav button{flex-shrink:0}
+.rr-shop nav button[data-tab=Art]{min-width:46px}
+.rr-shop .rr-tile .rr-heart{transition:background .15s}
+.rr-shop .rr-set[aria-pressed=true]{box-shadow:0 2px 0 #397087}
+.rr-preview .rr-trying{z-index:99!important}
+.rr-preview .piece-rug.rr-trying{z-index:4!important}
+.rr-cruiser .rr-hero{width:48%;left:29%;top:13%;bottom:auto;z-index:2;clip-path:polygon(15% 35%,26% 17%,67% 17%,73% 40%);filter:saturate(.85)}
+.rr-shop .rr-door{position:absolute;top:39%;left:16%;transform:translate(-50%,-50%);z-index:110;border-radius:50%;padding:0;background:#1c335ccc;color:#fff4cd;border:2px solid var(--gold);font:bold 25px Georgia}
+@media(max-width:710px),(max-height:590px){.rr-shop header h2 small{display:none}}
+@media(prefers-reduced-motion:reduce){.rr-shop *{transition:none!important;animation:none!important}}
