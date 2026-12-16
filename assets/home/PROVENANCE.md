@@ -83,3 +83,13 @@ The shopkeeper, crescent rug, planet lamp, charging bed, star projector and
 sleeping Sprout in moon-nights.webp were generated for Recall Rally with
 OpenAI image generation using market.webp as a visual reference. The game
 adds the projection, flowers, lighting and movement at runtime.
+
+Starlight Market
+----------------
+The landscape and portrait markets (starlight.webp and starlight-tall.webp),
+nine shop interiors (shops.webp), shopkeeper portraits (merchants.webp),
+robot animals and vehicles (companions.webp), furniture and garden props
+(furnishings.webp) and four room interiors (extensions.webp) were generated
+for Recall Rally with OpenAI image generation and encoded as WebP. New
+accessories and lunar toys use original SVG in src/academy-store.js. The
+gallery frames existing Recall Rally scenes and the new market painting.

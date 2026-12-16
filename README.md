@@ -28,10 +28,16 @@ the geometry and routes. With Playwright and Chromium installed, run
 `node tests/academy-courtyard-browser.test.cjs` for the hosted desktop and
 offline phone journeys. Set `CHROMIUM_PATH` if needed.
 
-## Starlight Store and My House
+## Starlight Market and My House
 
-Tap the red awning on the bottom row to visit the **Store**. The coin counter
-sits beside the hero’s energy meter. A correct answer earns 1 coin in Quick
+Tap the red **Store** awning on the bottom row to enter Starlight Market.
+Tap a destination or use the arrow keys or WASD to walk around the fountain
+with your equipped pet. Enter a shop to try its wares for free. Select
+**All shops** for the original catalog. Press Escape or use the back button
+to return to the village, then **Academy** to return to the courtyard.
+
+The coin counter sits beside the hero’s energy meter. A correct answer earns
+1 coin in Quick
 Recall (including team play), Written Practice, Rescue Rigby, Science Lab,
 The Librarian, the plant and cell quizzes and flight quizzes. Team answers
 credit the active player and stay out of the solo learning journal.
@@ -41,17 +47,26 @@ or cell quiz for 10 more coins. A seal earns the same 10-coin bonus once
 for that duel. Ending a practice round early keeps the answer coins and
 skips the bonus. Worked examples and ungraded exploration remain free.
 
-Tap the heart next to any unowned item to pin one wish. Pick another heart
-to switch wishes, or tap the filled heart to clear it. No coins are reserved.
-Tap the picture under your courtyard wallet to visit the item. The Quick
+In a specialty shop, tap hearts to add favorites to your **Dream Book**.
+Choose **Pin goal** to track one wish. The original catalog's heart saves and
+pins in one tap. Unpinning keeps the favorite. No coins are reserved.
+Tap the picture by the courtyard wallet to visit the item. The Quick
 Recall and Written Practice results show the coins earned and offer a trip
 to the store or another round. A wish never appears on a question.
 
-Use **Affordable**, **Wished** or **Owned** to browse. Check the subtraction
+In the Dream Book, filter favorites by category, view purchase history under
+**Treasures** and mix owned and wished-for pieces with **+ Design**.
+**Looks** shows Neon Moon Nights, Briar Hollow, Sugarplum Stage and Ocean
+Explorers. Previewing a collection leaves the personal design and house alone.
+
+In **All shops**, use **Affordable**, **Wished** or **Owned** to browse. Check the subtraction
 before you confirm. Select **Equip now** for wearable items or **Place now**
 to decorate. Sprout's first **Take Sprout home** visit includes a welcome
 by the lamp. The **Owned** filter lets you switch or remove hero accessories.
 
+Dream Builders offers the Treehouse, Observatory, Ocean hall and Cloud palace.
+A purchased room appears as a new tab in **My House** and a doorway in the
+yard. Move house furniture and art there with **Decorate**.
 In **My House**, visit the house, yard, garden or garage. Tap the floor to
 walk or choose an object to interact. Try the lamps at night, a reading
 chair with Pixel, or a ride in a parked car. Roses and sunflowers grow extra
@@ -85,6 +100,9 @@ previously recovered satellite.
 Run `node tests/academy-wallet.test.cjs` for storage and purchase checks.
 After the hosted build, run `node tests/academy-store-browser.test.cjs`
 with Playwright for rewards, touch controls, furnishing and player changes.
+Run `node tests/starlight-market-browser.test.cjs` to exercise the nine shops,
+free trials, Dream Book, room unlocks, save isolation and phone layouts.
+Set `MARKET_REPORT` to an existing directory to capture screenshots.
 
 ## Fly from Neon Moon
 

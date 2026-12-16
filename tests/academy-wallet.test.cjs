@@ -100,3 +100,38 @@ const old=load();assert.equal(old.current.coins,13);
 assert.equal(old.current.planted.sunflowers,0);old.round();
 assert.equal(load().current.rounds,1);assert.equal(old.current.placed.sunflowers.x,51);
 console.log('PASS existing garden migration');
+
+// A pre-market profile may have a single pin and no journal. Loading it
+// must not change ownership, write new currency or reset an existing room.
+id='returning-player';
+const v1=JSON.parse(storage.get(key));
+v1[id]={coins:310,wish:'sprout',owned:['pixel','books'],wear:{pet:'pixel'},
+  placed:{books:{room:'House',x:30,y:82}},rounds:5};
+storage.set(key,JSON.stringify(v1));
+const market=load();
+assert.equal(market.current.favorites.join(','),'sprout');
+assert.equal(market.current.coins,310);assert.equal(market.current.wear.pet,'pixel');
+assert(market.items.size>=100);assert.equal(new Set(market.catalog.map(i=>i.shop)).size,9);
+assert.equal(Math.min(...market.catalog.map(i=>i.price)),3);
+assert.equal(Math.max(...market.catalog.map(i=>i.price)),200);
+assert(market.catalog.every(i=>Number.isInteger(i.shop)&&i.shop>=0&&i.shop<=8));
+market.favorite('flick');market.wish('oak');market.favorite('flick');
+assert.equal(market.current.favorites.join(','),'sprout,oak');
+assert.equal(market.current.coins,310);
+market.place('books','Treehouse',65,90);
+assert.equal(market.current.placed.books.room,'House');
+assert(market.buy('oak'));assert(!market.buy('oak'));
+assert.equal(market.current.wish,null);assert.equal(market.current.favorites.join(','),'sprout');
+market.place('books','Treehouse',65,90);
+assert.equal(load().current.placed.books.room,'Treehouse');
+assert.equal(market.current.coins,245);
+assert(!market.plan('flick'));assert(market.plan('sprout'));assert(market.plan('pixel'));
+assert.equal(market.current.plan.join(','),'pixel');
+assert(market.buy('briar'));market.shade('briar','pink');
+assert.equal(load().current.shades.briar,'pink');
+market.favorite('planet');assert(market.plan('planet'));assert(market.buy('planet'));
+assert.equal(load().current.plan.join(','),'pixel,planet');
+assert.equal(load().current.favorites.join(','),'sprout');
+id='old-garden';assert.equal(market.init().plan.length,0);
+assert.equal(market.current.placed.sunflowers.room,'Garden');
+console.log('PASS legacy pin, market prices, design, purchase, decoration lock, dyes and profiles');

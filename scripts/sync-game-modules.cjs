@@ -62,13 +62,15 @@ if(html.includes('/* MOBILE_PLAYABILITY_START */'))html=html.replace(/\/\* MOBIL
 
 const homeArt={};
 for(const row of JSON.parse(read('assets/home/manifest.json')).assets)homeArt[row.key]='data:image/webp;base64,'+fs.readFileSync(path.join(root,'assets/home',row.file)).toString('base64');
-const homeCSS='<style id="home-hub-styles">\n'+read('src/home-hub.css')+'\n'+read('src/courtyard.css')+'\n'+read('src/neon-moon.css')+'\n'+read('src/lunar-court.css')+'\n'+read('src/academy-store.css')+'\n</style>';
+const homeCSS='<style id="home-hub-styles">\n'+read('src/home-hub.css')+'\n'+read('src/courtyard.css')+'\n'+read('src/neon-moon.css')+'\n'+read('src/lunar-court.css')+'\n'+read('src/academy-store.css')+'\n'+read('src/starlight-market.css')+'\n</style>';
 if(html.includes('<style id="home-hub-styles">'))html=html.replace(/<style id="home-hub-styles">[\s\S]*?<\/style>/,()=>homeCSS);else html=html.replace('</head>',homeCSS+'\n</head>');
 const courtArt={};
 for(const [key,file] of Object.entries({
   court:'courtyard',courtPortrait:'courtyard-portrait',
   suncrest:'suncrest',moon:'neon-moon',
   lunar:'lunar-court',lunarPortrait:'lunar-portrait',
+  marketMap:'starlight',marketTall:'starlight-tall',keepers:'merchants',shops:'shops',
+  goods:'furnishings',bots:'companions',suites:'extensions',
   village:'village',market:'market',nights:'moon-nights',cottage:'cottage',travel:'court-travel',
   gravity:'gravity-workshop',gate:'flight-gate',hangar:'flight-hangar',hangarPortrait:'flight-hangar-portrait',
   workshop:'workshop-court',workshopPortrait:'workshop-portrait'
@@ -80,7 +82,7 @@ const homeJS=[
   'const HOME_HUB_ART='+JSON.stringify(homeArt)+';',
   'const ACADEMY_PAINT='+JSON.stringify(courtArt)+';',
   read('src/academy-model.js'),read('src/academy-water.js'),read('src/courtyard-effects.js'),read('src/courtyard-paths.js'),
-  read('src/academy-wallet.js'),read('src/academy-store.js'),
+  read('src/starlight-market.js'),read('src/academy-wallet.js'),read('src/academy-store.js'),
   read('src/lunar-court.js'),read('src/neon-moon.js'),read('src/courtyard.js'),read('src/home-hub.js'),
   '/* HOME_HUB_END */'
 ].join('\n');

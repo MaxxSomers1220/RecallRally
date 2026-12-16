@@ -95,8 +95,10 @@ async function check(width,height,touch) {
     await page.waitForLoadState('load');
     assert(await page.locator('.court-wish').isHidden());
     await press('.court-shop');
+    await press('[data-sm=directory]');
     await press('[data-wish="sprout"]');
     await press('[data-act="exit"]');
+    await press('[data-sm=back]');
     await page.locator('.court-wish').waitFor();
     await inspect('court');
     await press('.court-secret');

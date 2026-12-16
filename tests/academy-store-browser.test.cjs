@@ -24,14 +24,17 @@ const files=require(path.join(dist,'hosted-build.json')).files;
     });
     const tap=s=>p.locator(s).first().tap();
     const click=s=>p.locator(s).first().evaluate(el=>el.click());
-    const act=s=>tap('[data-act="'+s+'"]');
+    const act=async s=>{
+      await tap('[data-act="'+s+'"]');
+      if(s==='exit'&&await p.locator('.sm-map[open]').count())await tap('[data-sm=back]');
+    };
     const tab=s=>tap('.rr-shop [data-tab="'+s+'"]');
     const wallet=()=>p.evaluate(()=>RallyWallet.current);
     const coins=async n=>assert.equal((await wallet()).coins,n);
     const resize=(width,height)=>p.setViewportSize({width,height});
     const enter=async()=>{
       await p.waitForSelector('.court-shop');
-      await tap('.court-shop');
+      await tap('.court-shop');await tap('[data-sm=directory]');
       await p.waitForSelector('.rr-shop[open]');
     };
     const purchase=async(group,id)=>{

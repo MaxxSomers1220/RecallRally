@@ -36,11 +36,74 @@ const RallyWallet=(()=>{
     {id:'sunflowers',name:'Sunflowers',grows:true,group:'Garden',price:4,art:13,rooms:['Garden','Yard'],width:16},
     {id:'apple',name:'Apple tree',group:'Garden',price:12,art:14,rooms:['Garden','Yard'],width:31}
   ];
+  // Each row maps to the matching hand-painted prop on one of two sheets.
+  const animals=[
+    ['flick','Flick','Fennec fox',19],['bao','Bao','Panda',28],['hoot','Hoot','Owl',23],['bubbles','Bubbles','Axolotl',34],
+    ['wishstar','Wishstar','Unicorn',64],['pebble','Pebble','Hedgehog',8],['pippin','Pippin','Otter',29],['honey','Honey','Bumblebee',14]
+  ];
+  animals.forEach(([id,name,kind,price],index)=>catalog.push({id,name,price,detail:'Robot '+kind.toLowerCase(),group:'Pets',sheet:'bots',index,slot:'pet'}));
+  const cars=[['zip','Ruby roadster',29],['rover','Moon rover',52],['van','Petal van',44],['dash','Emerald dash',60],['wings','Golden wings',85],['jet','Midnight jet',115]];
+  cars.forEach(([id,name,price],i)=>catalog.push({id,name,price,group:'Cars',sheet:'bots',index:i+8,rooms:['Garage','Yard'],width:43}));
+  const furnishings=[
+    ['velvet','Velvet settee',25,34,'rest'],['canopy','Rose canopy',55,32,'rest'],['clock','Wizard clock',22,21,'chime'],
+    ['hearth','Amber hearth',45,29,'glow'],['scrolls','Story tower',26,25,'story'],['piano','Twilight piano',60,32,'music'],
+    ['fish','Bubble reef',39,25,'bubble'],['castle','Toy fortress',15,22,'story'],['daisy','Pocket daisy',3,16,'grow'],
+    ['mushroom','Toadstool den',9,19,'glow'],['swing','Rose swing',28,28,'swing'],['cascade','Cloud spring',32,27,'bubble'],
+    ['sakura','Blossom tree',46,36,'grow'],['ducks','Duck pond',24,27,'bubble'],['mill','Meadow mill',20,24,'swing'],
+    ['arbor','Wisteria arch',35,29,'grow'],['train','Whistle train',16,22,'run'],['dancer','Music box',8,15,'music']
+  ];
+  furnishings.forEach(([id,name,price,width,action],i)=>{
+    const garden=i>=8&&i<16;
+    catalog.push({id,name,price,width,action,grows:action==='grow',group:garden?'Garden':'Furniture',
+      sheet:i<16?'goods':'bots',index:i<16?i:i-2,rooms:garden?['Garden','Yard']:['House','Garage']});
+  });
+  const suits=[
+    ['briar','Briar scout',12,'ranger','forest','short','sage','paws','#38685a','#aeda87'],
+    ['sorbet','Strawberry silk',20,'bard','pink','long','pink','stars','#e488ac','#ffe6a2'],
+    ['eclipse','Eclipse robes',34,'mage','indigo','long','violet','runes','#453574','#ca9eff'],
+    ['moss','Potion keeper',17,'alchemist','forest','split','teal','runes','#378262','#ffd56a'],
+    ['swan','Swan dancer',26,'bard','ivory','split','blue','plain','#f9dda8','#71caf8'],
+    ['blaze','Fire scout',21,'ranger','ember','short','gold','stars','#ad4137','#ffac35'],
+    ['tide','Tide knight',38,'knight','ocean','mantle','blue','paws','#326090','#afdee9'],
+    ['festival','Festival suit',23,'scholar','berry','short','crimson','runes','#9d4f77','#f8bf95']
+  ];
+  for(const [id,name,price,outfit,outfitColor,cape,capeColor,pattern,base,trim] of suits){
+    catalog.push({id,name,price,group:'Clothes',slot:'outfit',colors:[base,trim],look:{outfit,outfitColor,cape,capeColor,pattern}});
+  }
+  const hats=[['ears','Fox ears',11,'#ed8540'],['bow','Silk bow',5,'#ee5487'],['tiara','Ice tiara',19,'#81e7fe'],
+    ['topper','Showtime hat',15,'#734191'],['sailor','Sailor cap',7,'#4a93bf'],['laurel','Leaf wreath',6,'#70bc60'],['bee','Bumble band',8,'#fbbc35']];
+  for(const [id,name,price,tone] of hats)catalog.push({id,name,price,tone,group:'Hats',slot:'hat'});
+  const wands=[
+    ['sun','Solar flare',24,'gold','stars','#ffae32','☀'],['lotus','Lotus song',15,'rose','leaves','#ff9be3','✿'],
+    ['cloud','Rain maker',13,'cyan','claws','#68c8f2','☂'],['opal','Prism light',28,'purple','stars','#bb8afa','♦'],
+    ['clover','Clover charm',9,'emerald','leaves','#81d556','♣'],['whisker','Paw prints',18,'gold','paws','#f79944','🐾'],
+    ['snow','Snow dance',21,'ice','claws','#99f6ff','❄'],['lyre','Songbird',12,'rose','stars','#ff8a92','♫'],
+    ['wishmoon','Moonbeam',43,'purple','stars','#ad96ff','☾']
+  ];
+  for(const [id,name,price,magicColor,magicStyle,tone,glyph] of wands){
+    catalog.push({id,name,price,tone,glyph,group:'Wands',slot:'wand',look:{staff:'starwand',magicColor,magicStyle}});
+  }
+  const prints=[['marketMap','Market lights',6],['suncrest','Suncrest sky',8],['lunar','Moon promenade',9],
+    ['gravity','Star charts',12],['gate','Launch day',7],['hangar','Flight deck',10],
+    ['workshop','Inventors’ plaza',11],['travel','Distant lands',5],['lunarPortrait','Lunar towers',13]];
+  prints.forEach(([paint,name,price],i)=>catalog.push({id:'canvas'+i,name,price,paint,group:'Art',wall:true,width:23,rooms:['House']}));
+  const orbitals=[['solar','Solar mobile',14,'☀'],['shuttle','Rocket toy',8,'🚀'],['scope','Stargazer',30,'🔭'],
+    ['ufo','Flying saucer',19,'🛸'],['comet','Comet lantern',25,'☄'],['beacon','Star beacon',37,'✦']];
+  orbitals.forEach(([id,name,price,glyph],orbit)=>catalog.push({id,name,price,orbit,glyph,group:'Furniture',
+    width:18,rooms:['House','Garage'],action:['spin','run','sky','run','glow','sky'][orbit]}));
+  const additions=[['oak','Treehouse',65],['dome','Observatory',100],['reef','Ocean hall',150],['clouds','Cloud palace',200]];
+  additions.forEach(([id,name,price],suite)=>catalog.push({id,name,price,suite,group:'Extensions',rooms:['Yard'],width:25,unlock:name,detail:'A new room to explore and decorate.'}));
+  for(const item of catalog){
+    item.shop=item.night||item.orbit!=null?6:{Pets:0,Clothes:1,Hats:1,Wands:2,Furniture:3,Garden:4,Cars:5,Art:7,Extensions:8}[item.group];
+  }
+  const extension=room=>room&&catalog.find(i=>i.unlock===room);
+  const fits=(item,room)=>!item?.unlock&&(item?.rooms?.includes(room)||extension(room)&&item?.rooms?.includes('House'));
+
   const items=new Map(catalog.map(item=>[item.id,item]));
-  const empty=()=>({coins:0,owned:[],wear:{},placed:{},salvage:[],wins:[],wish:null,welcome:false,rounds:0,planted:{},lights:{}});
+  const empty=()=>({coins:0,owned:[],wear:{},placed:{},salvage:[],wins:[],wish:null,favorites:[],plan:[],shades:{},welcome:false,rounds:0,planted:{},lights:{}});
   const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
   function position(item,room,x,y){
-    if(!item?.rooms?.includes(room)||!Number.isFinite(x)||!Number.isFinite(y))return null;
+    if(!fits(item,room)||!Number.isFinite(x)||!Number.isFinite(y))return null;
     const margin=item.width/2+1;
     return {room,x:clamp(x,item.wall?31:margin,item.wall?69:100-margin),y:clamp(y,item.wall?38:66,item.wall?55:98)};
   }
@@ -51,11 +114,15 @@ const RallyWallet=(()=>{
     const valid=(list,allowed)=>[...new Set(Array.isArray(list)?list.filter(allowed):[])];
     data.owned=valid(source.owned,id=>items.has(id));
     if(items.has(source.wish)&&!data.owned.includes(source.wish))data.wish=source.wish;
+    data.favorites=valid(source.favorites,id=>items.has(id)&&!data.owned.includes(id));
+    if(data.wish&&!data.favorites.includes(data.wish))data.favorites.push(data.wish);
+    for(const id of valid(source.plan,id=>data.owned.includes(id)||data.favorites.includes(id)))addToPlan(data,id);
     data.welcome=source.welcome===true&&data.owned.includes('sprout');
     if(Number.isSafeInteger(source.rounds)&&source.rounds>=0)data.rounds=source.rounds;
     for(const id of data.owned){
       if(typeof source.lights?.[id]==='boolean')data.lights[id]=source.lights[id];
       const item=items.get(id);
+      if(item.slot==='outfit'&&['pink','forest','ocean','indigo'].includes(source.shades?.[id]))data.shades[id]=source.shades[id];
       if(item.grows){
         // Start the extra blooms for flowers owned before this upgrade, too.
         const start=source.planted?.[id];
@@ -63,7 +130,7 @@ const RallyWallet=(()=>{
       }
       if(item.slot&&source.wear?.[item.slot]===id)data.wear[item.slot]=id;
       const p=source.placed?.[id],pos=p&&position(item,p.room,p.x,p.y);
-      if(pos)data.placed[id]=pos;
+      if(pos&&accessible(data,pos.room))data.placed[id]=pos;
     }
     for(const k of ['salvage','wins'])data[k]=valid(source[k],name=>flights.includes(name));
     return data;
@@ -128,9 +195,44 @@ const RallyWallet=(()=>{
     if(!flights.includes(name)||data.salvage.includes(name))return false;
     data.salvage.push(name);credit(SATELLITE_REWARD,'Satellite');return true;
   }
+  const accessible=(save,room)=>!extension(room)||save.owned.includes(extension(room).id);
+  function favorite(id){
+    init();
+    if(!items.has(id)||data.owned.includes(id))return;
+    if(data.favorites.includes(id)){
+      data.favorites=data.favorites.filter(i=>i!==id);
+      data.plan=data.plan.filter(i=>i!==id);
+      if(data.wish===id)data.wish=null;
+    }else data.favorites.push(id);
+    save();
+  }
+  // One design, composed of an outfit plus a room. Replacing one piece
+  // never removes it from favorites or moves an owned object.
+  function addToPlan(target,id){
+    const item=items.get(id);
+    if(!item?.slot&&!item?.rooms?.includes('House'))return false;
+    if(item.slot||item.wall){
+      target.plan=target.plan.filter(i=>item.wall?!items.get(i).wall:items.get(i).slot!==item.slot);
+    }else if(target.plan.filter(i=>!items.get(i).slot&&!items.get(i).wall).length>=5)return false;
+    target.plan.push(id);return true;
+  }
+  function plan(id){
+    init();
+    if(!data.favorites.includes(id)&&!data.owned.includes(id))return false;
+    if(data.plan.includes(id))data.plan=data.plan.filter(i=>i!==id);
+    else if(!addToPlan(data,id))return false;
+    save();return true;
+  }
+  function shade(id,color){
+    if(!init().owned.includes(id)||items.get(id).slot!=='outfit')return;
+    if(['pink','forest','ocean','indigo'].includes(color))data.shades[id]=color;
+    else delete data.shades[id];
+    save();
+  }
   function wish(id){
     init();
     if(id!==null&&(!items.has(id)||data.owned.includes(id)))return false;
+    if(id&&!data.favorites.includes(id))data.favorites.push(id);
     data.wish=id;save();return true;
   }
   function welcome(){
@@ -148,6 +250,7 @@ const RallyWallet=(()=>{
     if(balance!==undefined&&data.coins!==balance)return false;
     if(!item||data.owned.includes(id)||data.coins<item.price)return false;
     data.coins-=item.price;data.owned.push(id);
+    data.favorites=data.favorites.filter(i=>i!==id);
     if(data.wish===id)data.wish=null;
     if(id==='sprout')data.welcome=true;
     if(item.grows)data.planted[id]=data.rounds;
@@ -175,11 +278,11 @@ const RallyWallet=(()=>{
   }
   function place(id,room,x,y){
     const pos=placement(items.get(id),room,x,y);
-    if(!pos||!init().owned.includes(id))return;
+    if(!pos||!init().owned.includes(id)||!accessible(data,room))return;
     data.placed[id]=pos;save();
   }
   function pack(id){if(init().owned.includes(id)){delete data.placed[id];save();}}
-  return {catalog,items,init,answer,round,recover,buy,wish,welcome,toggleLight,equip,place,pack,position,placement,
+  return {catalog,items,fits,extension,plan,shade,favorite,init,answer,round,recover,buy,wish,welcome,toggleLight,equip,place,pack,position,placement,
     get current(){return owner===RallyLearning.activeProfile().id?data:init();},
     get session(){return session;}};
 })();

@@ -136,7 +136,7 @@ function mountAcademyCourt(home) {
   new MutationObserver(()=>{if(awake) refreshHero();}).observe(byId('avatar-preview'),{childList:true});
   for(const house of [false,true]){
     const button=find(house?'.court-house':'.court-shop');
-    button.onclick=()=>{stop();AcademyStore.open(house,button);};
+    button.onclick=()=>{stop();if(house)AcademyStore.open(true,button);else StarlightMarket.open(button);};
   }
   find('.court-wish').onclick=e=>{stop();AcademyStore.open(false,e.currentTarget,RallyWallet.current.wish);};
   portraitButton.onclick = () => openHeroCreator('settings');
