@@ -93,3 +93,11 @@ robot animals and vehicles (companions.webp), furniture and garden props
 for Recall Rally with OpenAI image generation and encoded as WebP. New
 accessories and lunar toys use original SVG in src/academy-store.js. The
 gallery frames existing Recall Rally scenes and the new market painting.
+
+Gravity Assist flight school
+----------------------------
+gravity-classroom.webp is an original observatory background generated for
+Recall Rally with OpenAI image generation and encoded as WebP. The scene
+uses the Science Lab's Professor Fizzwick, the current pilot portrait,
+the Kestrel and the Solar Atlas planet renderer. The orbits, spacecraft
+motion, gates and trails are drawn by the game.

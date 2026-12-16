@@ -72,7 +72,7 @@ for(const [key,file] of Object.entries({
   marketMap:'starlight',marketTall:'starlight-tall',keepers:'merchants',shops:'shops',
   goods:'furnishings',bots:'companions',suites:'extensions',
   village:'village',market:'market',nights:'moon-nights',cottage:'cottage',travel:'court-travel',
-  gravity:'gravity-workshop',gate:'flight-gate',hangar:'flight-hangar',hangarPortrait:'flight-hangar-portrait',
+  gravity:'gravity-workshop',gravityClass:'gravity-classroom',gate:'flight-gate',hangar:'flight-hangar',hangarPortrait:'flight-hangar-portrait',
   workshop:'workshop-court',workshopPortrait:'workshop-portrait'
 })){
   courtArt[key]='data:image/webp;base64,'+fs.readFileSync(path.join(root,'assets/home',file+'.webp')).toString('base64');
@@ -102,7 +102,7 @@ const credits={notice:'User-supplied recordings replace Home, the map, guardians
 const musicJS='/* STORYBOOK_MUSIC_START */\nconst STORYBOOK_AUDIO='+JSON.stringify(scoreData)+';\nconst STORYBOOK_AUDIO_CREDITS='+JSON.stringify(credits).replace(/</g,'\\u003c')+';\nfor(const a of Object.values(STORYBOOK_AUDIO))if(a.dataRef)a.data=STORYBOOK_AUDIO[a.dataRef].data;\n'+read('src/storybook-music.js')+'\n/* STORYBOOK_MUSIC_END */';
 if(html.includes('/* STORYBOOK_MUSIC_START */'))html=html.replace(/\/\* STORYBOOK_MUSIC_START \*\/[\s\S]*?\/\* STORYBOOK_MUSIC_END \*\//,()=>musicJS);else html=html.replace('/* QUEST_SAVES_END */','/* QUEST_SAVES_END */\n'+musicJS);
 // Keep the optional field workshops editable and embed them in both builds.
-const workshopScripts=['math','spaceflight','gravity','routes','plant','cell','launchers'].map(name=>read('src/workshop-'+name+'.js'));
+const workshopScripts=['math','spaceflight','gravity','pilot','routes','plant','cell','launchers'].map(name=>read('src/workshop-'+name+'.js'));
 const workshopStyle=read('src/workshops.css');
 if(workshopScripts.some(source=>/<\/script/i.test(source))||/<\/style/i.test(workshopStyle))throw Error('Unsafe field workshop embed');
 const workshopScript='/* FIELD_WORKSHOPS_START */\n'+workshopScripts.join('\n')+'\n/* FIELD_WORKSHOPS_END */';

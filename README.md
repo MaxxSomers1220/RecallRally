@@ -138,8 +138,28 @@ check all nine flights with Playwright.
 ## Gravity Assist Workshop
 
 Tap **Gravity Assist** in the Neon Moon courtyard. In Moonwalk, walk right
-past the Flight Base and choose **Enter** at the observatory. Follow Professor
-Fizzwick through the Solar Atlas with Voyager 2, Voyager 1 or New Horizons.
+past the Flight Base and choose **Enter** at the observatory. Professor
+Fizzwick introduces gravity assists with a model of the Solar System.
+Use **Next** to see how a moving planet can speed up or slow down your
+ship, or choose **Fly Kestrel** to go straight to flight school.
+
+Try a boost at Jupiter, a slowdown at Saturn and a precision pass at
+Neptune. Drag the Kestrel left or right to aim, or choose **Pass behind**
+or **Pass ahead** and adjust **Flyby distance**. Arrow keys move the focused
+slider. Aim the dotted line through the gold gate and choose **Launch**.
+The two speed readings compare the approach and departure far from the
+planet, relative to the Sun. A miss gives a hint. Replaying and replanning
+cost nothing. Gates are tracked during this workshop visit. With reduced
+motion on, launching shows the completed trajectory immediately.
+
+These are three independent simulations. Each uses an idealized hyperbolic
+pass with a moving planet. The flight path and the preview use the same
+calculation. The planet moves to the right, the Kestrel approaches from
+below and the engines stay off. The closer settings produce a stronger
+turn. The planets and ship are enlarged for visibility.
+
+Choose **Atlas tour** to follow Professor Fizzwick through the Solar Atlas
+with Voyager 2, Voyager 1 or New Horizons.
 Pause, choose a chapter or scrub the timeline. The gold arc traces a
 planet’s orbit to the future meeting point. Drag or use the arrow keys
 to rotate the map. Pinch or scroll to zoom.

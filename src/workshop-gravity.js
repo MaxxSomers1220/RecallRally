@@ -53,8 +53,8 @@ function gravityVoyage(id,track){
 // An idealized hyperbolic encounter in Jupiter's frame. Distances are in
 // units of GM/v∞², time in GM/v∞³. Add the planet's orbital velocity to
 // compare incoming and outgoing speeds in the Sun's frame.
-function gravityFlyby(side,progress){
-  const e=2.2,q=Math.sqrt(e*e-1),speed=18,planetSpeed=13;
+function gravityFlyby(side,progress,{e=2.2,speed=18,planetSpeed=13}={}){
+  const q=Math.sqrt(e*e-1);
   const time=(progress-.5)*16;
   let H=Math.asinh(time/e);
   for(let i=0;i<6;i++)H-=(e*Math.sinh(H)-H-time)/(e*Math.cosh(H)-1);
@@ -67,7 +67,7 @@ function gravityFlyby(side,progress){
     after:Math.hypot(planetSpeed-side*speed*2*q/(e*e),speed*(1-2/(e*e)))};
 }
 
-function createGravityWorkshop({local,tracks,space,planet,orbitAt,fmtDate,travelPoint,exhibitCraft,reduced,refreshSpace,resetView}){
+function createGravityWorkshop({local,tracks,space,planet,drawPilot,orbitAt,fmtDate,travelPoint,exhibitCraft,reduced,refreshSpace,resetView}){
   const atlas=local('.atlas');
   atlas.classList.add('gravity');
   local('.stellar-head').innerHTML=`
@@ -294,5 +294,8 @@ function createGravityWorkshop({local,tracks,space,planet,orbitAt,fmtDate,travel
     ctx.fillStyle='#0875ae';ctx.beginPath();ctx.arc(104,47,5,0,Math.PI*2);ctx.fill();
     ctx.restore();
   }
-  return {tick,flyby,destination,highlight,drawProbe,engine,get lab(){return lab;}};
+  const pilot=createGravityPilot({atlas,local,planet,drawPilot,orbitAt,reduced,refreshSpace,
+    resumeAtlas(){previous=performance.now();refreshSpace();}
+  });
+  return {pilot,tick,flyby,destination,highlight,drawProbe,engine,get lab(){return lab;}};
 }

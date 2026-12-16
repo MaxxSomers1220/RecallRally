@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const source=['math','spaceflight','gravity','routes','plant','cell','launchers'].map(n=>read('src/workshop-'+n+'.js').trim()).join('\n');
+const source=['math','spaceflight','gravity','pilot','routes','plant','cell','launchers'].map(n=>read('src/workshop-'+n+'.js').trim()).join('\n');
 for(const file of ['index.html','Ellery_Recall_Rally_Librarian_v4.html']){
  const html=read(file);
  assert.equal(html.split('/* FIELD_WORKSHOPS_START */').length,2);
@@ -133,3 +133,34 @@ for(const side of [-1,1]){
   }
 }
 console.log('Gravity Assist Workshop timelines, intercepts and both flyby energy changes verified.');
+
+// Check every route, including the misses. Faster/slower is measured in
+// the Sun's frame. The unpowered pass conserves energy in the planet frame.
+const {pilotWorlds,pilotCourse}=vm.runInNewContext(read('src/workshop-gravity.js')+'\n'+read('src/workshop-pilot.js')+'\n({pilotWorlds,pilotCourse})');
+for(const world of pilotWorlds){
+  let wins=0;
+  for(const side of [-1,1]){
+    let lastChange=Infinity;
+    for(let distance=1;distance<=9;distance++){
+      const route=pilotCourse(world,side,distance);
+      const {before,after}=route.end;
+      assert.equal(after>before,side===-1);
+      assert(Math.abs(after-before)<lastChange,'a wider approach produces a smaller change');
+      lastChange=Math.abs(after-before);
+      if(route.success){
+        assert.equal(side,world.side);
+        assert(route.miss<=world.radius);wins++;
+      }
+      for(let j=0;j<=40;j++){
+        const {planetX,x,y,vx,vy}=route.at(j/40);
+        const r=Math.hypot(x-planetX,y);
+        assert(r>1.3);
+        near(((vx-world.planetSpeed)**2+vy**2)/2-world.speed**2/r,world.speed**2/2);
+      }
+    }
+  }
+  assert(wins>0&&wins<5);
+  assert(pilotCourse(world,world.side,world.aim).success);
+  assert(!pilotCourse(world,world.side,world.start).success);
+}
+console.log('Kestrel training gates reachable. Verified 54 approach choices, distance and energy.');

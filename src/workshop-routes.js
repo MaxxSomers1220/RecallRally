@@ -662,12 +662,14 @@ function workshopRoutes(root,gravityMode=false) {
       paint('M40 26Q13 48-60 77L-54 60L-20 43Z','#0c647d',trim,3);
       paint('M-61 77L-42 59M-40 62L-35 54',null,light,3);
       ctx.translate(-67,31);
-      const flame=16+thrust*17;
-      const jet=ctx.createLinearGradient(0,0,-flame,0);
-      jet.addColorStop(0,'#fff');jet.addColorStop(.3,aqua);jet.addColorStop(1,'#226aff00');
-      ctx.shadowColor='#5befff';ctx.shadowBlur=(5+thrust*9)*r/50;
-      paint('M0 -9Q-14 -7 -'+flame+' 0Q-15 7 0 9Z',jet,null);
-      ctx.shadowBlur=0;
+      if(thrust!==null){
+        const flame=16+thrust*17;
+        const jet=ctx.createLinearGradient(0,0,-flame,0);
+        jet.addColorStop(0,'#fff');jet.addColorStop(.3,aqua);jet.addColorStop(1,'#226aff00');
+        ctx.shadowColor='#5befff';ctx.shadowBlur=(5+thrust*9)*r/50;
+        paint('M0 -9Q-14 -7 -'+flame+' 0Q-15 7 0 9Z',jet,null);
+        ctx.shadowBlur=0;
+      }
       paint('M-2 -11L33 -13L47 5L25 13H-2Z',trim);
       paint('M5 -10V11M14 -10V11',null,ink,4);
       paint('M-3 -8V8',null,aqua,4);
@@ -1603,7 +1605,9 @@ function workshopRoutes(root,gravityMode=false) {
     const {ctx,w,h}=frame;
     canvas.dataset.zoom=String(magnification);canvas.dataset.rotation=String(solarYaw);
     canvas.dataset.tilt=String(solarTilt);
-    const now=performance.now(),lesson=gravity?.tick(now);
+    const now=performance.now();
+    if(gravity?.pilot.active){gravity.pilot.paint(ctx,w,h,now);return;}
+    const lesson=gravity?.tick(now);
     const bottom=local('.stellar-foot').offsetHeight;
     const top=gravity?local(lesson.lab?'.gravity-test':'.gravity-status').getBoundingClientRect().bottom:
       local('.stellar-head').offsetHeight+(w<=610?44:0);
@@ -2361,7 +2365,7 @@ function workshopRoutes(root,gravityMode=false) {
   }
   function renderSpace(body,v){
     if(gravityMode){
-      gravity=createGravityWorkshop({local,tracks,space,planet,orbitAt,fmtDate,travelPoint,exhibitCraft,reduced,refreshSpace,
+      gravity=createGravityWorkshop({local,tracks,space,planet,drawPilot,orbitAt,fmtDate,travelPoint,exhibitCraft,reduced,refreshSpace,
         resetView(id){trace=id;resetSky();}
       });
       refreshSpace();
@@ -2482,7 +2486,7 @@ function workshopRoutes(root,gravityMode=false) {
     }
     refreshSpace();
   }
-  const skyTarget=e=>mode==='space'&&!gravity?.lab&&e.target.matches('.solar-map,.apollo-scene');
+  const skyTarget=e=>mode==='space'&&!gravity?.lab&&!gravity?.pilot.active&&e.target.matches('.solar-map,.apollo-scene');
   function skyDown(e){
     if(!skyTarget(e)||e.button!==0||fingers.size>=2)return;
     fingers.set(e.pointerId,{x:e.clientX,y:e.clientY,moved:false});

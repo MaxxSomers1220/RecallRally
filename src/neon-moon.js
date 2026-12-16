@@ -498,7 +498,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     door.classList.toggle('ready',ready);
     if(ready&&(target===approachX(location)||target===null)){
       message.textContent=door===flightDoor?'Flight Base. Enter to fly or walk right to the Gravity Assist Workshop.':
-        'Gravity Assist Workshop. Explore the Solar Atlas with Professor Fizzwick.';
+        'Gravity Assist Workshop. Learn to fly the Kestrel with Professor Fizzwick.';
       if(document.activeElement===guide)door.focus({preventScroll:true});
     }
   }
@@ -881,7 +881,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
       if(dialog.open)frame=requestAnimationFrame(tick);
     },{once:true});
     if(gravity){
-      atlas.querySelector('.solar-map').focus({preventScroll:true});
+      atlas.querySelector('[data-gp=next]').focus({preventScroll:true});
     }else{
       atlas.querySelector('[data-atlas-switch=space]').click();
       atlas.querySelector('[data-suncrest]').click();
