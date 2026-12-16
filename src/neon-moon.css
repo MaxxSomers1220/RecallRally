@@ -65,7 +65,7 @@ dialog.luna::backdrop{background:transparent}
 }
 @media(max-width:700px){
  .luna .luna-guides{top:calc(var(--top) + 52px)}
- .luna .luna-guides button{min-height:38px}
+ .luna .luna-guides button{min-height:44px}
  .luna .luna-gravity-door{min-height:36px}
  .luna .luna-logo{top:calc(var(--top) + 100px)}
 }

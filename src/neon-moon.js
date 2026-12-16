@@ -19,7 +19,8 @@ function visitNeonMoon(berth, reduced, resetCourt) {
   dialog.className = 'luna';
   dialog.setAttribute('aria-label','Neon Moon • Suncrest flight');
   dialog.innerHTML = `
-    <canvas aria-label="Moon base. Tap a power star, or move with the arrow keys and jump with Space. Walk right to the Flight Base and Gravity Assist Workshop or left to Suncrest to fly home."></canvas>
+    <canvas tabindex="-1" aria-label="Moonwalk. Move with the arrow keys, jump with Space or tap a power star. Walk right for the Flight Base and Gravity Assist Workshop or left for Suncrest." aria-hidden="true"></canvas>
+    <section class="lunar-court" tabindex="-1" aria-label="Lunar courtyard. Tap a building to visit, walk with arrow keys or WASD, or restore a station marked with a star." hidden></section>
     <section class="luna-briefing" aria-label="Flight briefing" hidden>
       <strong>PIP · FLIGHT CREW</strong><em>◉ +${SATELLITE_REWARD} PER SATELLITE</em>
       <p>Pilot, we need parts for Moon Base! Follow a spacecraft in the Kestrel. Tap the retired satellites at the end of each flight.</p>
@@ -27,6 +28,12 @@ function visitNeonMoon(berth, reduced, resetCourt) {
       <button type="button" data-board>Board Kestrel ›</button></div>
     </section>
     <button class="luna-exit" type="button">‹ Academy</button>
+    <button class="luna-switch" type="button" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+        <path d="M9 2a10 10 0 1 0 13 13A10 10 0 0 1 9 2Zm8 0v7m-3.5-3.5h7"/>
+        <path d="M6 4 2 6v14l6-2 8 2 6-2V4l-6 2-8-2ZM8 4v14m8-12v14"/>
+      </svg><span>Moonwalk</span>
+    </button>
     <button class="luna-skip" type="button">Skip flight ›</button>
     <div class="luna-guides" hidden>
       <button type="button" class="luna-flight-guide">Flight Base ›</button>
@@ -81,7 +88,22 @@ function visitNeonMoon(berth, reduced, resetCourt) {
   const held=new Map(), sparks=[];
   const pressed=key=>[...held.values()].includes(key);
   const shipX=-175;
-  let homeTime=null;
+  let homeTime=null,inCourt=true,atlasOpen=false;
+  const layer=find('.lunar-court'),switcher=find('.luna-switch');
+  const court=lunarCourt({layer,ctx,stations,reduced,restore,rocket,glow,oval,
+    enter(key,button){
+      releaseAll();
+      if(key==='home')beginReturn();
+      else if(key==='flight')showHangar(true);
+      else openAtlas(button,true);
+    },
+    drawPilot(px,py,size,direction,walk,lift){
+      face=direction;stride=walk;y=lift;
+      ctx.save();ctx.translate(px,py);ctx.scale(size,size);
+      ctx.translate(0,-ground);astronaut(0);ctx.restore();
+      y=0;
+    }
+  });
   function resize(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
@@ -89,6 +111,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);
     H=w<h?Math.max(940,600*h/w):720;W=H*w/h;scale=canvas.height/H;
     ground=H*(w<h ? .736 : .78);
+    court.resize(W,H,h);
     const bay=w<h?ACADEMY_PAINT.hangarPortrait:ACADEMY_PAINT.hangar;
     if(hangar.getAttribute('src')!==bay)hangar.src=bay;
   }
@@ -225,11 +248,42 @@ function visitNeonMoon(berth, reduced, resetCourt) {
   function arrive(){
     if(landed)return;
     landed=true;dialog.dataset.landed='true';
-    for(const el of [counter,find('.luna-guides'),find('.luna-dock'),find('.luna-logo')])el.hidden=false;
-    skip.hidden=true;
-    find('.luna-exit').focus({preventScroll:true});
-    message.textContent='Restore three stations. Jump into a power star or choose a station in Missions.';
+    for(const el of [counter,switcher,find('.luna-logo')])el.hidden=false;
+    skip.hidden=find('.luna-exit').hidden=true;
+    setView(true);
     chord([440,554,659,880]);
+  }
+  function setView(courtyard){
+    releaseAll();
+    if(!missionPanel.hidden)showMissions(false);
+    inCourt=courtyard;
+    dialog.toggleAttribute('data-court',inCourt);
+    dialog.setAttribute('aria-label',inCourt?'Neon Moon courtyard':'Neon Moon · Moonwalk');
+    switcher.querySelector('span').textContent=inCourt?'Moonwalk':'Courtyard';
+    layer.hidden=!inCourt;
+    canvas.setAttribute('aria-hidden',String(inCourt));
+    for(const el of [find('.luna-guides'),find('.luna-dock')])el.hidden=inCourt;
+    flightDoor.hidden=gravityDoor.hidden=home.hidden=true;
+    target=null;assist=false;queued=x=y=vy=stride=0;face=1;
+    sparks.length=0;
+    court.reset();
+    message.textContent=charge===3?'Base online! Walk right to visit the Flight Base.':
+      'Jump into a power star or choose a station in Missions.';
+    (inCourt?layer:canvas).focus({preventScroll:true});
+  }
+  switcher.onclick=()=>setView(!inCourt);
+  function restore(station){
+    if(station.lit)return false;
+    station.lit=true;charge++;celebrate=t;
+    const i=stations.indexOf(station);
+    indicators[i].classList.add('charged');
+    missionButtons[i].querySelector('span').textContent='Restored. Visit again.';
+    counter.setAttribute('aria-description',charge+' of 3 stations restored.');
+    chord(charge===3?[440,554,659,880,1108,1318]:[523,659,784]);
+    message.textContent=charge===3
+      ? station.restored+' Base online! Visit the Flight Base for a space flight.'
+      : station.restored+' '+charge+' of 3 stations restored.';
+    return true;
   }
   function panorama(){
     const progress=clamp(x/gravityX,0,1);
@@ -451,6 +505,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
   function beginReturn(){
     if(reduced){dialog.close();return;}
     homeTime=0;
+    stride=y=0;
     releaseAll();
     dialog.dataset.returning='true';
     dialog.setAttribute('aria-label','Returning to Panther Academy');
@@ -466,14 +521,17 @@ function visitNeonMoon(berth, reduced, resetCourt) {
       const board=ease(clamp(homeTime/.48,0,1));
       const thrust=clamp((homeTime-.43)/.26,0,1);
       const lift=clamp((homeTime-.62)/.78,0,1);
-      const {pad,height}=drawMoonDeck(dt);
+      const launch=inCourt?court.scene():drawMoonDeck(dt);
+      const {pad}=launch,height=inCourt?launch.size:launch.height;
+      const floor=inCourt?launch.bottom:ground;
       if(lift)flightSky(lift,ease(lift));
-      rocket(pad,ground-lift*lift*(ground+height),height,thrust);
+      rocket(pad,floor-lift*lift*(floor+height),height,thrust);
       if(board<1){
         // Bring the astronaut up to Suncrest's cockpit before ignition.
         ctx.save();
-        ctx.translate(pad+(x-shipX)*(1-board),ground-height*.63*board);
-        ctx.scale(1-.86*board,1-.86*board);
+        ctx.translate(pad+(inCourt?0:x-shipX)*(1-board),floor-height*.63*board);
+        const suit=(inCourt?height/168:1)*(1-.86*board);
+        ctx.scale(suit,suit);
         ctx.translate(0,-ground);
         astronaut(0);
         ctx.restore();
@@ -503,6 +561,10 @@ function visitNeonMoon(berth, reduced, resetCourt) {
   }
   function play(dt){
     score();
+    if(inCourt){
+      court.draw(dt,Number(pressed('right'))-Number(pressed('left')),Number(pressed('down'))-Number(pressed('up')));
+      return;
+    }
     const dir=Number(pressed('right'))-Number(pressed('left'));
     if(dir){target=null;assist=false;}
     const pace=target===approachX(gravityX)?480:300;
@@ -516,17 +578,11 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     x=clamp(x+dx,shipX,deckEnd);
     stride=dx?stride+dt*13:0;
     if(target===x&&!assist)target=null;
-    for(const [i,s] of stations.entries()){
+    for(const s of stations){
       if(s.lit||Math.abs(x-s.x)>55||y<62)continue;
-      s.lit=true;charge++;celebrate=t;
+      restore(s);
       if(assist&&target===s.x)assist=false;
       burst(s.x,ground-185,s.color);
-      indicators[i].classList.add('charged');
-      missionButtons[i].querySelector('span').textContent='Restored. Visit again.';
-      chord(charge===3?[440,554,659,880,1108,1318]:[523,659,784]);
-      message.textContent=charge===3
-        ? s.restored+' Base online! Visit the Flight Base for a space flight.'
-        : s.restored+' '+charge+' of 3 stations restored.';
     }
     if(y===0&&x-shipX<=45){
       beginReturn();
@@ -584,7 +640,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
       chord([330,494,659]);
     }else{
       stride=0;
-      flightDoor.focus({preventScroll:true});
+      (inCourt?court.flight:flightDoor).focus({preventScroll:true});
     }
   }
   function drawBay(floor,unit,clock,launch){
@@ -685,7 +741,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     ctx.restore();
     if(boarding===1){
       showHangar(false);
-      openAtlas(flightDoor,false);
+      openAtlas(inCourt?court.flight:flightDoor,false);
     }
   }
   board.onclick=()=>{
@@ -710,7 +766,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
       flight+=dt;
       if(flight>=4.2){arrive();play(0);}else ascent();
     }
-    if(dialog.open)frame=requestAnimationFrame(tick);
+    if(dialog.open&&!atlasOpen)frame=requestAnimationFrame(tick);
   }
   function setKey(id,key){
     if(!landed)return;
@@ -718,24 +774,35 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     held.set(id,key);
   }
   function releaseAll(){held.clear();last=0;}
-  const keys={ArrowRight:'right',d:'right',ArrowLeft:'left',a:'left',ArrowUp:'jump',w:'jump',' ':'jump'};
+  const keys={ArrowRight:'right',d:'right',ArrowLeft:'left',a:'left',ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',' ':'jump'};
   dialog.onkeydown=e=>{
     e.stopPropagation();
-    if(inside||homeTime!==null)return;
-    if(e.key===' '&&e.target.closest('.luna-counter,.luna-missions,.luna-guides,.luna-flight-door,.luna-gravity-door,.luna-home'))return;
-    const key=keys[e.key];
+    if(inside||homeTime!==null||!missionPanel.hidden)return;
+    if(e.key===' '&&e.target.closest('button'))return;
+    const key=keys[e.key.length===1?e.key.toLowerCase():e.key];
     if(landed&&key&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
-      e.preventDefault();if(!e.repeat)setKey(e.code,key);
+      e.preventDefault();
+      if(e.repeat)return;
+      (inCourt?layer:canvas).focus({preventScroll:true});
+      if(inCourt){
+        if(key==='jump'){court.jump();return;}
+        court.stop();
+      }
+      setKey(e.code,!inCourt&&key==='up'?'jump':key);
     }
   };
-  dialog.onkeyup=e=>{held.delete(e.code);};
+  dialog.onkeyup=e=>{if(held.delete(e.code)&&inCourt)court.stop();};
   function showMissions(show){
+    if(show){releaseAll();court.stop();}
     missionPanel.hidden=!show;
     counter.setAttribute('aria-expanded',String(show));
     if(show)(missionButtons[stations.findIndex(station=>!station.lit)]||missionButtons[0]).focus();
     else counter.focus();
   }
   counter.onclick=()=>showMissions(missionPanel.hidden);
+  dialog.addEventListener('pointerdown',event=>{
+    if(!missionPanel.hidden&&!event.target.closest('.luna-missions,.luna-counter'))showMissions(false);
+  });
   dialog.oncancel=event=>{
     if(inside){event.preventDefault();showHangar(false);return;}
     if(missionPanel.hidden)return;
@@ -745,6 +812,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
   for(const [i,button] of missionButtons.entries()){
     button.onclick=()=>{
       const station=stations[i];
+      if(inCourt){showMissions(false);court.visit(station);return;}
       target=station.x;
       assist=!station.lit;
       message.textContent=assist
@@ -766,7 +834,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     };
   }
   canvas.onclick=e=>{
-    if(inside||homeTime!==null||!landed||screenX===undefined)return;
+    if(inCourt||inside||homeTime!==null||!landed||screenX===undefined)return;
     const px=e.clientX*W/canvas.clientWidth-screenX,py=e.clientY*H/canvas.clientHeight;
     const match=Math.abs(py-ground+185)<95 && (
       guide&&Math.abs(px+screenX-guide.px)<65 ? guide.star :
@@ -803,11 +871,13 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     };
   }
   function openAtlas(door,gravity){
+    atlasOpen=true;
     cancelAnimationFrame(frame);
     releaseAll();
     const atlas=openFieldWorkshop(door,gravity?'Gravity Assist Workshop':'Space Flights',
       root=>workshopRoutes(root,gravity),'routes');
     atlas.addEventListener('close',()=>{
+      atlasOpen=false;
       if(dialog.open)frame=requestAnimationFrame(tick);
     },{once:true});
     if(gravity){

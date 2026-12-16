@@ -39,6 +39,7 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     };
 
     await page.tap('.court-rocket');
+    await page.tap('.luna-switch');
     await page.tap('.luna-gravity-guide');
     await door.waitFor();
     assert.equal(await workshop.count(),0,'Entry waits for the player');

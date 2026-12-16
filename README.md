@@ -65,14 +65,23 @@ with Playwright for rewards, touch controls, furnishing and player changes.
 
 ## Fly from Neon Moon
 
-Take the academy rocket to Neon Moon, choose **Flight Base**, then enter the
-hangar and board the Kestrel. Choose **Vostok 1** in the cockpit to follow one
-orbit and watch Gagarin and the capsule land separately. Try **Apollo 11**
-for a Pacific splashdown or **Sputnik 1** for a satellite that burns up.
+Take Suncrest from Panther Academy to the Neon Moon courtyard. Tap a building
+or its sign to walk there. You can also use the arrow keys or WASD. The three
+star signs mark the Power Relay, Comms Tower and Habitat Hub. Visit each
+station to restore it, or pick a destination from **Missions**.
 
-To return to Panther Academy, walk left to Suncrest on the landing pad or
-tap **Fly home** above the rocket. The hero boards automatically. Choose
-**Skip flight** to go straight to the courtyard.
+Choose **Moonwalk** to explore the original landing deck. Walk left or right
+and press Space to jump into power stars. Choose **Courtyard** to return to
+the plaza. Both views share the three repairs for the duration of your visit.
+
+Choose **Flight Base** in the courtyard and board the Kestrel in the hangar.
+In the cockpit, **Vostok 1** follows one orbit and shows Gagarin and the
+capsule landing separately. Try **Apollo 11** for a Pacific splashdown or
+**Sputnik 1** for a satellite that burns up.
+
+To return to Panther Academy, tap **Fly home** or walk down the central
+ramp to Suncrest. In Moonwalk, walk left to the ship. The hero boards
+automatically. Choose **Skip flight** to go straight to the academy.
 
 Pause, replay or drag the flight timeline to study a particular moment. With
 reduced motion enabled, each sequence opens on a still frame. Choose **Play**
@@ -87,11 +96,12 @@ check all nine flights with Playwright.
 
 ## Gravity Assist Workshop
 
-Walk right past the Flight Base on Neon Moon or tap **Gravity Assist**, then
-**Enter**. Follow Professor Fizzwick through the Solar Atlas with Voyager 2,
-Voyager 1 or New Horizons. Pause, choose a chapter or scrub the timeline.
-The gold arc traces a planet’s orbit to the future meeting point. Drag or
-use the arrow keys to rotate the map. Pinch or scroll to zoom.
+Tap **Gravity Assist** in the Neon Moon courtyard. In Moonwalk, walk right
+past the Flight Base and choose **Enter** at the observatory. Follow Professor
+Fizzwick through the Solar Atlas with Voyager 2, Voyager 1 or New Horizons.
+Pause, choose a chapter or scrub the timeline. The gold arc traces a
+planet’s orbit to the future meeting point. Drag or use the arrow keys
+to rotate the map. Pinch or scroll to zoom.
 
 In **Flyby lab**, try passing behind Jupiter, then ahead. Compare each
 probe’s speed relative to the Sun. The lab models an unpowered hyperbolic

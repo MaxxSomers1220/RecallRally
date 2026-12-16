@@ -25,6 +25,7 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     const door=page.getByRole('button',{name:'Enter Flight Base'});
     const board=async()=>{
       await tap('.court-rocket');
+      await tap('.luna-switch');
       await tap('.luna-flight-guide');
       await door.waitFor();
       assert.equal(await page.locator('.sun-deck[open]').count(),0,'Reaching the door leaves entry up to the player');

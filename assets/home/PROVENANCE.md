@@ -59,6 +59,11 @@ The original rocket sprite (suncrest.webp) and panoramic lunar city
 and encoded as WebP. The landing deck, lights, flight effects, and playable
 character are rendered in the game.
 
+The landscape and portrait views of the Neon Moon courtyard (lunar-court.webp
+and lunar-portrait.webp) were generated for Recall Rally with OpenAI image
+generation and encoded as WebP. The game adds the signs, lights, astronaut,
+equipped pet and Suncrest on the return ramp.
+
 The Gravity Assist Workshop observatory (gravity-workshop.webp) was generated
 for Recall Rally with OpenAI image generation and encoded as WebP. The game
 draws its sign, lights and animated solar system.
