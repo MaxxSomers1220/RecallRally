@@ -50,7 +50,11 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     const flight = workshop.locator('.gp-flight');
     const objective = workshop.locator('.gp-objective');
     const pilotTitle = workshop.locator('.gp-dialog h3');
-    await pilotTitle.waitFor();
+    const money=async(coins,rounds=0)=>{
+      assert.deepEqual(await page.evaluate(()=>[RallyWallet.current.coins,RallyWallet.current.rounds]),[coins,rounds]);
+      assert.equal(await workshop.locator('[data-coin-total]').textContent(),String(coins));
+    };
+    await pilotTitle.waitFor();await money(0);
     assert.match(await workshop.locator('.gp-dialog').innerText(),/Professor Fizzwick[\s\S]*new pilot/);
     await press('next');
     assert.match(await pilotTitle.innerText(),/speed up/);
@@ -58,7 +62,24 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     assert.match(await pilotTitle.innerText(),/slow down/);
     await press('prev');await press('next');await press('next');
     await flight.waitFor();
-    const before = await page.evaluate(()=>JSON.stringify(RallyWallet.current));
+    await money(3);
+    await press('quiz');
+    for(const [width,height] of [[1180,820],[390,844],[844,390],[320,568],[568,320],[820,1180]]){
+      await page.setViewportSize({width,height});await frame();await visibleControls();
+    }
+    const choice=text=>workshop.locator('.gp-answers').getByRole('button',{name:text});
+    await choice('Air resistance').tap();await money(3);
+    assert(await button('next').isDisabled());
+    await choice('Gravity').tap();
+    await choice('Gravity').evaluate(b=>b.click());await money(4);
+    await press('game');await press('quiz');
+    assert(await choice('Gravity').isDisabled());
+    await press('next');await choice('Behind').tap();await money(5);
+    await press('next');await choice('We slow down').press('Enter');
+    assert.match(await workshop.locator('.gp-dialog').innerText(),/Quiz complete.*13 coins/);
+    await money(16,1);
+    await press('next');
+    await flight.waitFor();
     for(const [width,height] of [[1180,820],[390,844],[844,390],[320,568],[568,320],[820,1180]]){
       await page.setViewportSize({width,height});await frame();await visibleControls();
       assert(await workshop.locator('.gp-view').evaluate(el=>el.clientHeight>=125),'Flight chart stays playable at '+width);
@@ -81,7 +102,7 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     assert.equal(await workshop.locator('#gp-dial').inputValue(),'3');
     await press('launch');
     assert.match(await objective.innerText(),/Gate cleared/);
-    await press('again');
+    await money(19,1);await press('again');await money(19,1);
     assert.match(await workshop.locator('.gp-eyebrow').innerText(),/1 \/ 3/);
     await press('launch');
     assert.match(await objective.innerText(),/Saturn/);
@@ -91,7 +112,8 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     assert.match(await objective.innerText(),/Gate cleared[\s\S]*slower/);
     await press('launch');await press('behind');await setDistance(3);await press('launch');
     assert.match(await objective.innerText(),/All three gates cleared/);
-    assert.equal(await page.evaluate(()=>JSON.stringify(RallyWallet.current)),before);
+    await money(35,2);
+    await press('again');await money(35,2);
     await press('intro');await press('tour');
     await map.waitFor();
     await frame();
@@ -128,6 +150,7 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     await flyby.locator('[data-side="1"]').tap();
     await frame();
     assert.match(await flyby.getAttribute('aria-label'),/22.2 to 10.7 km/);
+    await money(38,2);
     assert.equal(await timeline.inputValue(),'500','Reduced motion previews closest approach');
     await play.tap();
     await frame();
@@ -144,6 +167,7 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
       await visibleControls();
       if(width!==1180)await workshop.locator('[data-lab]').tap();
     }
+    let balance=38;
     for(const [id,count,date,au] of [['4',10,'5 Nov 2018',119],['5',8,'25 Aug 2012',122],['8',7,'1 Jan 2025',61]]){
       await workshop.locator('[data-probe]').selectOption(id);
       assert.equal(await chapter.locator('option').count(),count);
@@ -153,6 +177,13 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
       assert.equal(await chapter.inputValue(),String(count-1));
       assert.equal((await workshop.locator('.gravity-script').innerText()).includes('heliopause'),id!=='8');
       assert.match(await workshop.locator('.gravity-key').innerText(),/illustrated/);
+      await money(balance,2);
+      // Each illustrated chapter is reachable by touch with animation off.
+      for(let i=0;i<count;i++){
+        await chapter.selectOption(String(i));await frame();
+      }
+      balance+=3;await money(balance,2);
+      await seek(0);await seek(1000);await money(balance,2);
     }
     await workshop.locator('[data-orbit=exit]').tap();
     await workshop.waitFor({state:'detached'});
@@ -164,6 +195,7 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     await workshop.locator('.gp-flight.in-flight').waitFor();
     assert(await button('ahead').isDisabled());
     await page.waitForFunction(()=>document.querySelector('.gp-objective h3').textContent.includes('Missed'));
+    await money(47,2); // Skipping the briefing and missing the gate pay nothing.
     await press('tour');
     await page.waitForFunction(()=>document.querySelector('.gravity-player input')?.valueAsNumber>1);
     await page.keyboard.press('Escape');
@@ -171,6 +203,8 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     await page.keyboard.down('ArrowLeft');
     await page.getByRole('button',{name:'Enter Flight Base'}).waitFor();
     await page.keyboard.up('ArrowLeft');
+    await page.reload();await page.waitForSelector('.court-rocket');
+    assert.equal(await page.evaluate(()=>RallyWallet.current.coins),47);
     assert.deepEqual(errors,[]);
     console.log(engine+' briefing, three Kestrel flights, Atlas playback, chapter controls, flyby lab, three departures and return passed');
   } finally {

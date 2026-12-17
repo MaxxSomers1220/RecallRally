@@ -139,10 +139,11 @@ const AcademyRescue = (() => {
       const shade=board.querySelector('.illustrated-world.world-0 .world-painted-depth')?.nextElementSibling;
       if(shade) shade.after(mosswoodLandmark('duel',acornEarned()));
     }
-    if (encounter.newSeal&&['won','rescue'].includes(encounter.phase)) board.dataset.academyAwarded='true';
+    const celebrate=encounter.newSeal||encounter.rescueStage===atlas.length;
+    if (celebrate&&['won','rescue'].includes(encounter.phase)) board.dataset.academyAwarded='true';
     const outcome=board.querySelector('.duel-outcome .guardian-icon');
     if(outcome&&encounter.phase==='won') {
-      if(encounter.newSeal) {
+      if(celebrate) {
         outcome.dataset.academyMedallion='true';
         outcome.innerHTML=medallion(realm,!sealReveals.has(encounter));
         sealReveals.add(encounter);

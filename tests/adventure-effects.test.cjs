@@ -174,6 +174,15 @@ for(let land=0;land<10;land++){
  finishRigbyCutaway();leaveDuel();
 }
 check(questKeys.length===10&&questCompleted.length===10,'all worlds completed');
+for(const land of [9,8,9]){
+ startDuel(land);openQuestQuestion();for(let point=0;point<4;point++){hit();next()}
+ check(!duel.newSeal&&questKeys.length===10&&questCompleted.length===10,'no duplicate seals on a rematch');
+ if(land===9){
+  check(duel.phase==='rescue'&&duel.rescueStage===10,'every last-level win replays the reunion');
+  finishRigbyCutaway();
+ }else check(!duel.rescueStage,'other rematches do not rescue Rigby');
+ check(duel.phase==='won','rematch returns to victory');leaveDuel();
+}
 const history=questHistory;resetQuestRun();check(questProgress===0&&questKeys.length===0&&questHistory===history,'reset preserves history');
 for(let i=5;i<10;i++){
  questProgress=i;startDuel(i);openQuestQuestion();

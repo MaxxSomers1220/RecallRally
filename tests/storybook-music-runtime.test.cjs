@@ -165,6 +165,7 @@ async function run(){
   for(let land=0;land<10;land++){s.duel={land,phase:'open',guardianPhase:1,paused:false};assert.equal(h.eval('adventureMusicState()'),'world-'+land);s.duel.guardianPhase=2;assert.equal(h.eval('adventureMusicState()'),'duel-high')}
   for(const phase of ['won','lost']){s.duel={phase,paused:false};assert.equal(h.eval('adventureMusicState()'),'map')}
   for(const stage of [1,9,10])for(const phase of ['won','rescue']){s.duel={phase,rescueStage:stage,newSeal:true,paused:false};assert.equal(h.eval('adventureMusicState()'),stage===10?'finale':'rescue')}
+  for(const phase of ['won','rescue']){s.duel={phase,rescueStage:10,newSeal:false};assert.equal(h.eval('adventureMusicState()'),'finale')}
   s.mode='written';s.game={paused:true};assert.equal(h.eval('adventureMusicState()'),'practice');assert.equal(h.eval('musicMayPlay()'),false,'Paused practice suspends its cue');
   for(const kind of ids.filter(id=>id.startsWith('lab-'))){s.labScene={kind,paused:false};assert.equal(h.eval('adventureMusicState()'),kind)}
   s.labScene=null;for(const kind of ['library','library-storm']){s.libraryScene={kind,paused:false};assert.equal(h.eval('adventureMusicState()'),kind)}

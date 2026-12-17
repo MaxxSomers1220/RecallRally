@@ -1964,7 +1964,8 @@ function workshopRoutes(root,gravityMode=false) {
         if(body==='Arrokoth'){
           planet(ctx,body,24,38,17,0,0);planet(ctx,body,48,31,12,0,0);
         }else planet(ctx,body,34,34,body==='Saturn'?15:27,.6,.1);
-        b.append(icon,short[label]||label);
+        b.dataset.caption=short[label]||label;
+        b.append(icon,b.dataset.caption);
         b.setAttribute('aria-label',label+' · '+date);
         b.onclick=()=>{
           if(i!==stop)go(i);
@@ -1977,8 +1978,9 @@ function workshopRoutes(root,gravityMode=false) {
     const account=RallyWallet.init();
     const completed=names=>new Set(space.flatMap((v,i)=>names.includes(v.name)?[i]:[]));
     const salvage=completed(account.salvage),wins=completed(account.wins);
+    let flight;
     recovery.onclick=()=>{
-      if(recovery.hidden||stop!==space[id].stops.length-1||salvage.has(id))return;
+      if(recovery.hidden||stop!==space[id].stops.length-1||!flight.recover())return;
       if(!reduced.matches){
         const satellite=recovery.querySelector('svg');
         const a=satellite.getBoundingClientRect(),b=get('aside small').getBoundingClientRect();
@@ -1990,7 +1992,6 @@ function workshopRoutes(root,gravityMode=false) {
         ],{duration:850,easing:'ease-in-out'});
       }
       salvage.add(id);justRecovered=true;
-      RallyWallet.recover(space[id].name);
       wallet();draw();
       get('[data-next]').focus();
     };
@@ -2002,6 +2003,10 @@ function workshopRoutes(root,gravityMode=false) {
       get('[data-check]').textContent=wins.has(id)?'Quiz ✓ +1 ◉':'Quiz +1 ◉';
       space.forEach((v,i)=>{picker.options[i].textContent=v.name+(salvage.has(i)?'  ✓':'');});
       const next=get('[data-next]'),v=space[id];
+      const launch=route.firstElementChild,relaunch=flight.collected&&stop===v.stops.length-1;
+      launch.toggleAttribute('data-relaunch',relaunch);
+      launch.lastChild.textContent=relaunch?'↻ Fly again':launch.dataset.caption;
+      launch.setAttribute('aria-label',relaunch?'Fly again from launch':v.stops[0][0]+' · '+v.stops[0][3]);
       if(stop<v.stops.length-1){
         const target=destination(v,stop+1),label=v.stops[stop+1][0];
         const actions={'Earth orbit':'Enter orbit','One orbit':'Enter orbit','Radio signal':'Track signal',
@@ -2009,11 +2014,11 @@ function workshopRoutes(root,gravityMode=false) {
           Earthrise:'See Earthrise','Sea of Tranquility':'Land on Moon',
           'Rejoin in orbit':'Lift off','Pacific splashdown':'Return to Earth'};
         next.textContent=(actions[label]||'Fly to '+target)+' ›';
-      }else if(!salvage.has(id)){
+      }else if(!flight.collected){
         next.textContent='Collect satellite +'+SATELLITE_REWARD+' ◉';
       }else if(salvage.size<space.length){
         next.textContent='Next flight ›';
-      }else next.textContent='Replay ↻';
+      }else next.textContent='Fly again ↻';
     }
     function check(){
       const [prompt,answer,...others]=checks[id];
@@ -2102,7 +2107,7 @@ function workshopRoutes(root,gravityMode=false) {
     }
     function updateRecovery(ready,mid,span){
       const finalStop=stop===space[id].stops.length-1;
-      const recovered=salvage.has(id);
+      const recovered=flight.collected;
       recovery.hidden=!finalStop||!ready;
       get('[data-next]').disabled=finalStop&&!recovered&&!ready;
       if(!recovery.hidden){
@@ -2288,6 +2293,7 @@ function workshopRoutes(root,gravityMode=false) {
       id=nextId;
       const v=space[id];
       stop=n;
+      if(!flight||stop===0)flight=RallyWallet.beginFlight(v.name,stop===0);
       justRecovered=false;
       const [label,,,,fact]=v.stops[n];
       lesson=spaceFlightLesson(v.name,label,destination(v,n),fact);
@@ -2321,7 +2327,7 @@ function workshopRoutes(root,gravityMode=false) {
     get('[data-prev]').onclick=()=>go(stop-1);
     get('[data-next]').onclick=()=>{
       if(stop<space[id].stops.length-1)return go(stop+1);
-      if(!salvage.has(id))return recovery.click();
+      if(!flight.collected)return recovery.click();
       for(let step=1;step<space.length;step++){
         const candidate=(id+step)%space.length;
         if(!salvage.has(candidate))return go(0,candidate);

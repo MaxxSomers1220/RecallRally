@@ -3138,6 +3138,8 @@ dialog.sun-deck[open]{position:fixed;inset:0;width:100%;height:100dvh;max-width:
 .sun-deck nav button{flex:1;min-width:0;display:grid;justify-items:center;gap:4px;position:relative;padding:8px 0;border:none;background:none;box-shadow:none;color:#bdd2ea;font:600 13px system-ui}
 .sun-deck nav canvas{display:block;width:34px;height:34px;border-radius:50%;background:#0a142b;box-shadow:0 0 0 1px #4b6288}
 .sun-deck nav [aria-current]{color:#9afffa}
+.sun-deck nav [data-relaunch]{color:#ffdf85}
+.sun-deck nav [data-relaunch] canvas{box-shadow:0 0 0 2px #ffcd69,0 0 14px #ffbb4a7a}
 .sun-deck nav [aria-current] canvas{box-shadow:0 0 0 2px #64fff4,0 0 15px #00e7ff9c}
 .sun-deck nav button:hover canvas,.sun-deck nav button:focus-visible canvas{outline:2px solid #ffcf69}
 .sun-deck footer{bottom:0;width:min(650px,66vw);background:linear-gradient(150deg,#243053,#090f23 40%,#141c32);border:3px solid #52698f;box-shadow:0 -4px 12px #0a0b20,inset 0 2px #a9c8ed;border-radius:25px 25px 0 0;padding:14px 19px max(12px,env(safe-area-inset-bottom))}
@@ -3318,9 +3320,10 @@ dialog.sun-deck[open]{position:fixed;inset:0;width:100%;height:100dvh;max-width:
 }
 
 /* Neon Moon flight school. The tour, briefing and flight share one canvas. */
-.sky-open .gravity[data-school=atlas] :is(.gp-brand,.gp-backdrop,[data-gp=tour],[data-gp=intro]),
+.sky-open .gravity[data-school=atlas] :is(.gp-brand,.gp-backdrop,[data-gp=tour],[data-gp=intro],[data-gp=quiz]),
 .sky-open .gravity:not([data-school=atlas]) :is(.gravity-name,[data-probe],[data-lab],.stellar-foot,.gravity-status,.gravity-test),
-.sky-open .gravity:not([data-school=intro]) .gp-backdrop,
+.sky-open .gravity[data-school=game] .gp-backdrop,
+.sky-open .gravity[data-school=quiz] [data-gp=quiz],
 .sky-open .gravity[data-school=intro] [data-gp=intro],
 .sky-open .gravity[data-school=game] [data-gp=game]{display:none}
 .sky-open .atlas.gravity:not([data-school=atlas]){--bridge:68px;--footroom:env(safe-area-inset-bottom,0px);--ice:#8df6ef}
@@ -3353,6 +3356,12 @@ dialog.sun-deck[open]{position:fixed;inset:0;width:100%;height:100dvh;max-width:
 .sky-open .gravity :is(.gp-dialog,.gp-console) p{font:500 clamp(16px,1.7vw,20px)/1.42 system-ui;color:#f1f6ff;margin:0;text-wrap:pretty}
 .gp-pages,.gp-choices,.gp-launch,.gp-dial,.gp-worlds{display:flex;gap:9px;align-items:center}
 .gp-pages{flex-direction:column-reverse}
+.gp-answers{display:flex;gap:10px;margin-top:10px}
+.sky-open .gravity .gp-answers button{flex:1;max-width:270px;padding:6px;border:1px solid #78d8f9;font-size:17px}
+.sky-open .gravity .gp-answers button.correct{color:#11363f;background:#8ffbd9;opacity:1}
+.sky-open>.coin-reward{top:calc(env(safe-area-inset-top,0px) + 78px)}
+.sky-open:has(.gravity[data-school=game])>.coin-reward{top:calc(env(safe-area-inset-top,0px) + 130px)}
+.gp-brand [data-coin-total]{color:#ffda83}
 .sky-open .gp-pages button{width:100%}
 .gp-flight{grid-template-columns:minmax(0,1fr) clamp(310px,32%,430px);gap:16px;padding:18px max(20px,env(safe-area-inset-right)) max(18px,var(--footroom)) max(20px,env(safe-area-inset-left))}
 .gp-chart{display:grid;grid-template-rows:auto 1fr auto;min-width:0;min-height:0}
@@ -3427,6 +3436,8 @@ dialog.sun-deck[open]{position:fixed;inset:0;width:100%;height:100dvh;max-width:
  .sky-open .atlas.gravity[data-school=atlas] .stellar-head :is(button,select){padding-inline:3px;font-size:11px;letter-spacing:-.1px}
  .sky-open .atlas.gravity[data-school=atlas] .stellar-head select{flex:1}
  .gp-speaker{font-size:14px}
+ .gp-speaker span{font-size:11px;letter-spacing:0}
+ .sky-open .atlas.gravity:not([data-school=atlas]) .stellar-head button{font-size:12px;padding-inline:5px}
  .gp-dialog{padding:14px;gap:10px;border-radius:18px}
  .sky-open .atlas.gravity .gp-dialog p{font-size:clamp(14px,3.9vw,17px)}
  .sky-open .atlas.gravity .gp-dialog h3{font-size:22px}
@@ -3475,6 +3486,8 @@ dialog.sun-deck[open]{position:fixed;inset:0;width:100%;height:100dvh;max-width:
  .sky-open .atlas.gravity .gp-dialog h3{font-size:17px;margin:2px 0}
  .sky-open .atlas.gravity .gp-dialog p{font-size:13px;line-height:1.22}
  .gp-pages{gap:4px}
+ .gp-answers{margin-top:4px}
+ .gp-dialog>div:first-child{flex:1}
  .sky-open .atlas.gravity .gp-dialog button{font-size:14px;padding-inline:10px;min-width:104px}
  .gp-flight{padding:4px 7px;gap:5px;grid-template-columns:1fr min(45vw,330px)}
  .gp-console{padding:7px 10px;gap:6px;border-radius:15px}
@@ -5831,7 +5844,7 @@ function musicScene(){
  if(mode!=='adventure')return{kind:'practice',paused:!!game?.paused};
  if(home?.hidden)return{kind:null,paused:false};
  if(!duel)return{kind:'map',paused:false};
- if(duel.phase==='rescue'||duel.phase==='won'&&duel.newSeal)return{kind:duel.rescueStage===LANDS.length?'finale':'rescue',paused:!!duel.paused};
+ if(duel.phase==='rescue'||duel.phase==='won'&&(duel.newSeal||duel.rescueStage===LANDS.length))return{kind:duel.rescueStage===LANDS.length?'finale':'rescue',paused:!!duel.paused};
  if(['won','lost'].includes(duel.phase))return{kind:'map',paused:!!duel.paused};
  const world='world-'+Math.max(0,Math.min(LANDS.length-1,duel.land));
  return{kind:STORYBOOK_AUDIO[world]?.uploaded?world:duel.guardianPhase===2?'duel-high':world,paused:!!duel.paused};
@@ -6317,7 +6330,7 @@ function rigbySceneArt(stage,live){return rigbyIllustratedScene(stage,live);}
 
 function rigbyCutawayMarkup(d,l){
  const stage=d.rescueStage,beat=rigbyBeat(stage);
- return '<section class="rigby-cutaway" aria-labelledby="rigby-cutaway-title"><div class="rigby-cutaway-kicker"><span>RIGBY’S RESCUE · STAGE '+stage+' OF 10</span><span class="rigby-seal-chip">✦ '+esc(l.reward)+' earned</span></div><div class="rigby-cutaway-layout">'+rigbySceneArt(stage,true)+'<div class="rigby-cutaway-copy"><span class="rigby-chapter">THE STORY CHANGES</span><h2 id="rigby-cutaway-title">'+esc(beat.title)+'</h2><p class="rigby-cutaway-caption">“'+esc(beat.caption)+'”</p><p class="rigby-cutaway-status">'+esc(beat.mapLine)+'</p><div class="rigby-cutaway-seals" aria-label="'+stage+' of 10 rescue seals earned">'+LANDS.map((land,i)=>'<span class="'+(i<stage?'earned':'')+'" aria-label="'+esc(land.reward)+' '+(i<stage?'earned':'not earned')+'">'+(i<stage?'✦':'◇')+'</span>').join('')+'</div><button class="secondary rigby-skip" id="rigby-skip" type="button">Skip scene · continue to victory</button><small class="rigby-cutaway-note">This scene ends automatically in a few seconds.</small></div></div></section>';
+ return '<section class="rigby-cutaway" aria-labelledby="rigby-cutaway-title"><div class="rigby-cutaway-kicker"><span>RIGBY’S RESCUE · STAGE '+stage+' OF 10</span><span class="rigby-seal-chip">✦ '+(d.newSeal?esc(l.reward)+' earned':'All seals collected')+'</span></div><div class="rigby-cutaway-layout">'+rigbySceneArt(stage,true)+'<div class="rigby-cutaway-copy"><span class="rigby-chapter">THE STORY CHANGES</span><h2 id="rigby-cutaway-title">'+esc(beat.title)+'</h2><p class="rigby-cutaway-caption">“'+esc(beat.caption)+'”</p><p class="rigby-cutaway-status">'+esc(beat.mapLine)+'</p><div class="rigby-cutaway-seals" aria-label="'+stage+' of 10 rescue seals earned">'+LANDS.map((land,i)=>'<span class="'+(i<stage?'earned':'')+'" aria-label="'+esc(land.reward)+' '+(i<stage?'earned':'not earned')+'">'+(i<stage?'✦':'◇')+'</span>').join('')+'</div><button class="secondary rigby-skip" id="rigby-skip" type="button">Skip scene · continue to victory</button><small class="rigby-cutaway-note">This scene ends automatically in a few seconds.</small></div></div></section>';
 }
 function rigbyMission(rescued){
  const stage=rescued?LANDS.length:questProgress,beat=rigbyBeat(stage);
@@ -6356,7 +6369,7 @@ function travelToLand(index){
 function renderAdventure(){
  const root=$('adventure-panel');if(typeof QuestSaves!=='undefined'&&QuestSaves.recovery(root))return;if(duel){renderDuel();return}avatarPoint=questLocation<0||Math.floor(questLocation/5)!==questMapChapter?{x:55,y:340}:journeyPosition(questLocation);const rescued=questProgress===LANDS.length,target=rescued?null:LANDS[questProgress],nextGoal=questProgress===LANDS.length-1?'the ward around Rigby':LANDS[Math.min(questProgress+1,LANDS.length-1)].land,targetPool=rescued?[]:adventureQuestionPool(questProgress),unseen=targetPool.filter(q=>!questHistory.shown[stableQuestionId(q)]).length,accuracy=questRunStats.answered?Math.round(questRunStats.correct/questRunStats.answered*100):0;
  root.innerHTML=`<p id="quest-welcome" role="status" hidden></p><div class="world-heading"><div><span class="eyebrow">AN ADVENTURE FOR ${esc(heroName.toUpperCase())}</span><h2>The Quest for Rigby</h2><p>${rescued?'The storm is broken. Rigby is free. Revisit any land for a rematch.':`Rigby is waiting inside Moonstone Citadel. ${esc(heroName)}, cross ten worlds, earn the guardians’ keys, and break the ancient ward.`}</p></div><div class="quest-key-badge">🗝️ <strong>${questProgress} / 10</strong><span>keys collected</span></div></div>
- ${rescued?`<section class="journey-objective completed-objective"><div><span class="objective-kicker">THE RESCUE IS COMPLETE</span><h3 id="objective-title">${esc(heroName)} brought Rigby home.</h3><p>Choose a guardian below to practice again. Question history still rotates across fresh adventures.</p></div><div class="journey-steps" aria-label="Ten seals earned">${LANDS.map((l,i)=>`<span class="step-complete" aria-label="${esc(l.reward)} earned">✓</span>`).join('')}</div></section>`:`<section class="journey-objective" aria-labelledby="objective-title"><div class="objective-copy"><span class="objective-kicker">MAP LEVEL ${questProgress} · ENCOUNTER ${questProgress+1} OF 10 · ${questProgress<5?'SUNLIT LANDS':questProgress<9?'BEYOND THE MIST':'FINAL SEAL'}</span><h3 id="objective-title">Next: ${esc(target.land)}</h3><p>Face <strong>${esc(target.name)}</strong> in ${esc(subjectName(target.subject))}. Win to earn <strong>${esc(target.reward)}</strong> and open ${esc(nextGoal)}${questProgress===LANDS.length-1?'—and free Rigby':''}.</p><small>${targetPool.length.toLocaleString()} ${questQuestionBank==='guide'?'uploaded-guide questions for this subject.':'questions in this subject’s current adventure pool; the mix favors foundation practice early and guide questions in later realms.'} ${unseen?`${unseen} unseen in this browser.`:'This pool has been seen; least-recent questions return first.'}</small></div><div class="journey-steps" aria-label="Adventure progress: ${questProgress} of 10 seals earned">${LANDS.map((l,i)=>`<span class="${i<questProgress?'step-complete':i===questProgress?'step-current':'step-locked'}" aria-label="Map level ${i}: ${i<questProgress?'complete':i===questProgress?'next':'locked'}">${i<questProgress?'✓':i}</span>`).join('')}</div></section>`}
+ ${rescued?`<section class="journey-objective completed-objective"><div><span class="objective-kicker">THE RESCUE IS COMPLETE</span><h3 id="objective-title">${esc(heroName)} brought Rigby home.</h3><p>Win a rematch against the last guardian to bring Rigby home again. You keep all ten seals.</p></div><div class="journey-steps" aria-label="Ten seals earned">${LANDS.map((l,i)=>`<span class="step-complete" aria-label="${esc(l.reward)} earned">✓</span>`).join('')}</div></section>`:`<section class="journey-objective" aria-labelledby="objective-title"><div class="objective-copy"><span class="objective-kicker">MAP LEVEL ${questProgress} · ENCOUNTER ${questProgress+1} OF 10 · ${questProgress<5?'SUNLIT LANDS':questProgress<9?'BEYOND THE MIST':'FINAL SEAL'}</span><h3 id="objective-title">Next: ${esc(target.land)}</h3><p>Face <strong>${esc(target.name)}</strong> in ${esc(subjectName(target.subject))}. Win to earn <strong>${esc(target.reward)}</strong> and open ${esc(nextGoal)}${questProgress===LANDS.length-1?'—and free Rigby':''}.</p><small>${targetPool.length.toLocaleString()} ${questQuestionBank==='guide'?'uploaded-guide questions for this subject.':'questions in this subject’s current adventure pool; the mix favors foundation practice early and guide questions in later realms.'} ${unseen?`${unseen} unseen in this browser.`:'This pool has been seen; least-recent questions return first.'}</small></div><div class="journey-steps" aria-label="Adventure progress: ${questProgress} of 10 seals earned">${LANDS.map((l,i)=>`<span class="${i<questProgress?'step-complete':i===questProgress?'step-current':'step-locked'}" aria-label="Map level ${i}: ${i<questProgress?'complete':i===questProgress?'next':'locked'}">${i<questProgress?'✓':i}</span>`).join('')}</div></section>`}
  ${questRunStats.answered?`<div class="run-record" aria-label="Current adventure practice record"><strong>Run practice</strong><span>${questRunStats.correct}/${questRunStats.answered} correct · ${accuracy}%</span><span>Current streak ${questRunStats.streak} · best ${questRunStats.bestStreak}</span></div>`:''}
  <nav class="world-chapters" aria-label="World map chapters"><button class="secondary" data-world-chapter="0" aria-pressed="${questMapChapter===0}">Sunlit Lands · Worlds 0–4</button><button class="secondary" data-world-chapter="1" aria-pressed="${questMapChapter===1}">Beyond the Mist · Worlds 5–9 ${questProgress<5?'🔒':'✦'}</button><span>10 distinct worlds · ${questProgress} seals earned</span></nav>
  <div class="world-toolbar"><span>YOUR EXPLORER <span class="avatar-chip">${esc(heroName)} 🎒</span></span><label><input id="quest-sound" type="checkbox" ${soundOn?'checked':''}> All audio</label><label>Match pace <select id="quest-speed" aria-label="Match pace"><option value="0" ${questPace===0?'selected':''}>No timer · explore</option><option value="30000" ${questPace===30000?'selected':''}>Gentle · 30 seconds</option><option value="20000" ${questPace===20000?'selected':''}>Standard · 20 seconds</option><option value="12000" ${questPace===12000?'selected':''}>Challenge · 12 seconds</option></select></label><label>Questions <select id="quest-bank" aria-label="Adventure questions"><option value="guide" ${questQuestionBank==='guide'?'selected':''}>Uploaded guides · ${GUIDE_QUESTIONS.length.toLocaleString()}</option><option value="all" ${questQuestionBank==='all'?'selected':''}>All built-in · ${SAMPLES.length.toLocaleString()}</option></select></label></div>
@@ -6497,7 +6510,11 @@ function advanceDuel(){
    const fresh=!questCompleted.includes(duel.land);
    if(fresh)questCompleted.push(duel.land);
    if(fresh&&duel.land===questProgress){
-    questKeys.push(duel.land);questProgress=questKeys.length;duel.newSeal=true;duel.rescueStage=questProgress;
+    questKeys.push(duel.land);questProgress=questKeys.length;duel.newSeal=true;
+   }
+   // The last guardian always brings Rigby home. A rematch keeps the original seals.
+   if(duel.newSeal||(duel.land===LANDS.length-1&&questProgress===LANDS.length)){
+    duel.rescueStage=questProgress;
     duel.phase='rescue';if(typeof QuestSaves!=='undefined')QuestSaves.save();renderDuel();playMagicSound(questProgress===LANDS.length?'rescue':'seal');
     const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     questRescueTimer=setTimeout(finishRigbyCutaway,reduced?850:4200);return;
@@ -6532,7 +6549,7 @@ ARENA_WORLDS.push(...EXPANDED_WORLDS.map(w=>({...w,beats:['The world waits for y
 function arenaWorldCaption(d){
  const w=ARENA_WORLDS[d.land],hits=Math.min(4,d.scores[0]);
  const setback=d.phase==='result'&&!d.correct?' Your earned scenery stays lit. Take a breath and try the next question.':'';
- const rematch=hits===4&&questCompleted.includes(d.land)&&!d.newSeal;
+ const rematch=hits===4&&questCompleted.includes(d.land)&&!d.newSeal&&d.land!==LANDS.length-1;
  const signatures=['Starfall aligns the stones and turns the great framework.','Starfall sends a luminous wave through the constellation and orbital rings.','Starfall activates the compass, banners, and ancient route.','Starfall sweeps pages into formation as the books flare with light.','Starfall sweeps color, ribbons, and spotlights across the hall.'];
  const beat=d.signaturePending?w.beats[hits]+' Starfall is casting automatically.':d.signatureThisAnswer&&hits<4?(signatures[d.land]||EXPANDED_WORLDS[d.land-5]?.signature):w.beats[hits];
  return '<div class="arena-story-strip" role="status"><strong>'+esc(w.title)+'</strong><span>'+esc(rematch?'The arena is restored. This rematch keeps Rigby’s rescue at its earned stage.':beat)+esc(setback)+'</span></div>';
@@ -6553,7 +6570,8 @@ function spellDuelScene(d,l){
  const result=d.phase==='result',animating=result&&d.fxActive&&!d.signaturePending,heroCast=result&&d.correct,guardianCast=result&&!d.correct;
  const closing=result&&d.scores.some(score=>score>=4),caster=heroCast?'hero':'guardian';
  const tacticalClasses=' guardian-intent-'+(result&&!d.correct?'strike':d.intent)+(d.phase==='open'?' intent-preparing':'')+(d.wardThrough>=d.index?' hero-ward-active':'')+(result&&d.tacticOutcome==='counter'?' ward-action ward-counter':'')+(result&&d.tacticOutcome==='raise'?' ward-action ward-raising':'')+(result&&d.tacticOutcome==='block'?' ward-caught':'')+(result&&d.tacticOutcome==='break'?' shield-broken':'')+(result&&d.tacticOutcome==='guard'?' guardian-defending':'')+(animating?' tactic-fx':'');
- const caption=d.phase==='won'?'✦ Seal earned · its light reaches Rigby.':d.phase==='lost'?'A new try starts with fresh runes.':d.phase!=='result'?'Answer points · first to 4 wins':d.signatureThisAnswer?'✦ Starfall! Your third rune powers the cast.':d.correct?(d.actionUsed==='ward'?'◇ Ward powered · +1 answer point':'✦ Strike powered · +1 answer point'):d.tacticOutcome==='block'?'◇ Your shield caught the attack · guardian earns 1 answer point':'⚡ Guardian attack · +1 answer point';
+ const victory=d.rescueStage===LANDS.length?'✦ All ten seals shine. Rigby is home!':d.newSeal?'✦ Seal earned · its light reaches Rigby.':'✦ Rematch won!';
+ const caption=d.phase==='won'?victory:d.phase==='lost'?'A new try starts with fresh runes.':d.phase!=='result'?'Answer points · first to 4 wins':d.signatureThisAnswer?'✦ Starfall! Your third rune powers the cast.':d.correct?(d.actionUsed==='ward'?'◇ Ward powered · +1 answer point':'✦ Strike powered · +1 answer point'):d.tacticOutcome==='block'?'◇ Your shield caught the attack · guardian earns 1 answer point':'⚡ Guardian attack · +1 answer point';
  const explorer=avatarEllery({idPrefix:'battle-panther',pose:animating?(heroCast?'cast':d.tacticOutcome==='hit'?'hit':'idle'):d.phase==='won'?'victory':'idle'}).replace(/<text[\s\S]*?<\/text>/,'');
  const heroMagic=heroMagicColor(avatarLook),heroFocus=pantherBattleFocus();
  const glyphs={
@@ -6622,7 +6640,7 @@ function duelActiveEffects(d){
 function renderDuel(){
  if(!duel)return;
  const d=duel,l=LANDS[d.land],q=d.deck[d.index],root=$('adventure-panel');
- const rewardLabel=d.newSeal&&['rescue','won'].includes(d.phase)?'Earned: ':'Reward: ';
+ const rewardLabel=questKeys.includes(d.land)?'Earned: ':'Reward: ';
  const header='<div class="duel-header"><div class="duel-location"><span class="duel-location-icon" aria-hidden="true">'+l.scene+'</span><div><h2>'+esc(l.land)+'</h2><p class="duel-header-meta">Map level '+d.land+' · '+(d.phase==='intro'?'Guardian awaits':d.phase==='rescue'?'Rigby’s rescue':d.phase==='won'?'Victory':d.phase==='lost'?'Retry when ready':'Question '+Math.min(d.index+1,7)+' / '+d.deck.length+(d.paused?' · Paused':''))+'</p></div></div><span class="duel-reward">'+rewardLabel+esc(l.reward)+'</span><nav class="duel-header-nav" aria-label="Duel navigation"><button class="smallbtn" id="quest-map-back">Return to world</button><button class="smallbtn" id="duel-settings" aria-label="Sound and settings" aria-controls="audio-settings" aria-expanded="'+Boolean($('audio-settings')?.open)+'">♫ Sound / Settings</button></nav></div>';
  let content='';
  if(d.phase==='intro'){
@@ -6632,7 +6650,7 @@ function renderDuel(){
  }else if(d.paused){
   content='<div class="guardian-intro"><h2>The trail can wait.</h2><p>Your rival is paused. Take a breath!</p><button class="primary" id="quest-resume">Resume match</button></div>';
  }else if(d.phase==='won'||d.phase==='lost'){
-  const won=d.phase==='won',rescued=won&&d.newSeal&&d.rescueStage===LANDS.length;
+  const won=d.phase==='won',rescued=won&&d.rescueStage===LANDS.length;
   const resultText=rescued?esc(heroName)+' brought Rigby home beneath the clear morning sky.':won?esc(l.victoryLine):esc(l.name)+' says, “Every new answer helps. Come back and try this encounter again.” Your earned seals stay with this run.';
   content='<div class="duel-workspace duel-outcome"><section class="guardian-intro duel-result-panel"><div class="guardian-icon" aria-hidden="true">'+(won?'🗝️':'🌱')+'</div><h2 tabindex="-1" id="quest-result-title">'+(rescued?'You rescued Rigby!':won?esc(l.reward)+' earned!':'A good adventure takes practice.')+'</h2>'+(rescued?rigbySceneArt(LANDS.length,false):'')+'<p>'+resultText+'</p><p class="duel-tactic-result">✧ '+d.tacticalStars+' tactical '+(d.tacticalStars===1?'star':'stars')+' earned · bonus only. Answer points decided this duel.</p><p class="hint">Run record: '+questRunStats.correct+' correct from '+questRunStats.answered+' shown · best streak '+questRunStats.bestStreak+'. Progress saves automatically on this device. An unfinished duel restarts from its beginning.</p><button class="primary" id="quest-return">'+(rescued?'Return to Rigby →':won?'Back to the map →':'Return to map & retry this guardian')+'</button><br><button class="secondary quest-new-run" id="quest-new-run">Start a new adventure at level 0</button></section><aside class="duel-arena-panel" aria-label="Final duel progress">';
   content+=spellDuelScene(d,l)+'</aside></div>';
@@ -8613,11 +8631,31 @@ const RallyWallet=(()=>{
     if(flight&&flights.includes(flight)&&!data.wins.includes(flight))data.wins.push(flight);
     credit(1);
   }
-  function round(seal=false){init();data.rounds++;credit(10,seal?'Seal earned':'Round complete');}
-  function recover(name){
+  const roundBonus=10;
+  function round(seal=false){init();data.rounds++;credit(roundBonus,seal?'Seal earned':'Round complete');}
+  function schoolActivity(reason,finalGate=false){
     init();
-    if(!flights.includes(name)||data.salvage.includes(name))return false;
-    data.salvage.push(name);credit(SATELLITE_REWARD,'Satellite');return true;
+    if(finalGate)data.rounds++;
+    credit(3+(finalGate?roundBonus:0),reason);
+  }
+  // Salvage is the permanent souvenir list. A flight has its own cargo hold,
+  // emptied at launch, never by replaying or scrubbing a landing animation.
+  function beginFlight(name,fromLaunch){
+    init();
+    const pilot=owner;
+    let collected=!fromLaunch&&data.salvage.includes(name);
+    return {
+      get collected(){return collected;},
+      recover(){
+        if(collected||!flights.includes(name))return false;
+        init();
+        if(owner!==pilot)return false;
+        collected=true;
+        if(!data.salvage.includes(name))data.salvage.push(name);
+        credit(SATELLITE_REWARD,'Satellite');
+        return true;
+      }
+    };
   }
   const accessible=(save,room)=>!extension(room)||save.owned.includes(extension(room).id);
   function favorite(id){
@@ -8706,7 +8744,7 @@ const RallyWallet=(()=>{
     data.placed[id]=pos;save();
   }
   function pack(id){if(init().owned.includes(id)){delete data.placed[id];save();}}
-  return {catalog,items,fits,extension,plan,shade,favorite,init,answer,round,recover,buy,wish,welcome,toggleLight,equip,place,pack,position,placement,
+  return {catalog,items,fits,extension,plan,shade,favorite,init,answer,round,schoolActivity,beginFlight,buy,wish,welcome,toggleLight,equip,place,pack,position,placement,
     get current(){return owner===RallyLearning.activeProfile().id?data:init();},
     get session(){return session;}};
 })();
@@ -9909,7 +9947,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     <section class="lunar-court" tabindex="-1" aria-label="Lunar courtyard. Tap a building to visit, walk with arrow keys or WASD, or restore a station marked with a star." hidden></section>
     <section class="luna-briefing" aria-label="Flight briefing" hidden>
       <strong>PIP · FLIGHT CREW</strong><em>◉ +${SATELLITE_REWARD} PER SATELLITE</em>
-      <p>Pilot, we need parts for Moon Base! Follow a spacecraft in the Kestrel. Tap the retired satellites at the end of each flight.</p>
+      <p>Pilot, Moon Base needs parts from retired satellites! Follow a craft and collect one at the end. Fly from launch again for another 3 coins!</p>
       <div><button type="button" data-leave-hangar>Back outside</button>
       <button type="button" data-board>Board Kestrel ›</button></div>
     </section>
@@ -13279,6 +13317,10 @@ function createGravityWorkshop({local,tracks,space,planet,drawPilot,orbitAt,fmtD
   const thumb=document.createElement('canvas');
   thumb.width=thumb.height=200;
   let id,voyage,playing,lab=false,preview=false,side=-1,t=0,previous=0,saved,chapterIndex=-1;
+  // Each tour and the pair of lab passes can pay once per workshop visit.
+  // Track chapters shown so jumping straight to the end skips the bonus.
+  const tours=new Set(),passes=new Set();
+  let seen;
   const write=(el,value)=>{if(el.textContent!==value)el.textContent=value;};
   function seek(value,play){
     preview=false;t=value;playing=play&&value<1;previous=performance.now();
@@ -13291,7 +13333,7 @@ function createGravityWorkshop({local,tracks,space,planet,drawPilot,orbitAt,fmtD
     const g=thumb.getContext('2d');g.clearRect(0,0,200,200);
     exhibitCraft(g,100,100,97,space[id].name,0,0);
     chapter.replaceChildren(...voyage.chapters.map((c,i)=>new Option(c.title,i)));
-    chapterIndex=-1;
+    chapterIndex=-1;seen=new Set();
     seek(0,!reduced.matches);
   }
   function experiment(value){
@@ -13334,11 +13376,16 @@ function createGravityWorkshop({local,tracks,space,planet,drawPilot,orbitAt,fmtD
     slider.value=Math.round(1000*t);
     write(run,playing?'Pause':t===1?'Replay':'Play');
     if(lab){
+      // In reduced motion the still preview already compares both speeds.
+      if((preview||t===1)&&!passes.has(side)){
+        passes.add(side);
+        if(passes.size===2)RallyWallet.schoolActivity('Flyby lab');
+      }
       const model=gravityFlyby(side,t);
-      write(step,side<0?'Pass behind':'Pass ahead');
+      write(step,(side<0?'Pass behind':'Pass ahead')+(passes.size===2?' ✓':''));
       write(note,side<0?'Pass behind Jupiter and it pulls the probe along its orbit. The probe gains energy and Jupiter loses a tiny bit. Try passing ahead.':
         'Pass in front and Jupiter pulls back on the probe. Some energy goes to Jupiter, so the probe leaves moving slower around the Sun.');
-      write(key,'Model flyby  ·  Speeds relative to the Sun  ·  Engine off');
+      write(key,'Speeds relative to the Sun  ·  '+(passes.size===2?'Both passes complete ✓':'Finish both passes for 3 coins'));
       controls.setAttribute('aria-label','Flyby speed changes from '+model.before.toFixed(1)+' to '+model.after.toFixed(1)+' km/s relative to the Sun');
       slider.setAttribute('aria-valuetext',step.textContent+', '+Math.round(t*100)+'%');
       return {lab,model};
@@ -13351,10 +13398,15 @@ function createGravityWorkshop({local,tracks,space,planet,drawPilot,orbitAt,fmtD
     const au=Math.hypot(...sample.pt.slice(1,4));
     if(i!==chapterIndex){
       chapterIndex=i;chapter.value=String(i);
+      seen.add(i);
       prev.disabled=i===0;next.disabled=i===chapters.length-1;
       local('.sl-fizzwick').classList.toggle('is-surprised',i===3||i===chapters.length-1);
     }
-    write(step,(i+1)+' / '+chapters.length+'  ·  '+c.title);
+    if(i===chapters.length-1&&seen.size===chapters.length&&!tours.has(id)){
+      tours.add(id);
+      RallyWallet.schoolActivity('Atlas tour');
+    }
+    write(step,(i+1)+' / '+chapters.length+'  ·  '+c.title+(tours.has(id)?' ✓':i===0?' · +3 coins':''));
     write(note,c.note);
     write(stamp,fmtDate(day));
     write(range,au.toFixed(1)+' AU from Sun');
@@ -13503,10 +13555,18 @@ function createGravityPilot({atlas,local,planet,drawPilot,orbitAt,reduced,refres
     ['Fly behind to speed up','Jupiter moves to the right. Pass behind it and its gravity pulls you along. Your ship gains a little of Jupiter’s orbital energy and leaves faster around the Sun.'],
     ['Fly ahead to slow down','Pass in front and Jupiter pulls back. You give it a little energy and leave slower around the Sun. A closer pass bends your path more. Ready to try?']
   ];
+  const questions=[
+    {title:'Engines off! What bends our flight path?',choices:['Gravity','Air resistance'],correct:0,
+      hint:'There’s almost no air in space.',fact:'Gravity pulls even in empty space.'},
+    {title:'Where should we pass Jupiter to speed up?',choices:['Ahead','Behind'],correct:1,
+      hint:'We want Jupiter to pull us along.',fact:'Flying behind gives us a little of Jupiter’s energy.'},
+    {title:'We pass ahead of Jupiter. What happens?',choices:['We slow down','We speed up'],correct:0,
+      hint:'This time Jupiter pulls us backward.',fact:'We give Jupiter a little energy and leave slower.'}
+  ];
   const head=local('.stellar-head'),body=local('.atlas-body'),canvas=local('.solar-map');
   const btn=(key,label)=>`<button type="button" data-gp="${key}">${label}</button>`;
-  head.insertAdjacentHTML('beforeend',`<div class="gp-brand"><small>NEON MOON</small>Gravity Assist</div>
-    ${btn('intro','Briefing')}${btn('tour','Atlas tour')}${btn('game','Fly Kestrel')}`);
+  head.insertAdjacentHTML('beforeend',`<div class="gp-brand"><small>NEON MOON · <span data-coin-total>${RallyWallet.init().coins}</span> COINS</small>Gravity Assist</div>
+    ${btn('intro','Briefing')}${btn('tour','Atlas tour')}${btn('quiz','Quiz')}${btn('game','Fly Kestrel')}`);
   body.insertAdjacentHTML('afterbegin','<img alt="" class="gp-backdrop">');
   local('.gp-backdrop').src=ACADEMY_PAINT.gravityClass;
   const professor=local('.gravity-teacher svg');
@@ -13516,7 +13576,8 @@ function createGravityPilot({atlas,local,planet,drawPilot,orbitAt,reduced,refres
       <div class="gp-dialog">
         <div aria-live="polite">
           <div class="gp-speaker">Professor Fizzwick <span></span></div>
-          <h3></h3><p></p>
+          <h3 id="gp-title"></h3><p></p>
+          <div class="gp-answers" role="group" aria-labelledby="gp-title" hidden></div>
         </div>
         <div class="gp-pages">${btn('prev','‹ Back')}${btn('next','Next ›')}</div>
       </div>
@@ -13554,6 +13615,8 @@ function createGravityPilot({atlas,local,planet,drawPilot,orbitAt,reduced,refres
   const get=key=>local('[data-gp="'+key+'"]');
   const intro=local('.gp-intro'),game=local('.gp-flight'),dial=local('#gp-dial');
   const worlds=[...game.querySelectorAll('[data-world]')],completed=new Set();
+  const answers=local('.gp-answers');
+  let question=0,answered=false,briefed=false;
   const chart=local('.gp-view'),theatre=local('.gp-theatre');
   let mode,slide=0,index=0,side=-1,distance,course,state='plan',progress=0,previous=0;
   let world=pilotWorlds[0],demoTime=0;
@@ -13563,13 +13626,18 @@ function createGravityPilot({atlas,local,planet,drawPilot,orbitAt,reduced,refres
   function changeMode(next){
     mode=next;drag=null;
     atlas.dataset.school=mode;
-    game.hidden=mode!=='game';intro.hidden=mode!=='intro';
+    game.hidden=mode!=='game';intro.hidden=mode!=='intro'&&mode!=='quiz';
+    answers.hidden=mode!=='quiz';
+    intro.setAttribute('aria-label',mode==='quiz'?'Flight quiz':'Flight briefing');
     canvas.tabIndex=mode==='atlas'?0:-1;
     canvas.setAttribute('aria-hidden',String(mode!=='atlas'));
-    (mode==='intro'?local('.gp-scientist'):local('.gravity-teacher')).append(professor);
+    (!intro.hidden?local('.gp-scientist'):local('.gravity-teacher')).append(professor);
     if(mode==='atlas'){
       professor.classList.toggle('is-surprised',local('[data-gravity-chapter]').selectedIndex===3);
       resumeAtlas();focus(canvas);
+    }else if(mode==='quiz'){
+      if(answered&&question===questions.length-1){question=0;answered=false;}
+      showSlide(question);
     }else if(mode==='intro')showSlide(0);
     else{
       if(!course)mission(0);
@@ -13580,17 +13648,66 @@ function createGravityPilot({atlas,local,planet,drawPilot,orbitAt,reduced,refres
   function showSlide(i){
     slide=i;demoTime=0;previous=performance.now();
     professor.classList.toggle('is-surprised',slide===1);
-    write(local('.gp-speaker span'),(slide+1)+' / '+briefing.length);
+    get('next').disabled=false;
+    if(mode==='quiz')return showQuestion();
+    if(slide===briefing.length-1&&!briefed){
+      briefed=true;
+      RallyWallet.schoolActivity('Briefing');
+    }
+    write(local('.gp-speaker span'),(slide+1)+' / '+briefing.length+(briefed?' ✓':' · +3 coins'));
     write(local('.gp-dialog h3'),briefing[slide][0]);
     write(local('.gp-dialog p'),briefing[slide][1]);
     get('prev').hidden=slide===0;
     write(get('next'),slide===briefing.length-1?'Fly Kestrel ›':'Next ›');
     focus(get('next'));refreshSpace();
   }
+  function showQuestion(){
+    const q=questions[question],last=question===questions.length-1;
+    const message=local('.gp-dialog p');
+    get('prev').hidden=true;
+    write(local('.gp-speaker span'),'Quiz · '+(question+1)+' / '+questions.length);
+    write(local('#gp-title'),q.title);
+    write(message,'Earn 1 coin per answer and 10 for finishing.');
+    write(get('next'),last?'Fly Kestrel ›':'Next ›');
+    get('next').disabled=!answered;
+    function explain(){
+      for(const b of answers.children)b.disabled=true;
+      answers.children[q.correct].classList.add('correct');
+      write(message,q.fact+(last?' Quiz complete! 3 + 10 = 13 coins.':' +1 coin!'));
+      get('next').disabled=false;
+      focus(get('next'));
+    }
+    answers.replaceChildren(...q.choices.map((choice,i)=>{
+      const b=document.createElement('button');
+      b.type='button';b.textContent=choice;
+      b.onclick=()=>{
+        if(answered||!b.isConnected)return;
+        if(i!==q.correct){
+          b.disabled=true;write(message,q.hint+' Try again.');
+          focus(answers.children[q.correct]);return;
+        }
+        answered=true;
+        RallyWallet.answer();
+        if(last)RallyWallet.round();
+        explain();refreshSpace();
+      };
+      return b;
+    }));
+    if(answered)explain();else focus(answers.firstChild);
+    refreshSpace();
+  }
+  get('quiz').onclick=()=>changeMode('quiz');
   get('intro').onclick=()=>changeMode('intro');
   get('tour').onclick=()=>changeMode('atlas');
   get('game').onclick=()=>changeMode('game');
-  get('next').onclick=()=>slide<briefing.length-1?showSlide(slide+1):changeMode('game');
+  get('next').onclick=()=>{
+    if(mode==='quiz'){
+      if(!answered)return;
+      if(question===questions.length-1)return changeMode('game');
+      answered=false;showSlide(++question);
+    }else if(slide===briefing.length-1)changeMode('game');
+    else showSlide(slide+1);
+  };
   get('prev').onclick=()=>showSlide(slide-1);
 
   function mission(i){
@@ -13605,7 +13722,11 @@ function createGravityPilot({atlas,local,planet,drawPilot,orbitAt,reduced,refres
   }
   function finish(){
     progress=1;state='result';
-    if(course.success)completed.add(index);
+    if(course.success&&!completed.has(index)){
+      completed.add(index);
+      const all=completed.size===worlds.length;
+      RallyWallet.schoolActivity(all?'Gate + round':world.name+' gate',all);
+    }
     update();
   }
   function update(){
@@ -13617,8 +13738,9 @@ function createGravityPilot({atlas,local,planet,drawPilot,orbitAt,reduced,refres
     const leg=side<0?'behind':'ahead of';
     const outcome=`Passing ${leg} ${world.name} made you ${delta} km/s ${gain?'faster':'slower'}.`;
     const title=won?(all?'All three gates cleared!':'Gate cleared!'):landed?'Missed the gate':world.title;
-    const note=won?outcome+(all?' You can fly any route again.':''):
+    const note=won?outcome+(all?' 9 + 10 = 19 coins for the course!':''):
       landed?outcome+' '+hint:flying?'Engines off. Watch the planet pull your ship onto a new course.':world.task;
+    write(local('.gp-eyebrow span'),all?'KESTREL ✓':'+3 per gate');
     write(local('.gp-eyebrow b'),completed.size+' / 3 gates');
     write(local('.gp-objective h3'),title);write(local('.gp-objective p'),note);
     write(local('.gp-exit-label'),landed?'After':'Predicted exit');
@@ -13764,7 +13886,7 @@ function createGravityPilot({atlas,local,planet,drawPilot,orbitAt,reduced,refres
       drift(ctx,px,y,u);
       const [sx,sy]=point(model);
       drawPilot(ctx,sx,sy,Math.max(8,u*1.08),-Math.atan2(model.vy,model.vx),null);
-      if(r>110)text(ctx,x,y+11*u,slide===1?'Behind  ·  Speed up':'Ahead  ·  Slow down','#ffdf94');
+      if(r>110&&(mode!=='quiz'||answered))text(ctx,x,y+11*u,slide===1?'Behind  ·  Speed up':'Ahead  ·  Slow down','#ffdf94');
     }
   }
   function drawGame(ctx){
@@ -13830,7 +13952,7 @@ function createGravityPilot({atlas,local,planet,drawPilot,orbitAt,reduced,refres
   }
   function paint(ctx,w,h,now){
     const dt=Math.max(0,Math.min(100,now-previous));previous=now;
-    if(mode==='intro'){
+    if(!intro.hidden){
       if(!reduced.matches){demoTime+=dt;refreshSpace();}
       drawBriefing(ctx,w,h);
     }else{
@@ -15810,7 +15932,8 @@ function workshopRoutes(root,gravityMode=false) {
         if(body==='Arrokoth'){
           planet(ctx,body,24,38,17,0,0);planet(ctx,body,48,31,12,0,0);
         }else planet(ctx,body,34,34,body==='Saturn'?15:27,.6,.1);
-        b.append(icon,short[label]||label);
+        b.dataset.caption=short[label]||label;
+        b.append(icon,b.dataset.caption);
         b.setAttribute('aria-label',label+' · '+date);
         b.onclick=()=>{
           if(i!==stop)go(i);
@@ -15823,8 +15946,9 @@ function workshopRoutes(root,gravityMode=false) {
     const account=RallyWallet.init();
     const completed=names=>new Set(space.flatMap((v,i)=>names.includes(v.name)?[i]:[]));
     const salvage=completed(account.salvage),wins=completed(account.wins);
+    let flight;
     recovery.onclick=()=>{
-      if(recovery.hidden||stop!==space[id].stops.length-1||salvage.has(id))return;
+      if(recovery.hidden||stop!==space[id].stops.length-1||!flight.recover())return;
       if(!reduced.matches){
         const satellite=recovery.querySelector('svg');
         const a=satellite.getBoundingClientRect(),b=get('aside small').getBoundingClientRect();
@@ -15836,7 +15960,6 @@ function workshopRoutes(root,gravityMode=false) {
         ],{duration:850,easing:'ease-in-out'});
       }
       salvage.add(id);justRecovered=true;
-      RallyWallet.recover(space[id].name);
       wallet();draw();
       get('[data-next]').focus();
     };
@@ -15848,6 +15971,10 @@ function workshopRoutes(root,gravityMode=false) {
       get('[data-check]').textContent=wins.has(id)?'Quiz ✓ +1 ◉':'Quiz +1 ◉';
       space.forEach((v,i)=>{picker.options[i].textContent=v.name+(salvage.has(i)?'  ✓':'');});
       const next=get('[data-next]'),v=space[id];
+      const launch=route.firstElementChild,relaunch=flight.collected&&stop===v.stops.length-1;
+      launch.toggleAttribute('data-relaunch',relaunch);
+      launch.lastChild.textContent=relaunch?'↻ Fly again':launch.dataset.caption;
+      launch.setAttribute('aria-label',relaunch?'Fly again from launch':v.stops[0][0]+' · '+v.stops[0][3]);
       if(stop<v.stops.length-1){
         const target=destination(v,stop+1),label=v.stops[stop+1][0];
         const actions={'Earth orbit':'Enter orbit','One orbit':'Enter orbit','Radio signal':'Track signal',
@@ -15855,11 +15982,11 @@ function workshopRoutes(root,gravityMode=false) {
           Earthrise:'See Earthrise','Sea of Tranquility':'Land on Moon',
           'Rejoin in orbit':'Lift off','Pacific splashdown':'Return to Earth'};
         next.textContent=(actions[label]||'Fly to '+target)+' ›';
-      }else if(!salvage.has(id)){
+      }else if(!flight.collected){
         next.textContent='Collect satellite +'+SATELLITE_REWARD+' ◉';
       }else if(salvage.size<space.length){
         next.textContent='Next flight ›';
-      }else next.textContent='Replay ↻';
+      }else next.textContent='Fly again ↻';
     }
     function check(){
       const [prompt,answer,...others]=checks[id];
@@ -15948,7 +16075,7 @@ function workshopRoutes(root,gravityMode=false) {
     }
     function updateRecovery(ready,mid,span){
       const finalStop=stop===space[id].stops.length-1;
-      const recovered=salvage.has(id);
+      const recovered=flight.collected;
       recovery.hidden=!finalStop||!ready;
       get('[data-next]').disabled=finalStop&&!recovered&&!ready;
       if(!recovery.hidden){
@@ -16134,6 +16261,7 @@ function workshopRoutes(root,gravityMode=false) {
       id=nextId;
       const v=space[id];
       stop=n;
+      if(!flight||stop===0)flight=RallyWallet.beginFlight(v.name,stop===0);
       justRecovered=false;
       const [label,,,,fact]=v.stops[n];
       lesson=spaceFlightLesson(v.name,label,destination(v,n),fact);
@@ -16167,7 +16295,7 @@ function workshopRoutes(root,gravityMode=false) {
     get('[data-prev]').onclick=()=>go(stop-1);
     get('[data-next]').onclick=()=>{
       if(stop<space[id].stops.length-1)return go(stop+1);
-      if(!salvage.has(id))return recovery.click();
+      if(!flight.collected)return recovery.click();
       for(let step=1;step<space.length;step++){
         const candidate=(id+step)%space.length;
         if(!salvage.has(candidate))return go(0,candidate);
@@ -18116,10 +18244,11 @@ const AcademyRescue = (() => {
       const shade=board.querySelector('.illustrated-world.world-0 .world-painted-depth')?.nextElementSibling;
       if(shade) shade.after(mosswoodLandmark('duel',acornEarned()));
     }
-    if (encounter.newSeal&&['won','rescue'].includes(encounter.phase)) board.dataset.academyAwarded='true';
+    const celebrate=encounter.newSeal||encounter.rescueStage===atlas.length;
+    if (celebrate&&['won','rescue'].includes(encounter.phase)) board.dataset.academyAwarded='true';
     const outcome=board.querySelector('.duel-outcome .guardian-icon');
     if(outcome&&encounter.phase==='won') {
-      if(encounter.newSeal) {
+      if(celebrate) {
         outcome.dataset.academyMedallion='true';
         outcome.innerHTML=medallion(realm,!sealReveals.has(encounter));
         sealReveals.add(encounter);

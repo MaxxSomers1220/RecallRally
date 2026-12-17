@@ -42,7 +42,7 @@ function musicScene(){
  if(mode!=='adventure')return{kind:'practice',paused:!!game?.paused};
  if(home?.hidden)return{kind:null,paused:false};
  if(!duel)return{kind:'map',paused:false};
- if(duel.phase==='rescue'||duel.phase==='won'&&duel.newSeal)return{kind:duel.rescueStage===LANDS.length?'finale':'rescue',paused:!!duel.paused};
+ if(duel.phase==='rescue'||duel.phase==='won'&&(duel.newSeal||duel.rescueStage===LANDS.length))return{kind:duel.rescueStage===LANDS.length?'finale':'rescue',paused:!!duel.paused};
  if(['won','lost'].includes(duel.phase))return{kind:'map',paused:!!duel.paused};
  const world='world-'+Math.max(0,Math.min(LANDS.length-1,duel.land));
  return{kind:STORYBOOK_AUDIO[world]?.uploaded?world:duel.guardianPhase===2?'duel-high':world,paused:!!duel.paused};

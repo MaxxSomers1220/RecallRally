@@ -352,6 +352,8 @@ dialog.sun-deck[open]{position:fixed;inset:0;width:100%;height:100dvh;max-width:
 .sun-deck nav button{flex:1;min-width:0;display:grid;justify-items:center;gap:4px;position:relative;padding:8px 0;border:none;background:none;box-shadow:none;color:#bdd2ea;font:600 13px system-ui}
 .sun-deck nav canvas{display:block;width:34px;height:34px;border-radius:50%;background:#0a142b;box-shadow:0 0 0 1px #4b6288}
 .sun-deck nav [aria-current]{color:#9afffa}
+.sun-deck nav [data-relaunch]{color:#ffdf85}
+.sun-deck nav [data-relaunch] canvas{box-shadow:0 0 0 2px #ffcd69,0 0 14px #ffbb4a7a}
 .sun-deck nav [aria-current] canvas{box-shadow:0 0 0 2px #64fff4,0 0 15px #00e7ff9c}
 .sun-deck nav button:hover canvas,.sun-deck nav button:focus-visible canvas{outline:2px solid #ffcf69}
 .sun-deck footer{bottom:0;width:min(650px,66vw);background:linear-gradient(150deg,#243053,#090f23 40%,#141c32);border:3px solid #52698f;box-shadow:0 -4px 12px #0a0b20,inset 0 2px #a9c8ed;border-radius:25px 25px 0 0;padding:14px 19px max(12px,env(safe-area-inset-bottom))}
@@ -532,9 +534,10 @@ dialog.sun-deck[open]{position:fixed;inset:0;width:100%;height:100dvh;max-width:
 }
 
 /* Neon Moon flight school. The tour, briefing and flight share one canvas. */
-.sky-open .gravity[data-school=atlas] :is(.gp-brand,.gp-backdrop,[data-gp=tour],[data-gp=intro]),
+.sky-open .gravity[data-school=atlas] :is(.gp-brand,.gp-backdrop,[data-gp=tour],[data-gp=intro],[data-gp=quiz]),
 .sky-open .gravity:not([data-school=atlas]) :is(.gravity-name,[data-probe],[data-lab],.stellar-foot,.gravity-status,.gravity-test),
-.sky-open .gravity:not([data-school=intro]) .gp-backdrop,
+.sky-open .gravity[data-school=game] .gp-backdrop,
+.sky-open .gravity[data-school=quiz] [data-gp=quiz],
 .sky-open .gravity[data-school=intro] [data-gp=intro],
 .sky-open .gravity[data-school=game] [data-gp=game]{display:none}
 .sky-open .atlas.gravity:not([data-school=atlas]){--bridge:68px;--footroom:env(safe-area-inset-bottom,0px);--ice:#8df6ef}
@@ -567,6 +570,12 @@ dialog.sun-deck[open]{position:fixed;inset:0;width:100%;height:100dvh;max-width:
 .sky-open .gravity :is(.gp-dialog,.gp-console) p{font:500 clamp(16px,1.7vw,20px)/1.42 system-ui;color:#f1f6ff;margin:0;text-wrap:pretty}
 .gp-pages,.gp-choices,.gp-launch,.gp-dial,.gp-worlds{display:flex;gap:9px;align-items:center}
 .gp-pages{flex-direction:column-reverse}
+.gp-answers{display:flex;gap:10px;margin-top:10px}
+.sky-open .gravity .gp-answers button{flex:1;max-width:270px;padding:6px;border:1px solid #78d8f9;font-size:17px}
+.sky-open .gravity .gp-answers button.correct{color:#11363f;background:#8ffbd9;opacity:1}
+.sky-open>.coin-reward{top:calc(env(safe-area-inset-top,0px) + 78px)}
+.sky-open:has(.gravity[data-school=game])>.coin-reward{top:calc(env(safe-area-inset-top,0px) + 130px)}
+.gp-brand [data-coin-total]{color:#ffda83}
 .sky-open .gp-pages button{width:100%}
 .gp-flight{grid-template-columns:minmax(0,1fr) clamp(310px,32%,430px);gap:16px;padding:18px max(20px,env(safe-area-inset-right)) max(18px,var(--footroom)) max(20px,env(safe-area-inset-left))}
 .gp-chart{display:grid;grid-template-rows:auto 1fr auto;min-width:0;min-height:0}
@@ -641,6 +650,8 @@ dialog.sun-deck[open]{position:fixed;inset:0;width:100%;height:100dvh;max-width:
  .sky-open .atlas.gravity[data-school=atlas] .stellar-head :is(button,select){padding-inline:3px;font-size:11px;letter-spacing:-.1px}
  .sky-open .atlas.gravity[data-school=atlas] .stellar-head select{flex:1}
  .gp-speaker{font-size:14px}
+ .gp-speaker span{font-size:11px;letter-spacing:0}
+ .sky-open .atlas.gravity:not([data-school=atlas]) .stellar-head button{font-size:12px;padding-inline:5px}
  .gp-dialog{padding:14px;gap:10px;border-radius:18px}
  .sky-open .atlas.gravity .gp-dialog p{font-size:clamp(14px,3.9vw,17px)}
  .sky-open .atlas.gravity .gp-dialog h3{font-size:22px}
@@ -689,6 +700,8 @@ dialog.sun-deck[open]{position:fixed;inset:0;width:100%;height:100dvh;max-width:
  .sky-open .atlas.gravity .gp-dialog h3{font-size:17px;margin:2px 0}
  .sky-open .atlas.gravity .gp-dialog p{font-size:13px;line-height:1.22}
  .gp-pages{gap:4px}
+ .gp-answers{margin-top:4px}
+ .gp-dialog>div:first-child{flex:1}
  .sky-open .atlas.gravity .gp-dialog button{font-size:14px;padding-inline:10px;min-width:104px}
  .gp-flight{padding:4px 7px;gap:5px;grid-template-columns:1fr min(45vw,330px)}
  .gp-console{padding:7px 10px;gap:6px;border-radius:15px}

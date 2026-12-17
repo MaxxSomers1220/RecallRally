@@ -23,7 +23,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     <section class="lunar-court" tabindex="-1" aria-label="Lunar courtyard. Tap a building to visit, walk with arrow keys or WASD, or restore a station marked with a star." hidden></section>
     <section class="luna-briefing" aria-label="Flight briefing" hidden>
       <strong>PIP · FLIGHT CREW</strong><em>◉ +${SATELLITE_REWARD} PER SATELLITE</em>
-      <p>Pilot, we need parts for Moon Base! Follow a spacecraft in the Kestrel. Tap the retired satellites at the end of each flight.</p>
+      <p>Pilot, Moon Base needs parts from retired satellites! Follow a craft and collect one at the end. Fly from launch again for another 3 coins!</p>
       <div><button type="button" data-leave-hangar>Back outside</button>
       <button type="button" data-board>Board Kestrel ›</button></div>
     </section>

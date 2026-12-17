@@ -189,11 +189,31 @@ const RallyWallet=(()=>{
     if(flight&&flights.includes(flight)&&!data.wins.includes(flight))data.wins.push(flight);
     credit(1);
   }
-  function round(seal=false){init();data.rounds++;credit(10,seal?'Seal earned':'Round complete');}
-  function recover(name){
+  const roundBonus=10;
+  function round(seal=false){init();data.rounds++;credit(roundBonus,seal?'Seal earned':'Round complete');}
+  function schoolActivity(reason,finalGate=false){
     init();
-    if(!flights.includes(name)||data.salvage.includes(name))return false;
-    data.salvage.push(name);credit(SATELLITE_REWARD,'Satellite');return true;
+    if(finalGate)data.rounds++;
+    credit(3+(finalGate?roundBonus:0),reason);
+  }
+  // Salvage is the permanent souvenir list. A flight has its own cargo hold,
+  // emptied at launch, never by replaying or scrubbing a landing animation.
+  function beginFlight(name,fromLaunch){
+    init();
+    const pilot=owner;
+    let collected=!fromLaunch&&data.salvage.includes(name);
+    return {
+      get collected(){return collected;},
+      recover(){
+        if(collected||!flights.includes(name))return false;
+        init();
+        if(owner!==pilot)return false;
+        collected=true;
+        if(!data.salvage.includes(name))data.salvage.push(name);
+        credit(SATELLITE_REWARD,'Satellite');
+        return true;
+      }
+    };
   }
   const accessible=(save,room)=>!extension(room)||save.owned.includes(extension(room).id);
   function favorite(id){
@@ -282,7 +302,7 @@ const RallyWallet=(()=>{
     data.placed[id]=pos;save();
   }
   function pack(id){if(init().owned.includes(id)){delete data.placed[id];save();}}
-  return {catalog,items,fits,extension,plan,shade,favorite,init,answer,round,recover,buy,wish,welcome,toggleLight,equip,place,pack,position,placement,
+  return {catalog,items,fits,extension,plan,shade,favorite,init,answer,round,schoolActivity,beginFlight,buy,wish,welcome,toggleLight,equip,place,pack,position,placement,
     get current(){return owner===RallyLearning.activeProfile().id?data:init();},
     get session(){return session;}};
 })();

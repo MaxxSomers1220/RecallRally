@@ -86,7 +86,13 @@ const viewports=[['desktop',1366,768],['tablet-landscape',1024,768],['tablet-por
   const keeperParts=page.locator('.keeper-duelist .keeper-cloak,.keeper-duelist .keeper-floating-key');
   assert.deepEqual(await keeperParts.evaluateAll(parts=>parts.map(e=>getComputedStyle(e).animationName)),
     ['none','none','none','none'],'The Keeper’s cloak and all three keys honor reduced motion');
-  for(let i=0;i<4;i++){await pick(true);await next();}assert.equal((await state()).phase,'won');assert.equal((await state()).progress,10);await snap('offline-reduced-victory');
+  for(let i=0;i<4;i++){await pick(true);await next();}
+  assert.equal((await state()).phase,'rescue');
+  await page.locator('#quest-return').waitFor();
+  assert.match(await page.locator('#quest-result-title').innerText(),/rescued Rigby/i);
+  await page.locator('.duel-outcome .academy-seal-medallion').waitFor();
+  assert.match(await page.locator('.duel-outcome').innerText(),/All ten seals shine/);
+  assert.equal((await state()).phase,'won');assert.deepEqual((await state()).keys,complete.keys);await snap('offline-reduced-victory');
   assert.deepEqual((await state()).look,original.look);await context.close();
   console.log('PASS '+name+': full ten-world journey, customized hero, journal, defeat, close/reopen, durable save, offline rematch, reduced motion');
  }

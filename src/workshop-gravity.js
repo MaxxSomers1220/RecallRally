@@ -110,6 +110,10 @@ function createGravityWorkshop({local,tracks,space,planet,drawPilot,orbitAt,fmtD
   const thumb=document.createElement('canvas');
   thumb.width=thumb.height=200;
   let id,voyage,playing,lab=false,preview=false,side=-1,t=0,previous=0,saved,chapterIndex=-1;
+  // Each tour and the pair of lab passes can pay once per workshop visit.
+  // Track chapters shown so jumping straight to the end skips the bonus.
+  const tours=new Set(),passes=new Set();
+  let seen;
   const write=(el,value)=>{if(el.textContent!==value)el.textContent=value;};
   function seek(value,play){
     preview=false;t=value;playing=play&&value<1;previous=performance.now();
@@ -122,7 +126,7 @@ function createGravityWorkshop({local,tracks,space,planet,drawPilot,orbitAt,fmtD
     const g=thumb.getContext('2d');g.clearRect(0,0,200,200);
     exhibitCraft(g,100,100,97,space[id].name,0,0);
     chapter.replaceChildren(...voyage.chapters.map((c,i)=>new Option(c.title,i)));
-    chapterIndex=-1;
+    chapterIndex=-1;seen=new Set();
     seek(0,!reduced.matches);
   }
   function experiment(value){
@@ -165,11 +169,16 @@ function createGravityWorkshop({local,tracks,space,planet,drawPilot,orbitAt,fmtD
     slider.value=Math.round(1000*t);
     write(run,playing?'Pause':t===1?'Replay':'Play');
     if(lab){
+      // In reduced motion the still preview already compares both speeds.
+      if((preview||t===1)&&!passes.has(side)){
+        passes.add(side);
+        if(passes.size===2)RallyWallet.schoolActivity('Flyby lab');
+      }
       const model=gravityFlyby(side,t);
-      write(step,side<0?'Pass behind':'Pass ahead');
+      write(step,(side<0?'Pass behind':'Pass ahead')+(passes.size===2?' ✓':''));
       write(note,side<0?'Pass behind Jupiter and it pulls the probe along its orbit. The probe gains energy and Jupiter loses a tiny bit. Try passing ahead.':
         'Pass in front and Jupiter pulls back on the probe. Some energy goes to Jupiter, so the probe leaves moving slower around the Sun.');
-      write(key,'Model flyby  ·  Speeds relative to the Sun  ·  Engine off');
+      write(key,'Speeds relative to the Sun  ·  '+(passes.size===2?'Both passes complete ✓':'Finish both passes for 3 coins'));
       controls.setAttribute('aria-label','Flyby speed changes from '+model.before.toFixed(1)+' to '+model.after.toFixed(1)+' km/s relative to the Sun');
       slider.setAttribute('aria-valuetext',step.textContent+', '+Math.round(t*100)+'%');
       return {lab,model};
@@ -182,10 +191,15 @@ function createGravityWorkshop({local,tracks,space,planet,drawPilot,orbitAt,fmtD
     const au=Math.hypot(...sample.pt.slice(1,4));
     if(i!==chapterIndex){
       chapterIndex=i;chapter.value=String(i);
+      seen.add(i);
       prev.disabled=i===0;next.disabled=i===chapters.length-1;
       local('.sl-fizzwick').classList.toggle('is-surprised',i===3||i===chapters.length-1);
     }
-    write(step,(i+1)+' / '+chapters.length+'  ·  '+c.title);
+    if(i===chapters.length-1&&seen.size===chapters.length&&!tours.has(id)){
+      tours.add(id);
+      RallyWallet.schoolActivity('Atlas tour');
+    }
+    write(step,(i+1)+' / '+chapters.length+'  ·  '+c.title+(tours.has(id)?' ✓':i===0?' · +3 coins':''));
     write(note,c.note);
     write(stamp,fmtDate(day));
     write(range,au.toFixed(1)+' AU from Sun');

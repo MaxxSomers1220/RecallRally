@@ -5,8 +5,6 @@ const fixture=JSON.parse(fs.readFileSync('tests/fixtures/adventure-illustration-
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 for(const [name,expected] of Object.entries(fixture.functions)){
  const m=html.match(new RegExp('^function '+name+'\\([^\\n]*','m'));assert(m,name);let code=m[0];if(!code.endsWith('}'))code=html.slice(m.index,html.indexOf('\n}',m.index)+2);
- // Preserve the duel contract around the new end-of-match credit.
- if(name==='advanceDuel')code=code.replace("if(typeof RallyWallet!=='undefined')RallyWallet.round(won&&duel.land===questProgress);",'');
  assert.equal(hash(code.replace(/\s+/g,'')),expected,'Preserve original '+name+' exactly');
 }
 assert.equal(hash(fs.readFileSync('src/adventure-save.js')),fixture.save_source_sha256);

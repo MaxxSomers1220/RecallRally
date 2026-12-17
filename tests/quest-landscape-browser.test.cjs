@@ -62,7 +62,7 @@ async function check(touch) {
         assert.deepEqual(await page.evaluate(() => duel.scores), [score, 0]);
         await press('#quest-next');
       }
-      if (!rematch) {
+      if (!rematch || world === 9) {
         const scene = page.locator('.rigby-cutaway .illustrated-rescue');
         assert.equal(await scene.getAttribute('data-rescue-stage'), String(world+1));
         assert.equal(await scene.locator('.rescue-custom-hero').count(), world === 9 ? 1 : 0,
@@ -141,6 +141,13 @@ async function check(touch) {
       await page.reload({waitUntil:'domcontentloaded'});
       await press('.court-door.door-paw');
       await checkMap(10);
+      const coins=()=>page.evaluate(()=>RallyWallet.current.coins);
+      for(let run=0;run<2;run++){
+        const before=await coins();
+        await win(9, '#world-next', true);
+        assert.equal(await coins(),before+14,'Four answers and one finish per reunion');
+        assert.equal(await page.evaluate(()=>new Set(questKeys).size),10);
+      }
       await start(0, landmark(0));
       await press('#quest-map-back');
       await checkMap(10);

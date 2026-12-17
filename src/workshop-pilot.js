@@ -33,10 +33,18 @@ function createGravityPilot({atlas,local,planet,drawPilot,orbitAt,reduced,refres
     ['Fly behind to speed up','Jupiter moves to the right. Pass behind it and its gravity pulls you along. Your ship gains a little of Jupiter’s orbital energy and leaves faster around the Sun.'],
     ['Fly ahead to slow down','Pass in front and Jupiter pulls back. You give it a little energy and leave slower around the Sun. A closer pass bends your path more. Ready to try?']
   ];
+  const questions=[
+    {title:'Engines off! What bends our flight path?',choices:['Gravity','Air resistance'],correct:0,
+      hint:'There’s almost no air in space.',fact:'Gravity pulls even in empty space.'},
+    {title:'Where should we pass Jupiter to speed up?',choices:['Ahead','Behind'],correct:1,
+      hint:'We want Jupiter to pull us along.',fact:'Flying behind gives us a little of Jupiter’s energy.'},
+    {title:'We pass ahead of Jupiter. What happens?',choices:['We slow down','We speed up'],correct:0,
+      hint:'This time Jupiter pulls us backward.',fact:'We give Jupiter a little energy and leave slower.'}
+  ];
   const head=local('.stellar-head'),body=local('.atlas-body'),canvas=local('.solar-map');
   const btn=(key,label)=>`<button type="button" data-gp="${key}">${label}</button>`;
-  head.insertAdjacentHTML('beforeend',`<div class="gp-brand"><small>NEON MOON</small>Gravity Assist</div>
-    ${btn('intro','Briefing')}${btn('tour','Atlas tour')}${btn('game','Fly Kestrel')}`);
+  head.insertAdjacentHTML('beforeend',`<div class="gp-brand"><small>NEON MOON · <span data-coin-total>${RallyWallet.init().coins}</span> COINS</small>Gravity Assist</div>
+    ${btn('intro','Briefing')}${btn('tour','Atlas tour')}${btn('quiz','Quiz')}${btn('game','Fly Kestrel')}`);
   body.insertAdjacentHTML('afterbegin','<img alt="" class="gp-backdrop">');
   local('.gp-backdrop').src=ACADEMY_PAINT.gravityClass;
   const professor=local('.gravity-teacher svg');
@@ -46,7 +54,8 @@ function createGravityPilot({atlas,local,planet,drawPilot,orbitAt,reduced,refres
       <div class="gp-dialog">
         <div aria-live="polite">
           <div class="gp-speaker">Professor Fizzwick <span></span></div>
-          <h3></h3><p></p>
+          <h3 id="gp-title"></h3><p></p>
+          <div class="gp-answers" role="group" aria-labelledby="gp-title" hidden></div>
         </div>
         <div class="gp-pages">${btn('prev','‹ Back')}${btn('next','Next ›')}</div>
       </div>
@@ -84,6 +93,8 @@ function createGravityPilot({atlas,local,planet,drawPilot,orbitAt,reduced,refres
   const get=key=>local('[data-gp="'+key+'"]');
   const intro=local('.gp-intro'),game=local('.gp-flight'),dial=local('#gp-dial');
   const worlds=[...game.querySelectorAll('[data-world]')],completed=new Set();
+  const answers=local('.gp-answers');
+  let question=0,answered=false,briefed=false;
   const chart=local('.gp-view'),theatre=local('.gp-theatre');
   let mode,slide=0,index=0,side=-1,distance,course,state='plan',progress=0,previous=0;
   let world=pilotWorlds[0],demoTime=0;
@@ -93,13 +104,18 @@ function createGravityPilot({atlas,local,planet,drawPilot,orbitAt,reduced,refres
   function changeMode(next){
     mode=next;drag=null;
     atlas.dataset.school=mode;
-    game.hidden=mode!=='game';intro.hidden=mode!=='intro';
+    game.hidden=mode!=='game';intro.hidden=mode!=='intro'&&mode!=='quiz';
+    answers.hidden=mode!=='quiz';
+    intro.setAttribute('aria-label',mode==='quiz'?'Flight quiz':'Flight briefing');
     canvas.tabIndex=mode==='atlas'?0:-1;
     canvas.setAttribute('aria-hidden',String(mode!=='atlas'));
-    (mode==='intro'?local('.gp-scientist'):local('.gravity-teacher')).append(professor);
+    (!intro.hidden?local('.gp-scientist'):local('.gravity-teacher')).append(professor);
     if(mode==='atlas'){
       professor.classList.toggle('is-surprised',local('[data-gravity-chapter]').selectedIndex===3);
       resumeAtlas();focus(canvas);
+    }else if(mode==='quiz'){
+      if(answered&&question===questions.length-1){question=0;answered=false;}
+      showSlide(question);
     }else if(mode==='intro')showSlide(0);
     else{
       if(!course)mission(0);
@@ -110,17 +126,66 @@ function createGravityPilot({atlas,local,planet,drawPilot,orbitAt,reduced,refres
   function showSlide(i){
     slide=i;demoTime=0;previous=performance.now();
     professor.classList.toggle('is-surprised',slide===1);
-    write(local('.gp-speaker span'),(slide+1)+' / '+briefing.length);
+    get('next').disabled=false;
+    if(mode==='quiz')return showQuestion();
+    if(slide===briefing.length-1&&!briefed){
+      briefed=true;
+      RallyWallet.schoolActivity('Briefing');
+    }
+    write(local('.gp-speaker span'),(slide+1)+' / '+briefing.length+(briefed?' ✓':' · +3 coins'));
     write(local('.gp-dialog h3'),briefing[slide][0]);
     write(local('.gp-dialog p'),briefing[slide][1]);
     get('prev').hidden=slide===0;
     write(get('next'),slide===briefing.length-1?'Fly Kestrel ›':'Next ›');
     focus(get('next'));refreshSpace();
   }
+  function showQuestion(){
+    const q=questions[question],last=question===questions.length-1;
+    const message=local('.gp-dialog p');
+    get('prev').hidden=true;
+    write(local('.gp-speaker span'),'Quiz · '+(question+1)+' / '+questions.length);
+    write(local('#gp-title'),q.title);
+    write(message,'Earn 1 coin per answer and 10 for finishing.');
+    write(get('next'),last?'Fly Kestrel ›':'Next ›');
+    get('next').disabled=!answered;
+    function explain(){
+      for(const b of answers.children)b.disabled=true;
+      answers.children[q.correct].classList.add('correct');
+      write(message,q.fact+(last?' Quiz complete! 3 + 10 = 13 coins.':' +1 coin!'));
+      get('next').disabled=false;
+      focus(get('next'));
+    }
+    answers.replaceChildren(...q.choices.map((choice,i)=>{
+      const b=document.createElement('button');
+      b.type='button';b.textContent=choice;
+      b.onclick=()=>{
+        if(answered||!b.isConnected)return;
+        if(i!==q.correct){
+          b.disabled=true;write(message,q.hint+' Try again.');
+          focus(answers.children[q.correct]);return;
+        }
+        answered=true;
+        RallyWallet.answer();
+        if(last)RallyWallet.round();
+        explain();refreshSpace();
+      };
+      return b;
+    }));
+    if(answered)explain();else focus(answers.firstChild);
+    refreshSpace();
+  }
+  get('quiz').onclick=()=>changeMode('quiz');
   get('intro').onclick=()=>changeMode('intro');
   get('tour').onclick=()=>changeMode('atlas');
   get('game').onclick=()=>changeMode('game');
-  get('next').onclick=()=>slide<briefing.length-1?showSlide(slide+1):changeMode('game');
+  get('next').onclick=()=>{
+    if(mode==='quiz'){
+      if(!answered)return;
+      if(question===questions.length-1)return changeMode('game');
+      answered=false;showSlide(++question);
+    }else if(slide===briefing.length-1)changeMode('game');
+    else showSlide(slide+1);
+  };
   get('prev').onclick=()=>showSlide(slide-1);
 
   function mission(i){
@@ -135,7 +200,11 @@ function createGravityPilot({atlas,local,planet,drawPilot,orbitAt,reduced,refres
   }
   function finish(){
     progress=1;state='result';
-    if(course.success)completed.add(index);
+    if(course.success&&!completed.has(index)){
+      completed.add(index);
+      const all=completed.size===worlds.length;
+      RallyWallet.schoolActivity(all?'Gate + round':world.name+' gate',all);
+    }
     update();
   }
   function update(){
@@ -147,8 +216,9 @@ function createGravityPilot({atlas,local,planet,drawPilot,orbitAt,reduced,refres
     const leg=side<0?'behind':'ahead of';
     const outcome=`Passing ${leg} ${world.name} made you ${delta} km/s ${gain?'faster':'slower'}.`;
     const title=won?(all?'All three gates cleared!':'Gate cleared!'):landed?'Missed the gate':world.title;
-    const note=won?outcome+(all?' You can fly any route again.':''):
+    const note=won?outcome+(all?' 9 + 10 = 19 coins for the course!':''):
       landed?outcome+' '+hint:flying?'Engines off. Watch the planet pull your ship onto a new course.':world.task;
+    write(local('.gp-eyebrow span'),all?'KESTREL ✓':'+3 per gate');
     write(local('.gp-eyebrow b'),completed.size+' / 3 gates');
     write(local('.gp-objective h3'),title);write(local('.gp-objective p'),note);
     write(local('.gp-exit-label'),landed?'After':'Predicted exit');
@@ -294,7 +364,7 @@ function createGravityPilot({atlas,local,planet,drawPilot,orbitAt,reduced,refres
       drift(ctx,px,y,u);
       const [sx,sy]=point(model);
       drawPilot(ctx,sx,sy,Math.max(8,u*1.08),-Math.atan2(model.vy,model.vx),null);
-      if(r>110)text(ctx,x,y+11*u,slide===1?'Behind  ·  Speed up':'Ahead  ·  Slow down','#ffdf94');
+      if(r>110&&(mode!=='quiz'||answered))text(ctx,x,y+11*u,slide===1?'Behind  ·  Speed up':'Ahead  ·  Slow down','#ffdf94');
     }
   }
   function drawGame(ctx){
@@ -360,7 +430,7 @@ function createGravityPilot({atlas,local,planet,drawPilot,orbitAt,reduced,refres
   }
   function paint(ctx,w,h,now){
     const dt=Math.max(0,Math.min(100,now-previous));previous=now;
-    if(mode==='intro'){
+    if(!intro.hidden){
       if(!reduced.matches){demoTime+=dt;refreshSpace();}
       drawBriefing(ctx,w,h);
     }else{
