@@ -10,7 +10,7 @@ const AcademyStore=(()=>{
     const style=document.createElement('style');
     const sheets={
       'rr-sprite.sm-bots':'bots','rr-sprite.sm-goods':'goods','rr-scene.sm-suite,.sm-room':'suites',
-      'sm-stage,.rr-canvas0':'marketMap','sm-stage.tall':'marketTall','sm-merchant':'keepers','sm-counter':'shops',
+      'sm-stage,.rr-canvas0':'marketMap','sm-stage.tall':'marketTall','sm-merchant':'keepers','sm-counter,.sm-postcard':'shops',
       'rr-building':'village','rr-sprite':'market','rr-night':'nights','rr-scene':'cottage','rr-peaks':'court','rr-moon':'moon'
     };
     for(const it of catalog)if(it.paint&&it.paint!=='marketMap')sheets['rr-'+it.id]=it.paint;
@@ -139,6 +139,8 @@ const AcademyStore=(()=>{
   }
   function summary(correct,finished){
     const root=document.getElementById('summary-view');
+    const banner=root.querySelector('.summary-hero');
+    banner.style.setProperty('--room-art','url("'+HOME_HUB_ART[game.mode]+'")');
     const panel=document.createElement('section');
     panel.className='rr-earnings';
     root.querySelector('.summary-hero').after(panel);
@@ -146,17 +148,21 @@ const AcademyStore=(()=>{
     function refresh(){
       if(RallyLearning.activeProfile().id!==profile){panel.remove();return;}
       const data=wallet.init(),it=items.get(data.wish);
+      banner.querySelector('.summary-icon').innerHTML=hero(data.wear,'results');
       const text=finished?`${correct} for answers + 10 for finishing = ${correct+10} coins.`:
         `${correct} coin${correct===1?'':'s'} for answers.`;
       panel.innerHTML=`${coin}<div><strong>${text} You now have ${data.coins}.</strong>
         ${it?`<div>${goalText(it,data.coins)}</div>`:''}</div>
-        ${it?`<button class="rr-progress"></button><button class="primary">Visit ${it.name}</button>
-          <button class="secondary">Keep playing</button>`:''}`;
-      if(!it)return;
+        ${it?`<button class="rr-progress"></button><button class="primary">Visit ${it.name}</button>`:
+          finished?'<button class="secondary" data-dream>Dream Book</button>':''}`;
+      if(!it){
+        const dream=panel.querySelector('[data-dream]');
+        if(dream)dream.onclick=()=>open(false,dream,null,refresh,'dream');
+        return;
+      }
       const badge=panel.querySelector('.rr-progress'),visit=panel.querySelector('.primary');
       showWish(badge,data);
       badge.onclick=visit.onclick=()=>open(false,visit,it.id,refresh);
-      panel.querySelector('.secondary').onclick=()=>startRound();
     }
     refresh();
   }
@@ -222,6 +228,42 @@ const AcademyStore=(()=>{
       if(profile===RallyLearning.activeProfile().id)return true;
       dialog.close();return false;
     }
+    // Only cross-screen visits belong in the trail. Keep a reference to the
+    // item and the view, never a copy of a child's wallet or furniture.
+    const trail=[];
+    let filter='All';
+    const stockFilters=['All','Can buy','Saved','Owned'];
+    function stock(){
+      const list=catalog.filter(it=>it.shop===vendor&&(
+        filter==='All'||(filter==='Owned'?owned(it):filter==='Saved'?
+          wallet.current.favorites.includes(it.id):!owned(it)&&it.price<=wallet.current.coins)));
+      return cheapest?list.sort((a,b)=>a.price-b.price):list;
+    }
+    function remember(){
+      const focus=document.activeElement;
+      const key=focus&&dialog.contains(focus)?Object.keys(focus.dataset)[0]:null;
+      trail.push({home,book,vendor,selected,group,room,editing,showSet,page,category,theme,cheapest,filter,
+        title:home?'My House':book?'Dream Book':vendor==null?'All items':StarlightMarket.shops[vendor].short,
+        focus:key?`[data-${key}="${CSS.escape(focus.dataset[key])}"]`:null,
+        scroll:[...dialog.querySelectorAll('.rr-grid,nav,.sm-list,.sm-cover,.rr-tray')].map(el=>[el.scrollLeft,el.scrollTop])});
+      if(trail.length>20)trail.shift();
+    }
+    function previous(){
+      const view=trail.pop();
+      ({home,book,vendor,selected,group,room,editing,showSet,page,category,theme,cheapest,filter}=view);
+      notice='';
+      render(view.focus);
+      dialog.querySelectorAll('.rr-grid,nav,.sm-list,.sm-cover,.rr-tray').forEach((el,i)=>{
+        if(view.scroll[i])el.scrollTo(...view.scroll[i]);
+      });
+    }
+    function findShop(opener){
+      StarlightMarket.guide(opener,home||book?null:vendor,it=>{
+        if(!active())return;
+        visit(it);
+      });
+    }
+
     function available(){
       if(group==='Owned')return wallet.current.owned.map(id=>items.get(id));
       if(group==='Affordable')return catalog.filter(it=>!owned(it)&&it.price<=wallet.current.coins);
@@ -242,7 +284,7 @@ const AcademyStore=(()=>{
         <span class="rr-icon">${icon(it)}</span><strong>${it.name}</strong>
         ${home?'':`<small>${owned(it)?'✓ '+status:coin+' '+it.price}</small>`}
         </button>${home||owned(it)?'':`<button class="rr-heart" data-${specialty?'save':'wish'}="${it.id}" aria-pressed="${heart}"
-        aria-label="${specialty?(heart?'Remove favorite':'Favorite'):(hearted?'Clear wish for':'Pin wish for')} ${it.name}">${heart?'♥':'♡'}</button>`}</div>`;
+        aria-label="${specialty?(heart?'Remove favorite':'Favorite'):(hearted?'Clear wish for':'Pin wish for')} ${it.name}">${specialty?(heart?'♥':'♡'):(hearted?'★':'☆')}</button>`}</div>`;
     }
     function preview(it){
       const data=wallet.current,wear={...data.wear};
@@ -259,6 +301,7 @@ const AcademyStore=(()=>{
       const display=it.unlock?`<div class="sm-blueprint">${icon(it)}</div>`:it.slot?hero(wear,'shop-preview'):placed(where,samples,showSet);
       const use=it.unlock?'Enter room':it.slot?(worn(it)?'Unequip':it.id==='sprout'&&data.welcome?'Take Sprout home':'Equip now'):'Place now';
       const desc=showSet?'Neon Moon Nights · Each piece sold separately':it.detail||it.rooms?.join(' · ')||'Try it on your hero';
+      const saved=data.favorites.includes(it.id);
       const progress=data.wish===it.id?goalText(it,data.coins):'';
       return `<section class="rr-preview" aria-label="Preview">
         <div class="rr-scene ${roomClass(where)}" style="${roomImage(where)}">${display}
@@ -268,19 +311,21 @@ const AcademyStore=(()=>{
         <div class="rr-details">
           <h3>${it.name}</h3><p>${desc}</p>
           ${owned(it)?`<button class="rr-action" data-act="use">${use}</button>`:
-          `<button class="rr-action" data-act="buy" ${data.coins<it.price?'disabled':''}>Buy for ${coin} ${it.price}</button>`}
+          `<div class="rr-offer"><button data-save="${it.id}" aria-pressed="${saved}">${saved?'♥ Saved':'♡ Save'}</button>
+          <button class="rr-action" data-act="buy" ${data.coins<it.price?'disabled':''}>Buy for ${coin} ${it.price}</button></div>`}
           <div class="rr-note" role="status">${notice||progress||(!owned(it)&&data.coins<it.price?goalText(it,data.coins):
-            owned(it)?'In your collection':'Tap ♡ to save a wish.')}</div>
+            owned(it)?'In your collection':'Tap ☆ to pin a goal.')}</div>
         </div>
       </section>`;
     }
     function shop(){
       const list=available();
+      if(!list.includes(selected))selected=list[0]||null;
       const filters=['Affordable','Wished','Owned'];
-      const prompt=group==='Wished'?'Choose a heart to pin one wish.':group==='Affordable'?'Earn coins by playing a round.':'Your purchases will appear here.';
+      const prompt=group==='Wished'?'Tap ☆ on an item to pin a goal.':group==='Affordable'?'Earn coins by playing a round.':'Your purchases will appear here.';
       return `${tabs([...groups.filter(g=>g!=='Owned'),'Moon Nights'],group)}
         <div class="rr-filter"><strong>${group==='Moon Nights'?'Neon Moon Nights':group}</strong>${filters.map(f=>
-          `<button data-tab="${f}" aria-pressed="${group===f}">${f==='Wished'?'♥ ':''}${f}</button>`).join('')}</div>
+          `<button data-tab="${f}" aria-pressed="${group===f}">${f==='Wished'?'★ Pinned':f}</button>`).join('')}</div>
         <div class="rr-store-main">${list.length?`<div class="rr-grid">${list.map(card).join('')}</div>${preview(selected)}`:
           `<div class="rr-empty">${night(0)}${prompt}<button data-tab="Pets">Browse pets</button></div>`}</div>`;
     }
@@ -288,8 +333,24 @@ const AcademyStore=(()=>{
     const trials=['Play fetch','Dressing room','Cast a spell','Explore room','Design garden','Test drive','Moon display','Frame art','Take a tour'];
     const previewWear=it=>({...wallet.current.wear,...fitting,...(it.slot?{[it.slot]:it.id}:{}),dye:dyes[it.slot==='outfit'?it.id:fitting.outfit]});
     function boutique(){
-      const it=selected,data=wallet.current,keeper=shopFor(it);
-      const list=catalog.filter(item=>item.shop===it.shop);
+      const data=wallet.current,keeper=StarlightMarket.shops[vendor],list=stock();
+      const controls=`<div class="sm-browse" role="group" aria-label="Filter and sort shop">
+        ${stockFilters.map(f=>`<button data-stock="${f}" aria-pressed="${filter===f}">${f}</button>`).join('')}
+        <button data-act="price" aria-pressed="${cheapest}">${cheapest?'✓ ':''}Cheapest</button></div>`;
+      if(!list.length){
+        const hint=filter==='Saved'?'Tap a heart to save a favorite.':filter==='Owned'?'No purchases here yet.':
+          'Keep saving! You can still try everything for free.';
+        return `<div class="sm-interior" style="--tint:${keeper.tone}">
+          <div class="sm-counter" style="${StarlightMarket.sheet(vendor)}">
+            <div class="sm-speech"><b>${keeper.keeper}</b>${hint}</div>${StarlightMarket.merchant(vendor)}
+          </div>
+          <section class="sm-stock">${controls}<div class="sm-empty">
+            <strong role="status">No matches in this shop</strong>
+            <button class="rr-action" data-stock="All">Show everything</button>
+          </div></section></div>`;
+      }
+      if(!list.includes(selected))selected=list[0];
+      const it=selected;
       const pinned=data.wish===it.id;
       const wear=it.slot&&it.slot!=='pet';
       const action=it.unlock?'Enter room':it.slot?(worn(it)?'Unequip':it.id==='sprout'&&data.welcome?'Take Sprout home':'Equip now'):'Place now';
@@ -304,17 +365,32 @@ const AcademyStore=(()=>{
           <button data-act="trial">✦ ${trials[it.shop]}</button>
         </div>
         <section class="sm-stock" aria-label="Shop display">
-          <div class="sm-browse"><span>${list.length} treasures</span><button data-act="price" aria-pressed="${cheapest}">${cheapest?'✓ ':''}Lowest price</button></div>
-          <div class="rr-grid">${(cheapest?list.sort((a,b)=>a.price-b.price):list).map(card).join('')}</div>
+          ${controls}
+          <div class="rr-grid" aria-label="${list.length} treasures">${list.map(card).join('')}</div>
           <section class="rr-preview sm-check" aria-label="Preview">
-            <h3>${it.name}</h3>
-            <div class="rr-note" role="status">${notice||(!owned(it)&&(pinned||data.coins<it.price)?goalText(it,data.coins):it.detail||(owned(it)?'In your collection':`${data.coins} − ${it.price} = ${data.coins-it.price} coins left`))}</div>
+            <div class="sm-stepper">
+              ${list.length>1?'<button data-step="-1" aria-label="Previous item">‹</button>':''}
+              <div><h3>${it.name}</h3> ${list.length>1?`<small>${list.indexOf(it)+1} / ${list.length}</small>`:''}
+                <div class="rr-note" role="status">${notice||(!owned(it)&&(pinned||data.coins<it.price)?goalText(it,data.coins):it.detail||(owned(it)?'In your collection':`${data.coins} − ${it.price} = ${data.coins-it.price} coins left`))}</div></div>
+              ${list.length>1?'<button data-step="1" aria-label="Next item">›</button>':''}
+            </div>
             <div>${offer}</div>
           </section>
         </section>
       </div>`;
     }
+    function stepItem(delta,fromKey=false){
+      const list=stock();
+      const next=list[(list.indexOf(selected)+delta+list.length)%list.length];
+      if(vendor===1&&selected.slot)fitting[selected.slot]=selected.id;
+      selected=next;notice='';
+      const selector='[data-item="'+next.id+'"]';
+      render(fromKey?selector:'[data-step="'+delta+'"]');
+      if(!fromKey)find(selector).scrollIntoView({block:'nearest'});
+    }
     function visit(it){
+      if(book||home||vendor!==it.shop)remember();
+      filter='All';
       vendor=it.shop;book=false;home=false;showSet=false;editing=false;selected=it;group=it.group;
       render('[data-item="'+it.id+'"]');
     }
@@ -358,7 +434,8 @@ const AcademyStore=(()=>{
         <div class="sm-index">${looks?`<select aria-label="Preview collection">${Object.keys(collections).map(name=>`<option ${theme===name?'selected':''}>${name}</option>`).join('')}</select>`:
           `<select aria-label="Filter by category"><option value="">All categories</option>${groups.filter(g=>g!=='Owned').map(g=>`<option ${category===g?'selected':''}>${g}</option>`).join('')}</select>`}
         <strong>${label} · ${page==='Treasures'?list.length:sum(list)+' coins'}</strong></div>
-        <ul class="sm-list">${rows||`<li>${category?'No items in this category.':page==='Design'?'Choose a favorite or treasure to start your design.':page==='Treasures'?'Your purchases will appear here.':'Tap a heart in any shop to save a favorite.'}</li>`}</ul>
+        <ul class="sm-list">${rows||`<li>${category?'No items in this category.':page==='Design'?'Choose a favorite or treasure to start your design.':page==='Treasures'?'Your purchases will appear here.':'Tap a heart in any shop to save a favorite.'}
+          ${category?`<button data-page="${page}">All categories</button>`:'<button data-act="find">Find a shop</button>'}</li>`}</ul>
         <output>${notice||(looks?'Saving a favorite leaves your own design in place.':'Mix a hat, outfit, wand, pet, picture and up to five furnishings.')}</output>
         </div></section>`;
     }
@@ -486,12 +563,13 @@ const AcademyStore=(()=>{
     }
     function render(focus){
       const inside=!home&&!book&&vendor!=null;
-      const title=home?'My House':book?'Dream Book':inside?shopFor(selected).name:'Starlight Store';
+      const title=home?'My House':book?'Dream Book':inside?StarlightMarket.shops[vendor].name:'All items';
       dialog.classList.toggle('sm-vendor',inside);
       dialog.classList.toggle('sm-journal',book);
       const greeting=group==='Moon Nights'?'Tap a treasure to try it in your room.':
-        'A heart here saves a favorite and pins it as your goal.';
+        'Tap ☆ to pin a goal or ♡ Save to add a favorite.';
       const back=marketVisit?'Market':onReturn?'Results':'Courtyard';
+      const last=trail.at(-1);
       const scroll=find('.rr-grid')?.scrollTop||0;
       const nav=find('nav')?.scrollLeft||0;
       drag=null;journey++;
@@ -499,11 +577,13 @@ const AcademyStore=(()=>{
       dialog.classList.toggle('rr-home',home);
       dialog.innerHTML=`<div class="rr-frame">
         <header>
-          <button data-act="exit" aria-label="Return to ${back}">‹<span> ${back}</span></button>
+          ${last?`<button data-act="back" aria-label="Back to ${last.title}">‹ <span>${last.title}</span></button>`:''}
+          <button data-act="exit" aria-label="Return to ${back}">${last?'':'‹ '}${back}</button>
           <h2>${inside||book?'':home?building(true):night(0)}<span>${title}${home||inside||book?'':`<small>${greeting}</small>`}</span></h2>
           <span class="rr-total">${coin} <b data-coin-total>${wallet.current.coins}</b></span>
-          ${home?'':`<button class="sm-journal-btn" data-act="book">${book?'Shop':'Dream Book'}</button>`}
-          ${inside||book?'':`<button data-act="switch">${home?'Store':'My House'} ›</button>`}
+          <button data-act="guide" aria-label="Find a shop" aria-haspopup="dialog">Shops</button>
+          ${home||book||last?.book?'':'<button class="sm-journal-btn" data-act="book">Dream Book</button>'}
+          ${inside||book?'':`<button data-act="switch">${home?'All items':'My House'} ›</button>`}
         </header>
         ${wallet.session?'<div role="alert" class="rr-warning">Saving unavailable. Rewards and purchases last for this visit only.</div>':''}
         ${home?cottage():book?journal():inside?boutique():shop()}
@@ -511,15 +591,16 @@ const AcademyStore=(()=>{
       if(home&&selected)find('[data-piece="'+selected.id+'"]')?.classList.add('chosen');
       if(find('nav'))find('nav').scrollLeft=nav;
       const grid=find('.rr-grid');
-      if(focus&&grid&&!focus.startsWith('[data-tab'))grid.scrollTop=scroll;
+      if(focus&&grid&&!focus.startsWith('[data-tab')&&!focus.startsWith('[data-stock')&&focus!=='[data-act="price"]')grid.scrollTop=scroll;
       const target=focus&&find(focus);
-      if(target)target.focus({preventScroll:true});
+      if(dialog.open)(target||find('[data-act="back"],[data-act="exit"]')).focus({preventScroll:true});
       if(target?.matches('[data-tab],[data-item]'))target.scrollIntoView({block:'nearest',inline:'nearest'});
       if(home)welcomeSprout();
     }
-    function browse(category,item){
+    function browse(category){
+      if(home||book)remember();
       vendor=null;book=false;home=false;editing=false;group=category;showSet=false;
-      selected=item||available()[0]||null;
+      selected=available()[0]||null;
       render('[data-tab="'+group+'"]');
     }
     function popup(title,html){
@@ -548,6 +629,7 @@ const AcademyStore=(()=>{
         pop.close();
         notice=ok?'Added to your collection!':'Balance changed. Check your coins.';
         if(['Affordable','Wished'].includes(group))group=it.group;
+        if(ok&&filter!=='All')filter='Owned';
         render(ok?'[data-act="use"]':'[data-act="buy"]');
       };
     }
@@ -753,6 +835,7 @@ const AcademyStore=(()=>{
       return [(e.clientX-r.left)*100/r.width,(e.clientY-r.top)*100/r.height];
     }
     function enterRoom(name,edit=false,it=null){
+      if(!home)remember();
       book=false;home=true;room=name;editing=edit;selected=it;
       render(it?'.rr-scene':'[data-tab="'+room+'"]');
     }
@@ -769,25 +852,34 @@ const AcademyStore=(()=>{
       const {tab,item,piece,act,wish}=button.dataset;
       if(act==='collection'){showSet=!showSet;render('[data-act="collection"]');return;}
       if(act==='exit'){dialog.close();return;}
+      if(act==='back'){previous();return;}
+      if(act==='guide'||act==='find'){findShop(button);return;}
       if(act==='book'){
-        if(book){
-          if(vendor!=null)visit(selected);else browse(group,selected);
-        }else{book=true;render('[data-page="'+page+'"]');}
+        remember();book=true;render('[data-page="'+page+'"]');
         return;
       }
       if(book){bookEvent(button);return;}
-      if(act==='price'){cheapest=!cheapest;render('[data-act="price"]');find('.rr-grid').scrollTop=0;return;}
+      if(button.dataset.stock||act==='price'){
+        if(act==='price')cheapest=!cheapest;
+        else filter=button.dataset.stock;
+        selected=stock()[0]||selected;
+        render(act==='price'?'[data-act="price"]':'[data-stock="'+filter+'"]');
+        return;
+      }
+      if(button.dataset.step){stepItem(+button.dataset.step);return;}
       if(act==='trial'){tryItem(selected);return;}
       if(act==='pet'){tryItem(items.get(wallet.current.wear.pet));return;}
       if(act==='visit'){visit(selected);return;}
       if(act==='pin'){
         wallet.wish(selected.id===wallet.current.wish?null:selected.id);
+        notice=wallet.current.wish?goalText(selected,wallet.current.coins):'Goal unpinned. Still saved in your Dream Book.';
         render('[data-act="pin"]');return;
       }
       if(button.dataset.save){
         const id=button.dataset.save;
         selected=items.get(id);
-        wallet.favorite(id);notice=wallet.current.favorites.includes(id)?'Saved in your Dream Book.':'Removed from favorites.';
+        if(group==='Wished'&&wallet.current.wish===id)group=selected.group;
+        showSet=false;wallet.favorite(id);notice=wallet.current.favorites.includes(id)?'Saved in your Dream Book.':'Removed from favorites.';
         render('[data-save="'+id+'"]');return;
       }
       if(act==='switch'){if(home)browse('Pets');else enterRoom(room);return;}
@@ -858,8 +950,19 @@ const AcademyStore=(()=>{
       if(next){selected=items.get(id);move(next.x,next.y);}
     };
     dialog.onpointercancel=()=>{if(drag)render('.rr-scene');};
+    dialog.oncancel=e=>{
+      if(e.target===dialog&&trail.length){e.preventDefault();if(active())previous();}
+    };
     dialog.onkeydown=e=>{
-      if(!home||!active()||find('.rr-pop[open]'))return;
+      e.stopPropagation();
+      if(!active()||find('.rr-pop[open]'))return;
+      if(!home){
+        if(vendor!=null&&!book&&e.target.matches('[data-item],[data-step]')&&
+            (e.key==='ArrowLeft'||e.key==='ArrowRight')&&!e.altKey&&!e.metaKey&&!e.ctrlKey){
+          e.preventDefault();stepItem(e.key==='ArrowLeft'?-1:1,true);
+        }
+        return;
+      }
       const direction={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]}[e.key];
       if(!direction)return;
       if(!editing&&e.target.matches('.rr-scene')){
@@ -877,10 +980,11 @@ const AcademyStore=(()=>{
       dialog.remove();renderAvatarPreview();
       onReturn?.();
       const keepFocus=opener.isConnected&&!opener.hidden&&(!opener.matches('.court-wish')||wallet.current.wish);
-      const back=keepFocus?opener:document.querySelector(onReturn?'#summary-title':'.court-shop');
+      const back=keepFocus?opener:document.querySelector(marketVisit?'[data-sm=guide]':onReturn?'#summary-title':'.court-shop');
       back?.focus({preventScroll:true});
     };
     render();dialog.showModal();
+    if(initial)find('[data-item="'+initial+'"]')?.scrollIntoView({block:'nearest'});
   }
   return {open,icon,building,coin,outfit,pet,mountArt,chooseBase,showWish,summary};
 })();

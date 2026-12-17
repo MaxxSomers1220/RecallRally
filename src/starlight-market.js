@@ -57,6 +57,88 @@ const StarlightMarket=(()=>{
     for(let i=to;i!==from;i=previous[i])out.unshift(i);
     return out;
   }
+  const wares=['Robot pets','Outfits & hats','Magic wands','Furniture & toys','Garden','Cars','Moon treasures','Wall art','New rooms'];
+  const normalize=text=>text.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+
+  // Shared by the square and every shop. A lookup never changes the underlying
+  // selection or scroll position until a child actually chooses a destination.
+  function guide(opener,current,choose){
+    const panel=document.createElement('dialog');
+    panel.className='sm-guide';
+    panel.setAttribute('aria-label','Find a shop');
+    panel.innerHTML=`<div class="sm-guide-head"><h2>Find a shop</h2>
+        <button data-close aria-label="Close shop guide" autofocus>×</button></div>
+      <div class="sm-lookup">
+        <input type="search" aria-label="Find an item or shop" placeholder="Search for a pet, hat, shop…" autocomplete="off" enterkeyhint="search">
+        <button data-clear hidden>Clear</button>
+      </div>
+      <output aria-live="polite"></output><div class="sm-results"></div>`;
+    document.body.append(panel);
+    const input=panel.querySelector('input'),results=panel.querySelector('.sm-results');
+    const clear=panel.querySelector('[data-clear]'),status=panel.querySelector('output');
+    const {catalog,current:data}=RallyWallet;
+    const stock=shops.map(s=>catalog.filter(it=>it.shop===s.i));
+    const aliases={pixel:'cat kitty',bolt:'dog pup',mochi:'rabbit',sprout:'drake',wishstar:'pony horse',honey:'bee'};
+    const entries=catalog.map(it=>{
+      const s=shops[it.shop];
+      const terms=[it.name,it.detail,it.group,aliases[it.id],it.slot,s.keeper,s.name];
+      if(it.group!=='Hats'&&it.group!=='Clothes')terms.push(wares[s.i]);
+      return {it,name:normalize(it.name),words:normalize(terms.join(' ')).split(' ')};
+    });
+    function show(){
+      const query=normalize(input.value);
+      clear.hidden=!input.value;
+      results.scrollTop=0;
+      results.classList.toggle('sm-matches',!!query);
+      if(!query){
+        status.textContent='Choose a shop to go straight inside.';
+        results.innerHTML=shops.map(s=>{
+          const prices=stock[s.i].map(it=>it.price);
+          return `<button data-destination="${s.i}" style="--tint:${s.tone}" aria-current="${current===s.i}">
+            <span class="sm-postcard" style="${sheet(s.i)}">${merchant(s.i)}</span>
+            <span class="sm-caption"><b>${wares[s.i]}</b><span>${s.short}</span>
+            <small>${current===s.i?'You’re here':'From '+Math.min(...prices)+' coins'}</small></span>
+          </button>`;
+        }).join('');
+        return;
+      }
+      const parts=query.split(' ');
+      // Prefer whole words and their plurals. “Pet” should find robots
+      // without filling the results with the stock of Petal & Potion.
+      const matchers=parts.map(part=>{
+        const exact=word=>word===part||word===part+'s'||word+'s'===part;
+        return entries.some(e=>e.words.some(exact))?exact:word=>word.startsWith(part);
+      });
+      const hits=entries.filter(e=>matchers.every(matches=>e.words.some(matches)))
+        .sort((a,b)=>Number(b.name.startsWith(query))-Number(a.name.startsWith(query)));
+      status.textContent=hits.length?hits.length+(hits.length===1?' match':' matches'):'Try a shorter word, like “cat” or “hat”.';
+      results.innerHTML=hits.map(({it})=>`<button data-match="${it.id}" style="--tint:${shops[it.shop].tone}">
+        <span class="rr-thumb">${AcademyStore.icon(it)}</span>
+        <span class="sm-caption"><b>${it.name}</b><span>${shops[it.shop].short}</span>
+        <small>${data.owned.includes(it.id)?'✓ Owned':it.price+' coins'}${data.wish===it.id?' · Goal':data.favorites.includes(it.id)?' · ♥ Saved':''}</small></span>
+      </button>`).join('')||'<button data-reset>See all nine shops</button>';
+    }
+    input.oninput=show;
+    panel.onkeydown=e=>{
+      e.stopPropagation();
+      if(e.key==='Enter'&&e.target===input&&!e.isComposing){
+        e.preventDefault();
+        if(!e.repeat&&normalize(input.value))results.querySelector('[data-match]')?.click();
+      }
+    };
+    panel.onclick=e=>{
+      const btn=e.target.closest('button');
+      if(!btn)return;
+      if(btn===clear||btn.hasAttribute('data-reset')){input.value='';show();input.focus();return;}
+      panel.close();
+      if(btn.hasAttribute('data-close'))return;
+      const it=RallyWallet.items.get(btn.dataset.match);
+      choose(it||stock[Number(btn.dataset.destination)][0]);
+    };
+    panel.onclose=()=>panel.remove();
+    opener.focus({preventScroll:true});show();panel.showModal();
+  }
+
   function open(opener){
     const dialog=document.createElement('dialog'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     dialog.className='sm-map';dialog.setAttribute('aria-label','Starlight Market');
@@ -64,7 +146,8 @@ const StarlightMarket=(()=>{
     const query=s=>dialog.querySelector(s);
     const button=(id,caption)=>`<button data-sm="${id}">${caption}</button>`;
     dialog.innerHTML=`<header>${button('back','‹ Academy')}<h2>Starlight Market</h2>
-      <span class="sm-coins">${AcademyStore.coin}<b data-coin-total></b></span></header>
+      <div class="sm-purse"><button data-sm="goal" hidden></button>
+      <span class="sm-coins">${AcademyStore.coin}<b data-coin-total></b></span></div></header>
       <div class="sm-stage" tabindex="-1" role="group" aria-label="Tap a storefront or follow paths with arrow keys. Enter opens the nearest door.">
         <div class="sm-water" aria-hidden="true"></div><div class="sm-lights" aria-hidden="true"></div>
         <button class="sm-fountain" type="button" aria-label="Starlight Fountain. Activate twice to make a wish."></button>
@@ -73,7 +156,7 @@ const StarlightMarket=(()=>{
         ${shops.map(s=>`<button data-shop="${s.i}" aria-label="${s.name}" style="--tint:${s.tone}"><span>${mark(s.i)}${s.short}</span></button>`).join('')}
         <output class="sm-note" aria-live="polite"></output>
       </div>
-      <footer>${button('directory','All shops')}${button('dream','Dream Book')}${button('home','My House')}</footer>`;
+      <footer>${button('guide','Find a shop')}${button('directory','All items')}${button('dream','Dream Book')}${button('home','My House')}</footer>`;
     document.body.append(dialog);
     const stage=query('.sm-stage'),hero=query('.sm-hero'),note=query('.sm-note');
     const fountain=query('.sm-fountain');
@@ -84,6 +167,7 @@ const StarlightMarket=(()=>{
     function makeWish(){
       if(owner!==RallyLearning.activeProfile().id){dialog.close();return;}
       RallyWallet.fountain();
+      AcademyStore.showWish(query('[data-sm=goal]'),RallyWallet.current);
       // A fresh burst restarts the glimmer even during rapid repeat wishes.
       clearTimeout(glimmerTimer);
       fountain.innerHTML='<span class="sm-glimmer" aria-hidden="true">'+
@@ -102,6 +186,9 @@ const StarlightMarket=(()=>{
       if(owner!==RallyLearning.activeProfile().id){dialog.close();return;}
       const purse=RallyWallet.init();
       query('[data-coin-total]').textContent=purse.coins;
+      AcademyStore.showWish(query('[data-sm=goal]'),purse);
+      const dream=query('[data-sm=dream]');
+      dream.textContent='Dream Book'+(purse.favorites.length?' · '+purse.favorites.length:'');
       hero.innerHTML=passive(avatarLook,'market-walk')+AcademyStore.pet();
       for(const s of shops){
         const display=query('[data-shop="'+s.i+'"] .sm-display');
@@ -138,16 +225,19 @@ const StarlightMarket=(()=>{
       query('.sm-lights').innerHTML=lights.map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;animation-delay:-${i*.49}s"></i>`).join('');
       refresh();draw(map.points[at]);
     }
-    function enter(i){
+    function enter(i,initial=null){
       stop();
       if(owner!==RallyLearning.activeProfile().id){dialog.close();return;}
-      const target=doors[i]||query('[data-sm="'+i+'"]');
-      AcademyStore.open(i==='home',target,null,refresh,typeof i==='number'?i:i==='dream'?'dream':null);
+      const target=initial?query('[data-sm="guide"]'):doors[i]||query('[data-sm="'+i+'"]');
+      // Step back into the square on return instead of hiding behind a sign.
+      if(!initial&&typeof i==='number')at=[10,10,9,14,14,10,14,16,17][i];
+      draw(map.points[at]);
+      AcademyStore.open(i==='home',target,initial,refresh,typeof i==='number'?i:i==='dream'?'dream':null);
     }
     function go(to,openDoor=true){
       cancelAnimationFrame(frame);
       doors.forEach(d=>d.classList.toggle('approach',Number(d.dataset.shop)===to));
-      note.textContent=to<9?'Walking to '+shops[to].name:'';
+      note.textContent=to<9&&openDoor?'Walking to '+shops[to].name:'';
       const start=segment||map.points[at];
       // Rejoin the connecting end of the current path on a mid-walk change.
       const route=path(map,at,to);
@@ -186,6 +276,7 @@ const StarlightMarket=(()=>{
       if(best>=0)go(best);
     }
     dialog.onclick=e=>{
+      if(owner!==RallyLearning.activeProfile().id){dialog.close();return;}
       const btn=e.target.closest('button');
       held=null;
       // Pair clicks ourselves so a mouse's extra dblclick event cannot pay
@@ -193,7 +284,23 @@ const StarlightMarket=(()=>{
       const secondTap=btn===fountain&&firstTap;
       cancelTap();
       if(secondTap){makeWish();return;}
-      if(btn?.hasAttribute('data-shop')){go(+btn.dataset.shop);return;}
+      if(btn?.hasAttribute('data-shop')){
+        const i=+btn.dataset.shop;
+        if(btn.classList.contains('approach')){
+          enter(i);
+        }else go(i);
+        return;
+      }
+      if(btn?.dataset.sm==='guide'){
+        stop();draw(map.points[at]);
+        guide(btn,null,it=>enter(it.shop,it.id));
+        return;
+      }
+      if(btn?.dataset.sm==='goal'){
+        stop();draw(map.points[at]);
+        AcademyStore.open(false,btn,RallyWallet.current.wish,refresh);
+        return;
+      }
       if(btn?.dataset.sm==='back'){dialog.close();return;}
       if(btn&&btn!==fountain){enter(btn.dataset.sm);return;}
       if(!stage.contains(e.target))return;
@@ -221,11 +328,14 @@ const StarlightMarket=(()=>{
         if(at<9)enter(at);else doors[0].focus();
       }
     };
+    dialog.oncancel=e=>{
+      if(frame){e.preventDefault();stop();draw(map.points[at]);stage.focus();}
+    };
     dialog.onkeyup=e=>{if(keys[e.key.toLowerCase()])held=null;};
     dialog.onfocusout=()=>{held=null;};
     const resize=new ResizeObserver(layout);
     dialog.onclose=()=>{stop();clearTimeout(glimmerTimer);resize.disconnect();dialog.remove();renderAvatarPreview();opener.focus({preventScroll:true});};
     dialog.showModal();layout();stage.focus();resize.observe(stage);
   }
-  return {open,shops,merchant,sheet,plan,path};
+  return {open,guide,shops,merchant,sheet,plan,path};
 })();
