@@ -190,6 +190,7 @@ const RallyWallet=(()=>{
     credit(1);
   }
   function round(seal=false){init();data.rounds++;credit(10,seal?'Seal earned':'Round complete');}
+  function fountain(){init();credit(100,'Starlight Fountain');}
   function recover(name){
     init();
     if(!flights.includes(name)||data.salvage.includes(name))return false;
@@ -282,7 +283,7 @@ const RallyWallet=(()=>{
     data.placed[id]=pos;save();
   }
   function pack(id){if(init().owned.includes(id)){delete data.placed[id];save();}}
-  return {catalog,items,fits,extension,plan,shade,favorite,init,answer,round,recover,buy,wish,welcome,toggleLight,equip,place,pack,position,placement,
+  return {catalog,items,fits,extension,plan,shade,favorite,init,answer,round,fountain,recover,buy,wish,welcome,toggleLight,equip,place,pack,position,placement,
     get current(){return owner===RallyLearning.activeProfile().id?data:init();},
     get session(){return session;}};
 })();

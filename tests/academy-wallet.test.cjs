@@ -135,3 +135,20 @@ assert.equal(load().current.favorites.join(','),'sprout');
 id='old-garden';assert.equal(market.init().plan.length,0);
 assert.equal(market.current.placed.sunflowers.room,'Garden');
 console.log('PASS legacy pin, market prices, design, purchase, decoration lock, dyes and profiles');
+
+// The market fountain can pay repeatedly without simulating practice.
+id='fountain-player';
+const wishes=load();
+wishes.wish('oak');
+const before=JSON.parse(JSON.stringify(wishes.current));
+wishes.fountain();wishes.fountain();
+assert.deepEqual(JSON.parse(JSON.stringify(load().current)),{...before,coins:200});
+assert(wishes.buy('oak'));assert.equal(load().current.coins,135);
+id='fountain-friend';
+assert.equal(wishes.init().coins,0);
+wishes.fountain();assert.equal(load().current.coins,100);
+id='fountain-player';assert.equal(load().current.coins,135);
+const temporary=load(true);
+temporary.fountain();temporary.fountain();
+assert.equal(temporary.current.coins,200);assert.equal(load().current.coins,135);
+console.log('PASS repeatable fountain, unrelated progress, spending, reload, profile and session isolation');

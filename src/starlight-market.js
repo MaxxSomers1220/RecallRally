@@ -67,6 +67,7 @@ const StarlightMarket=(()=>{
       <span class="sm-coins">${AcademyStore.coin}<b data-coin-total></b></span></header>
       <div class="sm-stage" tabindex="-1" role="group" aria-label="Tap a storefront or follow paths with arrow keys. Enter opens the nearest door.">
         <div class="sm-water" aria-hidden="true"></div><div class="sm-lights" aria-hidden="true"></div>
+        <button class="sm-fountain" type="button" aria-label="Starlight Fountain. Activate twice to make a wish."></button>
         <div class="sm-walker west" aria-hidden="true"></div><div class="sm-walker east" aria-hidden="true"></div>
         <div class="sm-hero" aria-hidden="true"></div>
         ${shops.map(s=>`<button data-shop="${s.i}" aria-label="${s.name}" style="--tint:${s.tone}"><span>${mark(s.i)}${s.short}</span></button>`).join('')}
@@ -75,6 +76,22 @@ const StarlightMarket=(()=>{
       <footer>${button('directory','All shops')}${button('dream','Dream Book')}${button('home','My House')}</footer>`;
     document.body.append(dialog);
     const stage=query('.sm-stage'),hero=query('.sm-hero'),note=query('.sm-note');
+    const fountain=query('.sm-fountain');
+    let firstTap=0,glimmerTimer;
+    function cancelTap(){
+      clearTimeout(firstTap);firstTap=0;
+    }
+    function makeWish(){
+      if(owner!==RallyLearning.activeProfile().id){dialog.close();return;}
+      RallyWallet.fountain();
+      // A fresh burst restarts the glimmer even during rapid repeat wishes.
+      clearTimeout(glimmerTimer);
+      fountain.innerHTML='<span class="sm-glimmer" aria-hidden="true">'+
+        [[3,53],[17,22],[34,4],[65,16],[84,30],[99,60],[72,81],[25,87]].map(([x,y],i)=>
+          `<i style="left:${x}%;top:${y}%;animation-delay:${(i*3%8)*55}ms"></i>`).join('')+
+        [-1,0,1].map(x=>`<span style="--x:${x}">${AcademyStore.coin}</span>`).join('')+'</span>';
+      glimmerTimer=setTimeout(()=>fountain.replaceChildren(),1500);
+    }
     const doors=Array.from(dialog.querySelectorAll('[data-shop]'));
     const place=(el,x,y)=>{el.style.left=x+'%';el.style.top=y+'%';};
     const passive=(pose,name)=>`<svg viewBox="-35 0 390 425">${renderGameHero(pose,{idPrefix:name,pose:'idle',wear:name==='market-walk'?RallyWallet.current.wear:{}})}</svg>`;
@@ -96,6 +113,7 @@ const StarlightMarket=(()=>{
       hero.style.setProperty('--size',(.72+p[1]*.004).toFixed(3));
     }
     function stop(){
+      cancelTap();
       cancelAnimationFrame(frame);frame=0;held=null;segment=null;
       hero.classList.remove('stepping');doors.forEach(d=>d.classList.remove('approach'));
       note.textContent='';
@@ -170,17 +188,30 @@ const StarlightMarket=(()=>{
     dialog.onclick=e=>{
       const btn=e.target.closest('button');
       held=null;
+      // Pair clicks ourselves so a mouse's extra dblclick event cannot pay
+      // twice, and touch and keyboard can use exactly the same gesture.
+      const secondTap=btn===fountain&&firstTap;
+      cancelTap();
+      if(secondTap){makeWish();return;}
       if(btn?.hasAttribute('data-shop')){go(+btn.dataset.shop);return;}
       if(btn?.dataset.sm==='back'){dialog.close();return;}
-      if(btn){enter(btn.dataset.sm);return;}
+      if(btn&&btn!==fountain){enter(btn.dataset.sm);return;}
       if(!stage.contains(e.target))return;
       const r=stage.getBoundingClientRect(),p=[(e.clientX-r.left)*100/r.width,(e.clientY-r.top)*100/r.height];
-      go(map.points.reduce((best,q,i)=>distance(q,p)<distance(map.points[best],p)?i:best,9),false);
-      stage.focus();
+      const to=btn===fountain&&!e.detail?15:map.points.reduce((best,q,i)=>distance(q,p)<distance(map.points[best],p)?i:best,9);
+      if(btn===fountain){
+        // Only a single tap walks to the water. Leave the view clear for a wish.
+        firstTap=setTimeout(()=>{firstTap=0;go(to,false);},500);
+      }else{go(to,false);stage.focus();}
     };
     const keys={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]};
     dialog.onkeydown=e=>{
       e.stopPropagation();
+      if(e.target===fountain&&(e.key==='Enter'||e.key===' ')){
+        if(e.repeat)e.preventDefault();
+        return;
+      }
+      cancelTap();
       const vec=keys[e.key.toLowerCase()];
       if(vec&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
         e.preventDefault();stage.focus();held=vec;
@@ -193,7 +224,7 @@ const StarlightMarket=(()=>{
     dialog.onkeyup=e=>{if(keys[e.key.toLowerCase()])held=null;};
     dialog.onfocusout=()=>{held=null;};
     const resize=new ResizeObserver(layout);
-    dialog.onclose=()=>{stop();resize.disconnect();dialog.remove();renderAvatarPreview();opener.focus({preventScroll:true});};
+    dialog.onclose=()=>{stop();clearTimeout(glimmerTimer);resize.disconnect();dialog.remove();renderAvatarPreview();opener.focus({preventScroll:true});};
     dialog.showModal();layout();stage.focus();resize.observe(stage);
   }
   return {open,shops,merchant,sheet,plan,path};
