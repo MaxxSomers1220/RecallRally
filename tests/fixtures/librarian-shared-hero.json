@@ -1,5 +1,5 @@
 {
-  "base": "65d0953",
+  "base": "5019675",
   "cases": [
     {
       "style": "fairy",
@@ -31,7 +31,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "f9bf563390203caadb7b45725b5f0305bdf6c3b04c8e07d68f43e4adf6787800"
+      "sha256": "5c62951424c749b51cc2dc96a1e31a88ae175357a4014540d45f6c09de93f8cb"
     },
     {
       "style": "fairy",
@@ -63,7 +63,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "58c1e454fa692d3931c4da080a2976a79d02b3fae58bef94850795fde358a840"
+      "sha256": "dd64b808c156c7b2d17d41ef3c55ef700cb31504e2deefd2a4df1dbc84f765aa"
     },
     {
       "style": "fairy",
@@ -95,7 +95,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "d1e4f3ce3bdcdcd221d18d7443578be360f7f704c0b5a8e4dd52e4b02959db6f"
+      "sha256": "17949f71822d6aeef2997da99f28ad741e0d0938fe6eead1ca78b32571c87058"
     },
     {
       "style": "fairy",
@@ -127,7 +127,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "f1261e00461ddecafe1912b0a41544abf56a80c54fb2e8dc362be37d3e2c1c69"
+      "sha256": "da54156aa1b0f0a5e30826e877e8810418720648826806cd3a40f4dc7b7d421e"
     },
     {
       "style": "fairy",
@@ -159,7 +159,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "0541ccddb2106daa773511da57dadcadf0c94658138fe0f0111f66b181daca05"
+      "sha256": "ae2b3af99e4e6fa8c8a67ea28a5112c979b2503ed3f858fb31f91c14a320735c"
     },
     {
       "style": "fairy",
@@ -191,7 +191,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "369dbbef1e77781015102efa0289e84525dd6b0d67b0aeeafc5a4805488ac6e0"
+      "sha256": "f03f110aad199a56ad9be5390522f2106afa0ef667de00e64b839d74d19dc0e9"
     },
     {
       "style": "fairy",
@@ -223,7 +223,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "437f588066b93e0c836dcca39122e07d363c798236828cea58903d649358965f"
+      "sha256": "0a2b1e178e674dbeae8a7fc2447937f3369cb6e32fb3da38e9302695c2f8ab94"
     },
     {
       "style": "fairy",
@@ -255,7 +255,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "afa81e3ff6a1ec52addcf669065454315cd1457e65c61c31d8395a0599a5e2e8"
+      "sha256": "545f429136e55868452e0afa344e1ab4b00223565c5920f653f0a7910ac69a38"
     },
     {
       "style": "fairy",
@@ -287,7 +287,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "1ff12af09c9b1f0539eff34015a6f555b1a600875ac840c7871868b55ae1c35e"
+      "sha256": "f3bcbc926c7f88d091ce07f1902f86cbf53f9880bb1a9b79fb5c636e0b4b0db5"
     },
     {
       "style": "fairy",
@@ -319,7 +319,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "fba11f342ef0b54664a540ac1f7daf271a2d343bfd373e95bb665ab0682415b1"
+      "sha256": "99dd9eecc3222ac2fc4a6bddc4ca9fbe7f6df39f97ea45b40c1c718edfe8501d"
     },
     {
       "style": "fairy",
@@ -351,7 +351,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "f0968eb29a42daf7297ca7fef88a87e8fce792551fca47bd25c8f38151f46f20"
+      "sha256": "a587396549fcfd8f9f48725852d8f7bcb2b15b1a8eefcec7f3a3483e98c22c91"
     },
     {
       "style": "fairy",
@@ -383,7 +383,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "d09adf246b9b7843ae975db9f20681bc389e88acc9c44b138220bb961722ad4f"
+      "sha256": "bb695c36952e56df1aeb095ed81b5aefc183aca00125854ea172146f9d3e751b"
     },
     {
       "style": "fairy",
@@ -415,7 +415,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "b01fc62631fc2442e387b27b7f6e9bfde039a01f3eb10126cb6fb0c7f13ce87d"
+      "sha256": "1f3ea62b1ff522e7bb0900e2ea9a8ca201d9056c609d536950e7892239cbe0d2"
     },
     {
       "style": "fairy",
@@ -447,7 +447,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "f00623602efbfa90b34cef08f37daa1274839f9898235edb033cf73c42ca7ab4"
+      "sha256": "efb61964df5c642b6ebe2af05ff95bb32cd1102c911276d38bc72c76c8ca5ec9"
     },
     {
       "style": "fairy",
@@ -479,7 +479,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "f5ac746ec72c57d69b237d53d3e7aa70e1e8f158b26c6e524c0acb7681e3f4f8"
+      "sha256": "8c37c7989fd487f56b64a42a86f68f0fce27e498086fed52ba8f4518418426b0"
     },
     {
       "style": "fairy",
@@ -511,7 +511,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "67da86912f2d65d445540b26918ba7a819c2d2c5f7874ff45d930fe55d902a07"
+      "sha256": "58aca9e27009619eb9fbb70c43a137a144ee8b09ca018f10c8b5c9446226ba06"
     },
     {
       "style": "fairy",
@@ -543,7 +543,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "bd20541f454ce841da49231d8e6fc701188cd4794dbf90b7e9d2a256c1ec5988"
+      "sha256": "d0f0a8ef52f96d59aecba8487efa5fc96456ba7d7d4cfb8153858e60fea0dc17"
     },
     {
       "style": "fairy",
@@ -575,7 +575,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "a96716d586577ad433b2d79fdadfb1e8e790d65beacd87cbc60fa629b946cc77"
+      "sha256": "c31b5bfba8fc88ee9e1cecce78f0a77717b034ac102c7d3c96fd5db7fa5fa146"
     },
     {
       "style": "fairy",
@@ -607,7 +607,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "124b67d10e0327dbb2796ad0f041de4b7a62d66044e7a7c33960fd40809d9a88"
+      "sha256": "c461bb1393181a44bc8af6fddcba8393be3a2ec008272996f1f1e576e670ce73"
     },
     {
       "style": "fairy",
@@ -639,7 +639,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "8fb7f3397a247168046c2fc6e9674934ad4825f5355b291fbab513eaca3bbc52"
+      "sha256": "f7ce72b012173b3663001da975cd6908eb3f8761757da7e34e75c19d44c3090c"
     },
     {
       "style": "fairy",
@@ -671,7 +671,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "7cd2a2662d8ca9e0edc6c2e884f5a6932c2b5a4860c82e31691933076b1044aa"
+      "sha256": "9bf3c86f5f02c8e95fb68454e57149a66bed9d9bbf857a0cad3b0c4d4d26ca5b"
     },
     {
       "style": "fairy",
@@ -703,7 +703,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "59de10a650f6a900ecd413e0078325a40d32aba3ca5ab6a7ca51ec3a934dcf12"
+      "sha256": "c0a04e290d0d848b2b723a84b84a1b626ac61654f9a1152d19bb498254e5abe7"
     },
     {
       "style": "fairy",
@@ -735,7 +735,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "8420b7f2a7be99744bf9218f865cc9b97722fbb01da0551237e07150a46a6baa"
+      "sha256": "ae29c0a23db47a9fb7bd530cb3d2a46e2ff62bb169291a0af744704ef9dad853"
     },
     {
       "style": "fairy",
@@ -767,7 +767,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "5b1175fca9229e528cb9e086d8b6d45dbb313257ab6b4f36bf0100e9640f542b"
+      "sha256": "fe509d29af631890511e23e0820322ef6d6033a1d0aeaadefadf992c7071d3e1"
     },
     {
       "style": "panther",
@@ -799,7 +799,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "baec27ae306880c823d4bdebcc1f4f487c19805e0e5185f0d075ea1a2c1134e6"
+      "sha256": "dbf3e2202a8055b494b9ecc63be324507a61273a9ed723df4a25621c8aa5ccd7"
     },
     {
       "style": "panther",
@@ -831,7 +831,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "4c8e16c2df4e4f7ddd66461c16d8740832b2bb1da15c89486159643d67e2e504"
+      "sha256": "e9ce1cec6746348497276d4318cc80154b4653cb65edba5f46ff4b94ff899c89"
     },
     {
       "style": "panther",
@@ -863,7 +863,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "fd4f0849c5073653b30ecc2f36a8864b89f618f1b9871aac3c05e8cdc58d5083"
+      "sha256": "f72a5a944a5e9cf70d2ec85eaba84399d6019465170128f7700f6dbc5729b236"
     },
     {
       "style": "panther",
@@ -895,7 +895,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "32d28909af8923399282dce7fe7c363085c736259eabc0b372ef50b14fdcdd06"
+      "sha256": "d7ef57b734efeefbebfc084950927f3417c69a90fb7bf3cc51b5489404ec3a8d"
     },
     {
       "style": "panther",
@@ -927,7 +927,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "f3bdd84a9f88b29115f82f3a4c295efafcf0cd0f77195a00fedd9cd1f8003ebf"
+      "sha256": "7d612030fc584aeb96f4500d4fd7fd8777bdf8fbf1f02f8db045a9026da7bc47"
     },
     {
       "style": "panther",
@@ -959,7 +959,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "51b9adc7b6841b41834fd708fbfcc2944fa0bec8b7b223e4c0e62b5b015ae4aa"
+      "sha256": "a5a2c2098daa01dbfa95928df36e2a65bf0c398aae9c2a8dee710f79c01a27f9"
     },
     {
       "style": "panther",
@@ -991,7 +991,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "768970266d2172d80ac9af4d754fe2200c3c4104d20bc42a32e02eb667fed783"
+      "sha256": "903bba7a6ba3844f4300f93d55964e8000846e25c780a7912379dfed1d07bf41"
     },
     {
       "style": "panther",
@@ -1023,7 +1023,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "9094fdf889314877ab3a655de63b7df81ca12b710182f0fb9815afbe7a5331dc"
+      "sha256": "5ef3955d4aea77b4bdf764e800eb3beffe08d7f7144cc571841318fdc042ce90"
     },
     {
       "style": "panther",
@@ -1055,7 +1055,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "1250800234c4eaf8337998a5ddfe8c2b2c24ed310fb3877d669733eb5676e7d5"
+      "sha256": "00815a9fcc839216e8859c01a61a434fe4afc1e7a03af8e88c396777c1bd3282"
     },
     {
       "style": "panther",
@@ -1087,7 +1087,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "1d610f22c03780c87f7c509bf3b4d8b2da45c61c586a04da9720e09c77f73a5a"
+      "sha256": "2b51828df151fdee963580af3de163ee90f84281134e2426085efb5c6b6bd453"
     },
     {
       "style": "panther",
@@ -1119,7 +1119,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "a46ae06d1f584afce8dc4b9430cc584275cbb5773f80812805f3ccf6b5ec51f6"
+      "sha256": "95356fb19f2af06a87095b00a283a09530a6e78ca6dec8cdff9266e5a452b686"
     },
     {
       "style": "panther",
@@ -1151,7 +1151,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "a84afc63e68ae541830b5b196d8967ed970b30486917fc9834109423d321fd64"
+      "sha256": "4de1053aa98338244d1c495497f6de8c083577b43893ac22700cbffb8de57ae3"
     },
     {
       "style": "panther",
@@ -1183,7 +1183,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "b64b732ae54a774213d037423e846e2fe1a291f2071bee88831afe31503dbe81"
+      "sha256": "fb291a97b6293c91b99767c4dfa4cdfd4a5e0dd3ac81f792286f8928fb41aacf"
     },
     {
       "style": "panther",
@@ -1215,7 +1215,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "64ed704d93d38788163574ebb2f0b603058829f1fb99b64edc1578fb09ab5a26"
+      "sha256": "60defd4df8690d58f44eb1d25577fe6190d79709bdc80ea6e4a5367842a87964"
     },
     {
       "style": "panther",
@@ -1247,7 +1247,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "ca8a4fb8a943eed3325e0b8a58a68e5725c9aed39cde78d511474d36b8cf53ae"
+      "sha256": "7e35b998f341e3e163dbf6bcf4c43bbc850c9de52471a8070c3fefe42027e891"
     },
     {
       "style": "panther",
@@ -1279,7 +1279,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "6a0f7d679ca036c1674e774f2ea27e80e2e0caaf210b37375499f88e200fa7ee"
+      "sha256": "8571683b0e688a4e4ca2eb484667fd448f859d3982f347d6904b70bcbdedada1"
     },
     {
       "style": "panther",
@@ -1311,7 +1311,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "d4cdf2d579f976e8dee18f642f426a199846c891a502ccb0793fb7ec19116d8b"
+      "sha256": "e3843281156d2be303b055d7b8abdb60608c02c343f0ac6cf7b5cb381a7ded96"
     },
     {
       "style": "panther",
@@ -1343,7 +1343,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "c2c9576112834068926f475dd5e7ed3ed8c441a4b0f84fdeca2588c32e68bc8d"
+      "sha256": "235ce7c053053d1e0d8943366d08c3ad8655136fef7540e7e8f84a7e32d0026b"
     },
     {
       "style": "panther",
@@ -1375,7 +1375,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "ebca93b5c4e200c3059b6bf17c410b7af1e2cdc588058ead59f67040901438ca"
+      "sha256": "2b92fdfddd9127d9767601aa1e343953ea1e09803cc1d529a6f2fe7ef1009c8a"
     },
     {
       "style": "panther",
@@ -1407,7 +1407,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "e1e5a390a7707abfe0c7de29a5c23bbd46716276d32d9ef8583ca10dedf6e34b"
+      "sha256": "cb84a6175454fb8b2443ed0e8d2fb1f9528d48992540f7204e08f0491f2abdb3"
     },
     {
       "style": "panther",
@@ -1439,7 +1439,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "d65e2c00427eab8f108530573e08c734d16ff1122c2d02a79479ac657cf3ee53"
+      "sha256": "cfb5a82e8ce18715d04a5edf5bbcf9a2bc73c60d14982a6fd4d143bede495419"
     },
     {
       "style": "panther",
@@ -1471,7 +1471,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "31340bcf377e7b23b8567fd42cfa5b0e74b7d40da9a87c8f8de394b637e9d5a7"
+      "sha256": "20d7b3b639e132312ca68926d28ad8f763bb4df2250d526d8cd1f46a1f31575a"
     },
     {
       "style": "panther",
@@ -1503,7 +1503,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "a8b9cc21159bfa2fa89a6240cb5a177c873ebf0ba376ca988fa637840693f81a"
+      "sha256": "d20ba7e509acb87a3ddfdc12df98be30d11861f482967a4decf08a761703d778"
     },
     {
       "style": "panther",
@@ -1535,7 +1535,7 @@
         "shoulders": "none",
         "accessory": "pouch"
       },
-      "sha256": "2ea56e04c84fd6ac2b885e69904b57764970b9c2522fe1bddc3a401f53ba723b"
+      "sha256": "75164ce7626f2d198941af6933d71d5bb73889366ea878142570e3d1c77b5329"
     }
   ],
   "art_version": "hero-atelier-v7-ink-and-petal",

@@ -341,18 +341,18 @@
       "height": 640,
       "baseline": 620,
       "source_crop": [
-        76,
-        19,
-        504,
-        783
+        0,
+        0,
+        860,
+        887
       ],
-      "foot_center": 301.0,
-      "bytes": 76118,
+      "foot_center": 425,
+      "bytes": 88708,
       "max_bytes": 220000,
-      "sha256": "f23542c62e0e48eddecda8e4b14a112909f8b5b0585cae2d5a47be94c1bf3e42",
-      "source": "Original OpenAI image_gen transparent three-pose sheet",
-      "source_path": "/workspace/generated_images/exec-bf81660c-8566-41ab-8304-d939827bc47a.png",
-      "source_sha256": "98192231b212a9e79bf7b2f6cda604a6abb202fdba0fa921cfad603eacf34e74"
+      "sha256": "729227129cc1a2c57f15a8879210cf58a1a43f5feed50dce764abd7fa7323370",
+      "source": "Original OpenAI image_gen transparent prism bat artwork",
+      "source_path": "/workspace/generated_images/exec-8befcded-2cf4-4950-93a5-11937e3d021c.png",
+      "source_sha256": "82420be38aa969b5a641fa409a85f130a7450bd4f910e5e8052b00cffb1ecc59"
     },
     {
       "key": "flint-1",
@@ -363,18 +363,18 @@
       "height": 640,
       "baseline": 620,
       "source_crop": [
-        580,
-        27,
-        1228,
-        784
+        0,
+        0,
+        1254,
+        1254
       ],
-      "foot_center": 985.0,
-      "bytes": 89162,
+      "foot_center": 597,
+      "bytes": 115516,
       "max_bytes": 220000,
-      "sha256": "0442bf06b844747cd6096deb442b78fd06f50eaf7dd20121fa87423203dca519",
-      "source": "Original OpenAI image_gen transparent three-pose sheet",
-      "source_path": "/workspace/generated_images/exec-bf81660c-8566-41ab-8304-d939827bc47a.png",
-      "source_sha256": "98192231b212a9e79bf7b2f6cda604a6abb202fdba0fa921cfad603eacf34e74"
+      "sha256": "61e3b34ac90b4a42db7cb55ece9e8c1f4ebca426b814d1fa4e0b22f58d9b6649",
+      "source": "Original OpenAI image_gen transparent prism bat artwork",
+      "source_path": "/workspace/generated_images/exec-5f76d650-e566-4c4c-840b-a88460ee9c67.png",
+      "source_sha256": "22acd3016cadddbf8a3ecac5734f0dcb93c3c5a1bb492acfa1dda9245a00a356"
     },
     {
       "key": "flint-2",
@@ -385,18 +385,18 @@
       "height": 640,
       "baseline": 620,
       "source_crop": [
-        1430,
-        21,
-        1832,
-        789
+        860,
+        0,
+        1774,
+        887
       ],
-      "foot_center": 1647.5,
-      "bytes": 69754,
+      "foot_center": 1271,
+      "bytes": 104628,
       "max_bytes": 220000,
-      "sha256": "fd4ccc5fa44bb1342f965778b0482f97409ad1b95dbbc6b836c67e31856d4cc2",
-      "source": "Original OpenAI image_gen transparent three-pose sheet",
-      "source_path": "/workspace/generated_images/exec-bf81660c-8566-41ab-8304-d939827bc47a.png",
-      "source_sha256": "98192231b212a9e79bf7b2f6cda604a6abb202fdba0fa921cfad603eacf34e74"
+      "sha256": "31056b185a5c12f4267510a9478b984726ffb0ab50cca55c228b2c4ab760ea10",
+      "source": "Original OpenAI image_gen transparent prism bat artwork",
+      "source_path": "/workspace/generated_images/exec-8befcded-2cf4-4950-93a5-11937e3d021c.png",
+      "source_sha256": "82420be38aa969b5a641fa409a85f130a7450bd4f910e5e8052b00cffb1ecc59"
     },
     {
       "key": "tock-0",

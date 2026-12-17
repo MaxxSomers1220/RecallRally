@@ -57,7 +57,7 @@
     },
     {
       "file": "midnight-stacks.webp",
-      "role": "Midnight Stacks live backdrop; decorative, no baked-in text, characters or controls",
+      "role": "Previous library scene, reference for the new gallery",
       "width": 1600,
       "height": 766,
       "transparent": false,
@@ -65,6 +65,28 @@
       "sha256": "b26f1d1aa4aaf8ce1ff655143dc9152b395fc7f6bec73fc647aa0d7949d19772",
       "source": "source/midnight-stacks-master.webp",
       "source_sha256": "e07808e5226cc4bf7c688311a32fdf0d3b784eebe449c76be72a2f153cf3a57a"
+    },
+    {
+      "file": "moon-gallery.webp",
+      "role": "Live library background with circular moon window, spiral stairs and a clear floor",
+      "width": 1774,
+      "height": 887,
+      "transparent": false,
+      "max_bytes": 500000,
+      "sha256": "daabaf3a27041254e8eed79f37bc61ff6633c5031dd834f29ff530c1118a4ae6",
+      "source": "Original OpenAI image_gen artwork for Recall Rally. Painted using midnight-stacks.webp as a reference.",
+      "source_sha256": "f6593fe8eb6e7fc5e889827ceb4b94b69774c8c2614282fd77d323df14c5ee0b"
+    },
+    {
+      "file": "librarian-portraits.webp",
+      "role": "Two dialogue portraits, welcoming and stern",
+      "width": 1056,
+      "height": 528,
+      "transparent": true,
+      "max_bytes": 200000,
+      "sha256": "e2a13054391dbf3de8b4a4499f92e8c19921c4cfb1f1e682a5371351e80d711b",
+      "source": "Original OpenAI image_gen artwork for Recall Rally. Two poses on one transparent sheet.",
+      "source_sha256": "adb3bdf20ecf0db8d424b3e1e7c51fd5f6b415e0dff99263b948d0005953bf2a"
     }
   ],
   "provenance": {
@@ -74,5 +96,5 @@
     "vector_equipment": "Original project-authored SVG guardian, book page poses and foreground in scripts/draw-librarian-illustrations.py; no external fonts or borrowed assets.",
     "hero": "Existing saved hero geometry/colors/appearance from renderGameHero; opt-in semantic layer groups plus a local DOM rig. Normal shared-renderer output unchanged."
   },
-  "runtime": "Artwork embedded by scripts/sync-librarian-art.cjs into local CSS/JS; standalone embeds both. No remote image requests. Physics/timing/grading and hitboxes unchanged. DOM limb/mood changes are presentation only; book pages use the existing canvas animation loop. Reduced motion stops optional animation."
+  "runtime": "scripts/sync-librarian-art.cjs embeds the room and portrait sheet in CSS, with the animated guardian SVG and book frames in JS. Offline and hosted builds share these assets."
 }

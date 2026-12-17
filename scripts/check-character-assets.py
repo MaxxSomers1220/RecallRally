@@ -9,7 +9,7 @@ for r in m['assets']:
   im.load();assert im.size==(r['width'],r['height'])
   if 'guardian' in r:
    assert im.mode=='RGBA';a=im.getchannel('A');b=a.point(lambda v:255 if v>25 else 0).getbbox();assert b and abs(b[3]-r['baseline'])<=3;assert all(a.getpixel(p)==0 for p in [(0,0),(im.width-1,0),(0,639),(im.width-1,639)]);assert a.getextrema()==(0,255)
-   cx=585 if r['guardian']==9 else 588;left=cx-208*r['width']/1280+b[0]*208/640;right=cx-208*r['width']/1280+b[2]*208/640;assert 390<left<right<720,(f,'stage clipping',left,right)
+   cx=570 if r["guardian"]==5 else 585 if r['guardian']==9 else 588;left=cx-208*r['width']/1280+b[0]*208/640;right=cx-208*r['width']/1280+b[2]*208/640;assert 390<left<right<720,(f,'stage clipping',left,right)
    groups.setdefault(r['guardian'],[]).append(r)
 assert len(groups)==10
 for rows in groups.values():

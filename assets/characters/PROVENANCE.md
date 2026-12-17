@@ -13,7 +13,7 @@ OpenAI `image_gen` produced ten original transparent three-pose sheets. Each bri
 | `compass` | River otter navigator, navy captain’s coat and tricorn, brass compass, rolled chart, leather boots |
 | `quill` | Lavender story dragon, cream belly, gold horns, plum wings, indigo scholar’s vest and open book |
 | `maestro` | Moon moth conductor, elaborate mauve/ivory wings, fluffy collar, violet tailcoat, antennae and baton |
-| `flint` | Friendly living amethyst golem, refracting mineral facets, brass fastenings and a triangular prism |
+| `flint` | Violet bat with tall ears, translucent faceted wings, gold diadem and a triangular prism |
 | `tock` | Sage turtle engineer, fitted clockwork shell, brass goggles, russet leather apron, gear and tools |
 | `lyra` | Sea-green fictional sea dragon archivist, coral fins, spectacles, teal cape, pearl brooch and protected book |
 | `zephyr` | Four-legged ivory/sage stag, botanical gold antlers, feathered wings, chest harness and Skyblossom pendant |
@@ -31,8 +31,12 @@ Two original grayscale `image_gen` material swatches provide linen grain and pai
 
 The hero remains assembled from the player’s choices across the creator, map, duels, Science Lab, Librarian and Rigby reunion. The existing Librarian movement rig remains in control of its run/jump/duck states.
 
+## Flint the Prism Keeper
+
+The original golem artwork has been replaced with a bat. OpenAI image generation produced a transparent casting portrait, then a matching pair of listening and delighted poses. The exports use a 640 × 640 transparent frame and the shared 620-pixel baseline. Source crops, hashes and output sizes are recorded in the character manifest. The live duel uses the casting painting, with separate wing pivots, ear joints, eyelids, casting arm and wrist. The figure stands slightly farther inside the arena so both wings fit. Spell release follows the extended paw.
+
 ## Animation and fantasy
 
-The guardians use authored painted poses with a brief CSS dissolve. Existing duel state selects the pose; no new game clock or scoring resource was introduced. The hero’s casting gesture moves the shoulder/arm layers, with secondary cloak movement. Reduced motion retains the selected pose and clear game feedback.
+The illustrated guardians use joint motion tied to duel state. The animation has no separate scoring resource. The hero’s casting gesture moves the shoulder/arm layers, with secondary cloak movement. Reduced motion retains the selected pose and clear game feedback.
 
 The creatures, magical casts and materials are fantasy illustrations. Existing real academic questions, explanations and source references are unchanged.

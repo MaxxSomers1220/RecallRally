@@ -25,7 +25,7 @@
     "dogRigby": "878933dc4804607ece0a0b55b7193b3f9d8d32d9f027ab919776b7c7d85b4c41"
   },
   "save_source_sha256": "5b7330130ad4ba0b17ac4097bb133502478e6875f66cdef1cf25c5e57188d122",
-  "hero_fixture_sha256": "861fd4d783e5d6e32083447dc6bdc26e7c430fa4f8a7d748708c9cff6f47d3f8",
+  "hero_fixture_sha256": "5a65efefc6821476fcfa9174121f8f2ad366cc2b52c71a3387e03e08c9ef03f8",
   "reviewed_changes": {
     "guardian-miss-attacks": [
       "selectDuelSpell: explain attack on every miss or timeout",

@@ -1,6 +1,8 @@
+// Leave room for Flint's extended wings and keep the spell origin attached to the paw.
+function guardianCenterX(land){return land===5?570:land===9?585:588}
 function guardianReleaseFocus(land){
  const r=GUARDIAN_RIGS[land],m=CHARACTER_META[land];if(!r||!m)return{x:520,y:89};
- return{x:(land===9?585:588)+(r.focus[0]-m.width/2)*.325,y:73-98+r.focus[1]*.325};
+ return{x:guardianCenterX(land)+(r.focus[0]-m.width/2)*.325,y:73-98+r.focus[1]*.325};
 }
 function guardianRigMarkup(d,l,glyph){
  const r=GUARDIAN_RIGS[d.land];if(!r)return '';const m=CHARACTER_META[d.land],id='gm-'+d.land,defs=[],parts=[];
@@ -31,6 +33,6 @@ function guardianRigMarkup(d,l,glyph){
  r.eyes.forEach(([x,y,rx,ry,dy,dx],i)=>{const lid=id+'-eye'+i;defs.push('<clipPath id="'+lid+'"><ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'"/></clipPath><clipPath id="'+lid+'-open"><ellipse data-g-eye="'+i+'" data-radius="'+ry+'" cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'"/></clipPath>');
  head+='<g clip-path="url(#'+lid+')"><use href="#'+id+'-paint" transform="translate('+(dx||0)+' '+dy+')"/></g><g clip-path="url(#'+lid+'-open)"><g data-g-gaze="'+i+'">'+image+'</g></g><path data-g-lid="'+i+'" d="M'+(x-rx)+' '+y+'Q'+x+' '+(y+ry*.3)+' '+(x+rx)+' '+y+'" fill="none" stroke="#483b34" stroke-width="1.5" opacity="0"/>';});
  parts.push('<g data-g-joint="head" data-pivot="'+r.head.pivot+'">'+head+'</g>');
- const f=guardianReleaseFocus(d.land),cx=d.land===9?585:588,width=m.width*.325;
+ const f=guardianReleaseFocus(d.land),cx=guardianCenterX(d.land),width=m.width*.325;
  return '<g class="spell-fighter guardian-fighter"><g class="illustrated-guardian painted-guardian guardian-rig" data-guardian="'+d.land+'" data-mood="'+(d.phase==='result'?(d.correct?'impressed':'casting'):d.phase==='won'?'delighted':d.phase==='lost'?'kind':'curious')+'" data-character-pose="0" data-motion-state="listening" transform="translate('+cx+' 73)"><svg class="guardian-rig-art" x="'+(-width/2)+'" y="-98" width="'+width+'" height="208" viewBox="0 0 '+m.width+' 640"><defs>'+defs.join('')+'</defs>'+tailArt+'<g data-g-breath>'+parts.join('')+'</g><g data-g-fixed-feet clip-path="url(#'+id+'-lower)"><g mask="url(#'+id+'-body)">'+image+'</g></g></svg></g><g class="guardian-motion-focus" transform="translate('+f.x+' '+f.y+')" fill="'+l.magicColor+'"><circle r="9" fill="'+l.magicColor+'"/><g class="guardian-charge">'+glyph+'</g></g></g>';
 }

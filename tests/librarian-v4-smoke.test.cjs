@@ -8,13 +8,13 @@ assert(js.includes('const LETTERS=[\'A\',\'B\',\'C\',\'D\']'),'four letter choic
 assert(js.includes('function choose(')&&js.includes('answerLocked'),'locked multiple choice');
 assert(js.includes('function questionBank(')&&js.includes('SAMPLES'),'real question bank');
 assert(js.includes('RallyLearning.record')&&js.includes('RallyLearning.present'),'journal bridge');
-assert(js.includes('jumpBuffer=.10'),'100ms jump buffer');
-assert(js.includes('hero.x+dx*('),'direct frame-rate-independent movement');
+assert(js.includes('jumpBuffer=.16'),'Moonwalk 160ms jump buffer');
+assert(js.includes('hero.x+dx+')&&js.includes('hero.vy=592')&&js.includes('hero.vy-=890*dt'),'direct frame-rate-independent movement');
 assert(js.includes('function collide(')&&js.includes('if(b.hit'),'single-hit collision');
 assert(js.includes('function defeated(')&&js.includes("pose('defeated')"),'stable defeat state');
 assert(js.includes('function reveal(')&&css.includes('lib-learn-answer'),'learn panel');
 assert(css.includes('prefers-reduced-motion:reduce'),'reduced motion');
-assert(css.includes('data:image/svg+xml;base64,'),'embedded offline background');
+assert(css.includes('data:image/webp;base64,'),'embedded offline background');
 assert(js.includes('data:image/svg+xml;base64,'),'embedded offline sprites');
 let buttonCount=0;
 const node={setAttribute(){},addEventListener(){},textContent:''};

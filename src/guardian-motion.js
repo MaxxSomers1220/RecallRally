@@ -45,7 +45,7 @@ const GuardianMotion=(()=>{
   for(const e of c.lids)e.setAttribute('opacity',c.reduced?'0':String(Math.max(0,(blink-.8)*5)));
   for(const e of c.gaze)e.setAttribute('transform','translate('+(c.reduced?0:Math.sin(c.clock*.43)*.9).toFixed(3)+' 0)');
   const arm=r.arms[0],point=arm?around(around(arm.child?.hand?around(r.focus,arm.child.hand.pivot,go['arm0-tip-wrist']||0):r.focus,arm.child?.pivot||arm.pivot,go['arm0-tip']||0),arm.pivot,go.arm0||0):r.focus;
-  const px=CHARACTER_META[d.land].width/2+(point[0]-CHARACTER_META[d.land].width/2)*(1+rib*.3),py=pivot+(point[1]-pivot)*(1+rib);const f={x:(d.land===9?585:588)+(px-CHARACTER_META[d.land].width/2)*.325,y:-25+py*.325};if(c.focus)c.focus.setAttribute('transform','translate('+f.x.toFixed(3)+' '+f.y.toFixed(3)+')');
+  const px=CHARACTER_META[d.land].width/2+(point[0]-CHARACTER_META[d.land].width/2)*(1+rib*.3),py=pivot+(point[1]-pivot)*(1+rib);const f={x:guardianCenterX(d.land)+(px-CHARACTER_META[d.land].width/2)*.325,y:-25+py*.325};if(c.focus)c.focus.setAttribute('transform','translate('+f.x.toFixed(3)+' '+f.y.toFixed(3)+')');
  }
  function blend(a,b,t){const v={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))v[k]=mix(a[k]||0,b[k]||0,t);return v;}
  function detach(){if(raf)cancelAnimationFrame(raf);raf=0;if(media)media.removeEventListener?.('change',mediaChange);document.removeEventListener('visibilitychange',visibility);media=null;current=null;}
