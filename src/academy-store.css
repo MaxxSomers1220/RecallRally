@@ -284,3 +284,39 @@ dialog.rr-shop[open]{
 .rr-shop .rr-door{position:absolute;top:39%;left:16%;transform:translate(-50%,-50%);z-index:110;border-radius:50%;padding:0;background:#1c335ccc;color:#fff4cd;border:2px solid var(--gold);font:bold 25px Georgia}
 @media(max-width:710px),(max-height:590px){.rr-shop header h2 small{display:none}}
 @media(prefers-reduced-motion:reduce){.rr-shop *{transition:none!important;animation:none!important}}
+
+/* End-of-round shortcuts belong on results, away from live questions. */
+#summary-view .summary-hero{
+ position:relative;isolation:isolate;overflow:hidden;padding:clamp(22px,4vw,52px) 6% clamp(22px,4vw,52px) 23%;
+ background:linear-gradient(90deg,#11283f44,#142640ef 48%,#162b44cf),var(--room-art) center 42%/cover;
+ border:2px solid #eac585;border-radius:22px;box-shadow:inset 0 0 0 3px #182342,0 5px 15px #15244526
+}
+#summary-view .summary-hero h1{font:bold clamp(25px,4.3vw,50px)/1.06 Georgia;color:#fff2c7;text-shadow:0 2px 5px #151128;letter-spacing:-.02em}
+#summary-view .summary-hero p{font-weight:600;color:#fff9ec;margin:0;text-shadow:0 1px 3px #0b102e}
+#summary-view .summary-icon{display:contents}
+#summary-view .summary-icon .rr-hero{height:96%;width:auto;left:5%;bottom:0;filter:drop-shadow(0 3px 8px #241733)}
+#summary-view .summary-icon .rr-hero>svg{height:100%;width:auto}
+#summary-view .rr-earnings{margin-block:14px}
+#summary-view .summary-stats{margin-block:14px}
+#summary-view .stat{padding:14px 6px;background:#fffefa}
+#summary-view .stat span,#summary-view .breakdown span{font-size:13px}
+#summary-view .summary-actions{margin:16px 0 24px}
+#summary-view .summary-actions button{min-height:46px;font-size:16px}
+#summary-view .summary-actions .primary{background:linear-gradient(#23655c,#103e40);color:white;border:1px solid #1b544f}
+#summary-view .review-item summary{min-height:44px;align-content:center}
+@media(max-width:700px){
+ #summary-view .summary-hero{padding:22px 14px 22px 30%}
+ #summary-view .summary-icon .rr-hero{height:auto;width:28%;bottom:12%;left:0}
+ #summary-view .summary-icon .rr-hero>svg{width:100%;height:auto}
+ #summary-view .summary-hero p{font-size:13px}
+ #summary-view .rr-earnings{padding:10px;gap:6px;text-align:center}
+ #summary-view .rr-earnings>div{font-size:14px;flex:1 1 75%}
+ #summary-view .stat span{font-size:12px}
+ #summary-view .summary-actions button{flex:auto;font-size:14px}
+}
+.rr-offer{display:flex;gap:8px;align-items:center;justify-content:center}
+.rr-shop .rr-offer button.rr-action{min-width:0}
+.rr-shop .rr-offer [aria-pressed=true]{background:#933f65;color:white}
+.rr-shop [data-wish].rr-heart{color:#855007}
+.rr-shop [data-wish].rr-heart[aria-pressed=true]{background:#ffcf6f;color:#5e300f}
+.rr-shop [data-tab=Wished]{color:#ffd379}

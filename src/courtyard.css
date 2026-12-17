@@ -387,3 +387,22 @@ body[data-academy-view=classic] #home-view .home-choice {
 .court-crossing-layer .court-actor svg {
   filter:drop-shadow(0 1px 2px #ffeab7) drop-shadow(0 3px 5px #33153d77);
 }
+
+/* Quick travel keeps personal spaces together, above the learning rooms. */
+.court-travel-panel h3{color:#ffe5b5;margin:16px 0 10px;font:700 20px Georgia}
+.court-places{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.court-places button{
+ display:flex;align-items:center;justify-content:center;flex-direction:column;padding:6px 3px;gap:4px;
+ font:700 clamp(13px,1.9vmin,17px) Georgia;color:#ffe9b5;border-radius:13px;
+ background:radial-gradient(at top,#56466b,#192640);border:1px solid #d8ad6e
+}
+.court-places :is(.rr-building,img,svg){width:clamp(44px,7vh,72px);height:clamp(44px,7vh,72px);object-fit:contain}
+.court-places svg{padding:6px;color:#ffb6cd}
+.court-travel-panel .court-list img{height:clamp(50px,10vh,110px)}
+.court-travel-panel button:is(:hover,:focus-visible){outline:2px solid #84f5ee;outline-offset:1px}
+@media(max-width:620px),(max-height:540px){
+ .court-travel-panel{padding:12px}
+ .court-places{grid-template-columns:1fr 1fr}
+ .court-places button{flex-direction:row;justify-content:start;padding:3px}
+ .court-travel-panel .court-panel-head{position:sticky;top:-12px;padding:5px;background:#21314b;z-index:1}
+}

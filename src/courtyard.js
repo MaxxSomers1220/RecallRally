@@ -75,7 +75,7 @@ function mountAcademyCourt(home) {
           <i class="court-compass" aria-hidden="true"></i><span>Quick travel</span>
         </button>
         <button type="button" class="court-shop" aria-haspopup="dialog">
-          ${AcademyStore.building(false)}<span>Store</span>
+          ${AcademyStore.building(false)}<span>Market</span>
         </button>
         <button type="button" class="court-rocket" aria-label="Launch Suncrest to Neon Moon" aria-haspopup="dialog">
           <i aria-hidden="true"><img alt="" src="${ACADEMY_PAINT.suncrest}"></i><span>Neon Moon</span>
@@ -170,8 +170,25 @@ function mountAcademyCourt(home) {
     };
     list.append(button);
   }
-  travel.append(list);
-  find('.court-travel').onclick = () => travel.showModal();
+  const places=document.createElement('div');
+  places.className='court-places';
+  const shortcuts=[
+    ['Starlight Market',AcademyStore.building(false),()=>find('.court-shop').click()],
+    ['Dream Book',icon('book'),()=>AcademyStore.open(false,find('.court-travel'),null,null,'dream')],
+    ['My House',AcademyStore.building(true),()=>find('.court-house').click()],
+    ['Neon Moon','<img alt="" src="'+ACADEMY_PAINT.suncrest+'">',()=>launch(moonTrip)]
+  ];
+  for(const [name,art,go] of shortcuts){
+    const button=document.createElement('button');
+    button.type='button';
+    button.innerHTML=art+'<span>'+name+'</span>';
+    button.onclick=()=>{travel.close();stop();go();};
+    places.append(button);
+  }
+  const games=document.createElement('h3');
+  games.textContent='Games & workshops';
+  travel.append(places,games,list);
+  find('.court-travel').onclick = () => {stop();travel.showModal();travel.scrollTop=0;};
 
   // Share the real controls and save handlers while the settings drawer is open.
   const settings = panel('Settings','court-settings');
