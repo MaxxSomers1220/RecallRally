@@ -67,7 +67,17 @@ const viewports=[['desktop',1366,768],['tablet-landscape',1024,768],['tablet-por
    await next();await pick(true);assert.deepEqual((await state()).scores,[4,1]);assert.equal(await page.locator('.restored').count(),4);
    if(name==='desktop'||world===9){await page.waitForTimeout(name==='desktop'?1400:50);await snap('world-'+world+'-restored');}
    await next();assert.equal((await state()).progress,world+1);assert.deepEqual((await state()).keys,Array.from({length:world+1},(_,i)=>i));
-   const rescue=page.locator('.rigby-cutaway .illustrated-rescue');assert.equal(await rescue.getAttribute('data-rescue-stage'),String(world+1));assert.equal(await rescue.locator('.rescue-sigil.rune-earned').count(),world+1);assert.equal(await rescue.locator('.rescue-custom-hero').count(),world===9?1:0,'Reunion only at ten seals');assert.equal(await rescue.locator('.rescue-ward').getAttribute('opacity'),world===9?'0':String(.9-(world+1)*.075));
+   const rescue=page.locator('.rigby-cutaway .illustrated-rescue');
+   assert.equal(await rescue.getAttribute('data-rescue-stage'),String(world+1));
+   assert.equal(await rescue.locator('.rescue-sigil.rune-earned').count(),world+1);
+   assert.equal(await rescue.locator('.rescue-custom-hero').count(),world===9?1:0,'Reunion only at ten seals');
+   if(world!==9)assert.equal(await rescue.locator('.rescue-ward').getAttribute('opacity'),String(.9-(world+1)*.075));
+   else{
+    assert(await page.locator('#rigby-cinema[open]').isVisible());
+    assert.equal(await rescue.locator('.rf-performer').getAttribute('data-hero-hair'),original.look.hairStyle);
+    assert.equal(await rescue.locator('.rf-performer').getAttribute('data-hero-outfit'),original.look.outfit);
+    assert.equal(await rescue.locator('[data-leg]').count(),4);
+   }
    if(name==='desktop'&&world===9)await page.waitForTimeout(1600);if(name==='desktop'||world===9)await snap('rescue-'+(world+1),'.rigby-cutaway');
    if(await page.locator('#rigby-skip').count())await page.locator('#rigby-skip').click();else assert.equal((await state()).phase,'won');await page.locator('#quest-return').click();
    if(world===4&&(name==='desktop'||name==='phone'))await snap('map-beyond-mist','#quest-world');
@@ -88,11 +98,21 @@ const viewports=[['desktop',1366,768],['tablet-landscape',1024,768],['tablet-por
     ['none','none','none','none'],'The Keeper’s cloak and all three keys honor reduced motion');
   for(let i=0;i<4;i++){await pick(true);await next();}
   assert.equal((await state()).phase,'rescue');
-  await page.locator('#quest-return').waitFor();
+  const dog=page.locator('#rf-dog');
+  const still=await dog.getAttribute('transform');
+  await page.waitForTimeout(160);
+  assert.equal(await dog.getAttribute('transform'),still,'Reduced motion holds the gate illustration');
+  await page.locator('#quest-return').waitFor({timeout:18000});
   assert.match(await page.locator('#quest-result-title').innerText(),/rescued Rigby/i);
   await page.locator('.duel-outcome .academy-seal-medallion').waitFor();
   assert.match(await page.locator('.duel-outcome').innerText(),/All ten seals shine/);
   assert.equal((await state()).phase,'won');assert.deepEqual((await state()).keys,complete.keys);await snap('offline-reduced-victory');
+  const balance=()=>page.evaluate(()=>RallyWallet.current.coins),earned=await balance();
+  await page.locator('#rigby-replay').click();
+  assert(await page.locator('#rigby-cinema[open]').isVisible());
+  await page.keyboard.press('Escape');
+  assert.equal(await balance(),earned);
+  assert.deepEqual((await state()).keys,complete.keys);
   assert.deepEqual((await state()).look,original.look);await context.close();
   console.log('PASS '+name+': full ten-world journey, customized hero, journal, defeat, close/reopen, durable save, offline rematch, reduced motion');
  }

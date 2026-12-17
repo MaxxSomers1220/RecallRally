@@ -5,7 +5,7 @@
     "selectDuelSpell": "25422d9cf55ac0e263167bb478afd4c6f3a55a3e5ae55994ace844442a2b7f99",
     "chooseQuest": "874ad2d3f5fdaafa5ad7c92e3958d41baa2f90ff3de246c9fc53cf782ca528ef",
     "settleDuel": "3a2a127a4368494e11a264302465e7d92f050c4a06a9de2d8e6bc367cb5e95d2",
-    "advanceDuel": "63d35fe66f4bbc0d8ed7f7eaaadfdda342425a63453676d9f09661d7d2399336",
+    "advanceDuel": "807683e9bdaf054851c25ac00167ecfef063ad592361af1a4e7db3231e26e85c",
     "castStarfall": "37cf152d5859164af60b4aa6386b9ed18dcf1fb8d2f0bec809ed37883554b008",
     "openQuestQuestion": "fc47f3563473c5a9876318b87d8d964469bf8d070f2adbe1af82aa0909453008",
     "pauseQuest": "0cfcce26e6ac8ebbabf5060d6155ffcab0a8c3bb1c5d7e013e0f39c91e813e31",
@@ -28,7 +28,8 @@
   "hero_fixture_sha256": "861fd4d783e5d6e32083447dc6bdc26e7c430fa4f8a7d748708c9cff6f47d3f8",
   "reviewed_changes": {
     "rigby-reunion": [
-      "advanceDuel: keep one round credit per duel and replay the reunion after each final win without adding seals"
+      "advanceDuel: keep one round credit per duel and replay the reunion after each final win without adding seals",
+      "advanceDuel: let the final film finish on its own playback clock instead of the short seal timer"
     ],
     "guardian-miss-attacks": [
       "selectDuelSpell: explain attack on every miss or timeout",

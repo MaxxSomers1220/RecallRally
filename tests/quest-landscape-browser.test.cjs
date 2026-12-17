@@ -67,7 +67,33 @@ async function check(touch) {
         assert.equal(await scene.getAttribute('data-rescue-stage'), String(world+1));
         assert.equal(await scene.locator('.rescue-custom-hero').count(), world === 9 ? 1 : 0,
           'Reunion only after the final seal');
-        await press('#rigby-skip');
+        if(world===9){
+          const film=page.locator('#rigby-cinema[open]'),slider=film.locator('input');
+          assert(await film.isVisible());
+          await press('[data-rf-pause]');
+          assert.equal(await film.getAttribute('data-shot'),'gate');
+          assert(await film.locator('#rf-keeper').isVisible());
+          assert.equal(await page.evaluate(()=>adventureMusicState()),'finale');
+          await slider.fill('3.5');
+          assert.match(await film.locator('#rf-bars').getAttribute('transform'),/-430/);
+          await slider.fill('5');
+          assert.equal(await film.getAttribute('data-shot'),'run');
+          const paw=film.locator('[data-leg="3"] g');
+          const pose=await paw.getAttribute('transform');
+          await page.waitForTimeout(150);
+          assert.equal(await slider.inputValue(),'5');
+          await slider.fill('5.15');
+          assert.notEqual(await paw.getAttribute('transform'),pose);
+          await slider.fill('8');
+          assert.equal(await film.getAttribute('data-shot'),'home');
+          assert(await film.locator('.rescue-custom-hero').isVisible());
+          assert.match(await film.locator('.rf-caption').innerText(),/River Scout/);
+          if(rematch){
+            await slider.fill('12.3');
+            await press('[data-rf-pause]');
+            await film.waitFor({state:'detached'});
+          }else await press('#rigby-skip');
+        }else await press('#rigby-skip');
       }
       await page.locator('#quest-return').waitFor();
       assert.equal(await page.evaluate(() => duel.phase), 'won');

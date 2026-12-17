@@ -207,10 +207,16 @@ Rigby’s portrait for a glimpse of the rescue or tap the distant castle in
 the moonstone to bring it into view. The journal holds the route list,
 rematches, practice record, question bank, pace, audio and instructions.
 
-After earning all ten seals, choose **Rematch** and beat the last guardian
-again to replay the rescue scene, finale music and reunion with Rigby.
-Each win earns the usual answer coins and a single duel bonus. Your seals,
-souvenirs and adventure stay intact.
+Each victory over the Moonstone Keeper plays a short film. Watch the last
+key open the gate, Rigby race across the terrace and your own hero greet
+him. Pause or drag the timeline to revisit a moment. Choose **Skip film**
+or press Escape to go straight to victory. Reduced motion shows three
+still illustrations.
+
+Choose **Watch Rigby’s escape again** on the victory screen to replay the
+film as often as you like. Replays leave coins and progress unchanged.
+A full **Rematch** earns the usual answer coins and a single duel bonus.
+Your ten seals, souvenirs and adventure stay intact.
 
 Drag or use the arrow keys to pan. Use Q and E to rotate, pinch or scroll
 to zoom, or use the on-screen controls. The compass or Home key restores

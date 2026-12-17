@@ -34,7 +34,7 @@ function unlockGameAudio(){audioUnlocked=true;initAudio(true);syncAdventureMusic
 function saveMusicPreferences(){try{localStorage.setItem(MUSIC_KEY,JSON.stringify(musicPrefs))}catch(e){}}
 function setMusicPreference(key,value){if(key==='on')musicPrefs.on=Boolean(value);else if(['volume','effects'].includes(key)){const n=Number(value);if(!Number.isFinite(n))return;musicPrefs[key]=Math.max(0,Math.min(100,n))}else return;saveMusicPreferences();initAudio();applyAudioLevels();syncAdventureMusic();updateMusicControls()}
 function musicScene(){
- if(document.querySelector('dialog[open]:not(#science-lab)'))return{kind:null,paused:true};
+ if(document.querySelector('dialog[open]:not(#science-lab):not(#rigby-cinema)'))return{kind:null,paused:true};
  const lab=typeof ScienceLab!=='undefined'&&ScienceLab.musicState?.();if(lab)return STORYBOOK_AUDIO['lab-hub']?.uploaded?{...lab,kind:'lab-hub'}:lab;
  const library=window.LibrarianAudio?.musicState?.();if(library)return STORYBOOK_AUDIO.library?.uploaded?{...library,kind:'library'}:library;
  const home=$('home-view');
@@ -42,7 +42,7 @@ function musicScene(){
  if(mode!=='adventure')return{kind:'practice',paused:!!game?.paused};
  if(home?.hidden)return{kind:null,paused:false};
  if(!duel)return{kind:'map',paused:false};
- if(duel.phase==='rescue'||duel.phase==='won'&&(duel.newSeal||duel.rescueStage===LANDS.length))return{kind:duel.rescueStage===LANDS.length?'finale':'rescue',paused:!!duel.paused};
+ if(duel.phase==='rescue'||duel.phase==='won'&&(duel.newSeal||duel.rescueStage===LANDS.length))return{kind:duel.rescueStage===LANDS.length?'finale':'rescue',paused:!!duel.paused||!!document.querySelector('#rigby-cinema[data-paused]')};
  if(['won','lost'].includes(duel.phase))return{kind:'map',paused:!!duel.paused};
  const world='world-'+Math.max(0,Math.min(LANDS.length-1,duel.land));
  return{kind:STORYBOOK_AUDIO[world]?.uploaded?world:duel.guardianPhase===2?'duel-high':world,paused:!!duel.paused};
