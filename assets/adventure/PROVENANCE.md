@@ -25,3 +25,13 @@ The ten transparent guardian SVGs are original vector drawings authored in `scri
 Rigby’s familiar black-and-tan Airedale image is the existing `RIGBY_ART.friendly` from `main` at `1e543ea`. It was retained, with SVG clip masks isolating its existing head and tail for movement. The hero remains the existing saved, customizable renderer. Neither character was replaced with a generic painted figure.
 
 The painted scenery, glowing seals, underwater archive and other magical mechanisms are fictional story elements. All existing subject questions, explanations and source references remain the real practice interface.
+
+## Rigby’s escape
+
+The final rescue film uses the Moonstone Gate, Moonstone Citadel and Keeper
+paintings listed in the manifest. The Airedale’s running profile, gate,
+key and effects are original SVG artwork drawn in `src/rigby-film.js`.
+The dog has independently animated legs, paws, head, ears, tongue and tail.
+The hero is rendered from the current player’s saved appearance, with the
+head, gaze, arms and cape animated by the film’s clock. The film uses the
+existing finale score and synthesized effects. All scenes run locally.

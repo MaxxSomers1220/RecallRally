@@ -23,7 +23,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     <section class="lunar-court" tabindex="-1" aria-label="Lunar courtyard. Tap a building to visit, walk with arrow keys or WASD, or restore a station marked with a star." hidden></section>
     <section class="luna-briefing" aria-label="Flight briefing" hidden>
       <strong>PIP · FLIGHT CREW</strong><em>◉ +${SATELLITE_REWARD} PER SATELLITE</em>
-      <p>Pilot, we need parts for Moon Base! Follow a spacecraft in the Kestrel. Tap the retired satellites at the end of each flight.</p>
+      <p>Pilot, Moon Base needs parts from retired satellites! Follow a craft and collect one at the end. Fly from launch again for another 3 coins!</p>
       <div><button type="button" data-leave-hangar>Back outside</button>
       <button type="button" data-board>Board Kestrel ›</button></div>
     </section>
@@ -498,7 +498,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
     door.classList.toggle('ready',ready);
     if(ready&&(target===approachX(location)||target===null)){
       message.textContent=door===flightDoor?'Flight Base. Enter to fly or walk right to the Gravity Assist Workshop.':
-        'Gravity Assist Workshop. Explore the Solar Atlas with Professor Fizzwick.';
+        'Gravity Assist Workshop. Learn to fly the Kestrel with Professor Fizzwick.';
       if(document.activeElement===guide)door.focus({preventScroll:true});
     }
   }
@@ -881,7 +881,7 @@ function visitNeonMoon(berth, reduced, resetCourt) {
       if(dialog.open)frame=requestAnimationFrame(tick);
     },{once:true});
     if(gravity){
-      atlas.querySelector('.solar-map').focus({preventScroll:true});
+      atlas.querySelector('[data-gp=next]').focus({preventScroll:true});
     }else{
       atlas.querySelector('[data-atlas-switch=space]').click();
       atlas.querySelector('[data-suncrest]').click();

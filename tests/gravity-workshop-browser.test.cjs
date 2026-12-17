@@ -23,7 +23,7 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     const workshop = page.locator('.atlas.gravity');
     const map = workshop.locator('.solar-map');
     const door = page.getByRole('button',{name:'Enter Gravity Assist Workshop'});
-    const timeline = workshop.locator('input[type=range]');
+    const timeline = workshop.locator('.gravity-player input');
     const chapter = workshop.locator('[data-gravity-chapter]');
     const stamp = workshop.locator('.gravity-stamp');
     const play = workshop.locator('[data-run]');
@@ -44,6 +44,77 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     await door.waitFor();
     assert.equal(await workshop.count(),0,'Entry waits for the player');
     await door.tap();
+    const button = key=>workshop.locator('[data-gp="'+key+'"]');
+    const press = key=>button(key).tap();
+    const setDistance = n=>workshop.locator('#gp-dial').fill(String(n));
+    const flight = workshop.locator('.gp-flight');
+    const objective = workshop.locator('.gp-objective');
+    const pilotTitle = workshop.locator('.gp-dialog h3');
+    const money=async(coins,rounds=0)=>{
+      assert.deepEqual(await page.evaluate(()=>[RallyWallet.current.coins,RallyWallet.current.rounds]),[coins,rounds]);
+      assert.equal(await workshop.locator('[data-coin-total]').textContent(),String(coins));
+    };
+    await pilotTitle.waitFor();await money(0);
+    assert.match(await workshop.locator('.gp-dialog').innerText(),/Professor Fizzwick[\s\S]*new pilot/);
+    await press('next');
+    assert.match(await pilotTitle.innerText(),/speed up/);
+    await press('next');
+    assert.match(await pilotTitle.innerText(),/slow down/);
+    await press('prev');await press('next');await press('next');
+    await flight.waitFor();
+    await money(3);
+    await press('quiz');
+    for(const [width,height] of [[1180,820],[390,844],[844,390],[320,568],[568,320],[820,1180]]){
+      await page.setViewportSize({width,height});await frame();await visibleControls();
+    }
+    const choice=text=>workshop.locator('.gp-answers').getByRole('button',{name:text});
+    await choice('Air resistance').tap();await money(3);
+    assert(await button('next').isDisabled());
+    await choice('Gravity').tap();
+    await choice('Gravity').evaluate(b=>b.click());await money(4);
+    await press('game');await press('quiz');
+    assert(await choice('Gravity').isDisabled());
+    await press('next');await choice('Behind').tap();await money(5);
+    await press('next');await choice('We slow down').press('Enter');
+    assert.match(await workshop.locator('.gp-dialog').innerText(),/Quiz complete.*13 coins/);
+    await money(16,1);
+    await press('next');
+    await flight.waitFor();
+    for(const [width,height] of [[1180,820],[390,844],[844,390],[320,568],[568,320],[820,1180]]){
+      await page.setViewportSize({width,height});await frame();await visibleControls();
+      assert(await workshop.locator('.gp-view').evaluate(el=>el.clientHeight>=125),'Flight chart stays playable at '+width);
+    }
+    await press('launch');
+    assert.match(await objective.innerText(),/Missed[\s\S]*closer/);
+    await press('launch');
+    await frame();
+    const drag=await page.evaluate(()=>{
+      const view=document.querySelector('.gp-view').getBoundingClientRect();
+      const u=Math.min((view.width-40)/23.5,(view.height-Math.min(59,view.height*.18))/19.5);
+      const start=d=>pilotCourse(pilotWorlds[0],-1,d).at(0);
+      return {x:view.left+view.width/2+start(8).x*u,
+        y:view.top+view.height/2+u*(.27-start(8).y),target:view.left+view.width/2+start(4).x*u};
+    });
+    await page.mouse.move(drag.x,drag.y);await page.mouse.down();
+    await page.mouse.move(drag.target,drag.y,{steps:5});await page.mouse.up();
+    assert.equal(await workshop.locator('#gp-dial').inputValue(),'4');
+    await press('near');
+    assert.equal(await workshop.locator('#gp-dial').inputValue(),'3');
+    await press('launch');
+    assert.match(await objective.innerText(),/Gate cleared/);
+    await money(19,1);await press('again');await money(19,1);
+    assert.match(await workshop.locator('.gp-eyebrow').innerText(),/1 \/ 3/);
+    await press('launch');
+    assert.match(await objective.innerText(),/Saturn/);
+    await press('launch');
+    assert.match(await objective.innerText(),/Pass ahead/);
+    await press('ahead');await setDistance(2);await press('launch');
+    assert.match(await objective.innerText(),/Gate cleared[\s\S]*slower/);
+    await press('launch');await press('behind');await setDistance(3);await press('launch');
+    assert.match(await objective.innerText(),/All three gates cleared/);
+    await money(35,2);
+    await press('again');await money(35,2);
+    await press('intro');await press('tour');
     await map.waitFor();
     await frame();
     assert.equal(await play.innerText(),'Play');
@@ -79,6 +150,7 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
     await flyby.locator('[data-side="1"]').tap();
     await frame();
     assert.match(await flyby.getAttribute('aria-label'),/22.2 to 10.7 km/);
+    await money(38,2);
     assert.equal(await timeline.inputValue(),'500','Reduced motion previews closest approach');
     await play.tap();
     await frame();
@@ -95,6 +167,7 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
       await visibleControls();
       if(width!==1180)await workshop.locator('[data-lab]').tap();
     }
+    let balance=38;
     for(const [id,count,date,au] of [['4',10,'5 Nov 2018',119],['5',8,'25 Aug 2012',122],['8',7,'1 Jan 2025',61]]){
       await workshop.locator('[data-probe]').selectOption(id);
       assert.equal(await chapter.locator('option').count(),count);
@@ -104,20 +177,36 @@ const assets = require(path.join(dist, 'hosted-build.json')).files;
       assert.equal(await chapter.inputValue(),String(count-1));
       assert.equal((await workshop.locator('.gravity-script').innerText()).includes('heliopause'),id!=='8');
       assert.match(await workshop.locator('.gravity-key').innerText(),/illustrated/);
+      await money(balance,2);
+      // Each illustrated chapter is reachable by touch with animation off.
+      for(let i=0;i<count;i++){
+        await chapter.selectOption(String(i));await frame();
+      }
+      balance+=3;await money(balance,2);
+      await seek(0);await seek(1000);await money(balance,2);
     }
     await workshop.locator('[data-orbit=exit]').tap();
     await workshop.waitFor({state:'detached'});
     assert(await door.evaluate(e=>document.activeElement===e));
     await page.emulateMedia({reducedMotion:'no-preference'});
     await door.press('Enter');
+    await button('game').press('Enter');
+    await button('launch').press('Enter');
+    await workshop.locator('.gp-flight.in-flight').waitFor();
+    assert(await button('ahead').isDisabled());
+    await page.waitForFunction(()=>document.querySelector('.gp-objective h3').textContent.includes('Missed'));
+    await money(47,2); // Skipping the briefing and missing the gate pay nothing.
+    await press('tour');
     await page.waitForFunction(()=>document.querySelector('.gravity-player input')?.valueAsNumber>1);
     await page.keyboard.press('Escape');
     await workshop.waitFor({state:'detached'});
     await page.keyboard.down('ArrowLeft');
     await page.getByRole('button',{name:'Enter Flight Base'}).waitFor();
     await page.keyboard.up('ArrowLeft');
+    await page.reload();await page.waitForSelector('.court-rocket');
+    assert.equal(await page.evaluate(()=>RallyWallet.current.coins),47);
     assert.deepEqual(errors,[]);
-    console.log(engine+' workshop entry, Atlas playback, chapter controls, flyby lab, three departures and return passed');
+    console.log(engine+' briefing, three Kestrel flights, Atlas playback, chapter controls, flyby lab, three departures and return passed');
   } finally {
     await browser.close();
   }

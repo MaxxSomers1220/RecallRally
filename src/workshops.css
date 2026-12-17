@@ -352,6 +352,8 @@ dialog.sun-deck[open]{position:fixed;inset:0;width:100%;height:100dvh;max-width:
 .sun-deck nav button{flex:1;min-width:0;display:grid;justify-items:center;gap:4px;position:relative;padding:8px 0;border:none;background:none;box-shadow:none;color:#bdd2ea;font:600 13px system-ui}
 .sun-deck nav canvas{display:block;width:34px;height:34px;border-radius:50%;background:#0a142b;box-shadow:0 0 0 1px #4b6288}
 .sun-deck nav [aria-current]{color:#9afffa}
+.sun-deck nav [data-relaunch]{color:#ffdf85}
+.sun-deck nav [data-relaunch] canvas{box-shadow:0 0 0 2px #ffcd69,0 0 14px #ffbb4a7a}
 .sun-deck nav [aria-current] canvas{box-shadow:0 0 0 2px #64fff4,0 0 15px #00e7ff9c}
 .sun-deck nav button:hover canvas,.sun-deck nav button:focus-visible canvas{outline:2px solid #ffcf69}
 .sun-deck footer{bottom:0;width:min(650px,66vw);background:linear-gradient(150deg,#243053,#090f23 40%,#141c32);border:3px solid #52698f;box-shadow:0 -4px 12px #0a0b20,inset 0 2px #a9c8ed;border-radius:25px 25px 0 0;padding:14px 19px max(12px,env(safe-area-inset-bottom))}
@@ -529,4 +531,216 @@ dialog.sun-deck[open]{position:fixed;inset:0;width:100%;height:100dvh;max-width:
  .sky-open .atlas.gravity .gravity-player [data-gravity-chapter]{width:180px}
  .gravity-player input{height:30px;width:0}
  .gravity-key{font-size:10px;margin-top:2px}
+}
+
+/* Neon Moon flight school. The tour, briefing and flight share one canvas. */
+.sky-open .gravity[data-school=atlas] :is(.gp-brand,.gp-backdrop,[data-gp=tour],[data-gp=intro],[data-gp=quiz]),
+.sky-open .gravity:not([data-school=atlas]) :is(.gravity-name,[data-probe],[data-lab],.stellar-foot,.gravity-status,.gravity-test),
+.sky-open .gravity[data-school=game] .gp-backdrop,
+.sky-open .gravity[data-school=quiz] [data-gp=quiz],
+.sky-open .gravity[data-school=intro] [data-gp=intro],
+.sky-open .gravity[data-school=game] [data-gp=game]{display:none}
+.sky-open .atlas.gravity:not([data-school=atlas]){--bridge:68px;--footroom:env(safe-area-inset-bottom,0px);--ice:#8df6ef}
+.sky-open .atlas.gravity:not([data-school=atlas]) .stellar-head{display:flex;gap:10px;background:linear-gradient(112deg,#0e2344,#151b40 50%,#091630);border-bottom:1px solid #71d6f593}
+.sky-open .atlas.gravity:not([data-school=atlas]) button,.sky-open .atlas.gravity button[data-gp]{min-height:46px;min-width:44px;line-height:1.15}
+.sky-open .atlas.gravity:not([data-school=atlas]) .solar-map{cursor:default;pointer-events:none}
+.gp-brand{margin-right:auto;text-align:left;color:#ffedc8;font:700 clamp(21px,2.6vw,30px)/1 Georgia,serif}
+.gp-brand small,.gp-speaker span,.gp-eyebrow{font:800 12px/1.6 system-ui;letter-spacing:.13em;color:#8af6ed}
+.gp-brand small{display:block;font-size:10px;letter-spacing:.22em}
+.sky-open .atlas.gravity :is([data-gp=game],[data-gp=next],[data-gp=launch]){background:linear-gradient(#fff0ad,#ffc062 78%);color:#35192e;border:1px solid #ffdf8c;box-shadow:inset 0 -3px #c67136,0 4px 14px #04122f70}
+.sky-open .atlas.gravity :is([data-gp=next],[data-gp=launch]){font-size:18px;padding:0 26px;min-height:54px}
+.sky-open .atlas.gravity [data-gp]:enabled:hover{filter:brightness(1.13)}
+.gp-intro,.gp-flight,.gp-backdrop{box-sizing:border-box;position:absolute;top:calc(var(--bridge) + var(--roof));left:0;right:0;bottom:0}
+.gp-backdrop{width:100%;height:calc(100% - var(--bridge) - var(--roof));object-fit:cover;object-position:50% 30%}
+.gp-intro,.gp-flight{display:grid;isolation:isolate;overflow:hidden;color:#fff;text-align:left}
+.gp-intro{grid-template-rows:1fr auto;background:linear-gradient(transparent 60%,#03042690 78%,#040b21 100%);padding-bottom:max(18px,var(--footroom))}
+.gp-theatre{position:relative;min-height:0;container-type:size}
+.gp-scientist{position:absolute;bottom:-7%;left:5%;height:min(90cqh,46cqw);filter:drop-shadow(3px 8px 6px #05052b96);transform-origin:45% 95%}
+.gp-scientist svg{display:block;height:100%;width:auto}
+@media(prefers-reduced-motion:no-preference){
+ .gp-scientist{animation:gp-explain 4s ease-in-out infinite}
+ @keyframes gp-explain{50%{transform:rotate(1.5deg) translateY(-1%)}}
+}
+.gp-dialog,.gp-console{position:relative;background:linear-gradient(142deg,#183961fc,#0a1635fa 42%,#161739fc);border:1px solid #8cd4f8;border-radius:24px;box-shadow:0 8px 32px #030521bd,inset 0 1px 0 #9cefff,0 0 0 4px #11183aa1}
+.gp-dialog{display:grid;grid-template-columns:1fr auto;align-items:center;gap:24px;box-sizing:border-box;width:min(96%,1090px);margin:0 auto;padding:20px 27px}
+.gp-speaker,.gp-eyebrow,.gp-key{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.gp-speaker{font:750 17px system-ui;color:var(--ice)}
+.gp-speaker span{color:#b6caeb}
+.sky-open .gravity :is(.gp-dialog,.gp-console) h3{color:#ffdfa0;font:700 clamp(23px,3vw,34px)/1.15 Georgia,serif;margin:7px 0}
+.sky-open .gravity :is(.gp-dialog,.gp-console) p{font:500 clamp(16px,1.7vw,20px)/1.42 system-ui;color:#f1f6ff;margin:0;text-wrap:pretty}
+.gp-pages,.gp-choices,.gp-launch,.gp-dial,.gp-worlds{display:flex;gap:9px;align-items:center}
+.gp-pages{flex-direction:column-reverse}
+.gp-answers{display:flex;gap:10px;margin-top:10px}
+.sky-open .gravity .gp-answers button{flex:1;max-width:270px;padding:6px;border:1px solid #78d8f9;font-size:17px}
+.sky-open .gravity .gp-answers button.correct{color:#11363f;background:#8ffbd9;opacity:1}
+.sky-open>.coin-reward{top:calc(env(safe-area-inset-top,0px) + 78px)}
+.sky-open:has(.gravity[data-school=game])>.coin-reward{top:calc(env(safe-area-inset-top,0px) + 130px)}
+.gp-brand [data-coin-total]{color:#ffda83}
+.sky-open .gp-pages button{width:100%}
+.gp-flight{grid-template-columns:minmax(0,1fr) clamp(310px,32%,430px);gap:16px;padding:18px max(20px,env(safe-area-inset-right)) max(18px,var(--footroom)) max(20px,env(safe-area-inset-left))}
+.gp-chart{display:grid;grid-template-rows:auto 1fr auto;min-width:0;min-height:0}
+.gp-worlds{justify-content:center;gap:10px}
+.sky-open .atlas.gravity .gp-worlds button{display:flex;align-items:center;justify-content:center;gap:3px;padding:3px 12px 3px 5px;background:linear-gradient(#142449da,#0a152dcc);color:#cee5ff;font-size:16px;border-color:#6e91b966;border-radius:30px}
+.sky-open .atlas.gravity .gp-worlds button[aria-pressed=true]{border-color:#77fff3;color:#fff;box-shadow:inset 0 0 15px #13c8de70}
+.sky-open .atlas.gravity .gp-worlds canvas{position:static;pointer-events:none;display:block;width:54px;height:40px;max-width:100%}
+.gp-worlds b,.gp-key span,.gp-eyebrow b{color:#ffda83}
+.gp-key{justify-content:center;flex-wrap:wrap;color:#93f7ff;font:650 14px system-ui;letter-spacing:.015em}
+.gp-key span:before{content:'◎ ';color:#ffcc5e}
+.on-target .gp-key span{color:#74ffc3}
+.gp-console{padding:clamp(14px,2vw,28px);display:grid;align-self:center;align-content:center;gap:clamp(16px,3dvh,35px);min-width:0}
+.gp-eyebrow b{letter-spacing:.015em;font-size:14px}
+.sky-open .gravity .gp-console h3{font-size:clamp(24px,2.55vw,38px);margin-block:12px}
+.sky-open .gravity .gp-console p{font-size:clamp(16px,1.44vw,20px);min-height:4.3em}
+.gp-speed{display:grid;grid-template-columns:1fr auto 1fr;gap:8px 0;align-items:center;text-align:center;border-radius:15px;padding:13px 6px;background:#040c24af;border:1px solid #627ba368;color:#f9f2d8}
+.gp-speed span{grid-column:1/-1;color:#bbcdec;font:600 13px system-ui}
+.gp-speed small,.gp-speed strong{display:block}
+.gp-speed strong{font:800 clamp(24px,3vw,39px)/1.24 system-ui;font-variant-numeric:tabular-nums}
+.gp-speed div:last-child{color:var(--ice)}
+.gp-speed i{color:#91a5cd;font:600 21px system-ui}
+.sky-open .gravity :is(.gp-choices,.gp-launch) button{flex:1;padding-inline:5px;font-size:15px}
+.sky-open .gravity .gp-choices button[aria-pressed=true]{color:#0c1840;background:linear-gradient(#b5fff7,#6ce5e9);border-color:#bafff2;box-shadow:inset 0 -3px #40aab9}
+.gp-tune label{display:flex;justify-content:space-between;font:650 15px system-ui;color:#d7e5ff;margin:19px 0 4px}
+.gp-tune label span{font-variant-numeric:tabular-nums;color:#93fff6}
+.gp-dial input{accent-color:#73f5ed;flex:1;width:0;min-width:24px;height:44px;margin:0;cursor:pointer;touch-action:none}
+.sky-open .atlas.gravity .gp-dial button{padding-inline:10px;color:#e4f2ff}
+.sky-open .atlas.gravity .gp-launch button{padding:0 6px}
+.in-flight .gp-tune{opacity:.7}
+
+@media(max-width:880px){
+ .sky-open .atlas.gravity .stellar-head{gap:6px;padding-inline:8px}
+ .sky-open .atlas.gravity .stellar-head :is(button,select){padding:0 9px;font-size:13px}
+ .gp-flight{gap:10px;padding:12px}
+ .gp-dialog{gap:14px;padding:15px 18px}
+ .gp-worlds{gap:5px}
+ .sky-open .atlas.gravity .gp-worlds button{font-size:13px;padding-inline:5px}
+ .sky-open .atlas.gravity .gp-worlds canvas{width:38px;height:32px}
+}
+@media(max-aspect-ratio:1/1) and (min-height:501px){
+ .gp-flight{grid-template-rows:1fr auto;grid-template-columns:1fr;padding-bottom:max(12px,var(--footroom))}
+ .gp-console{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:center}
+ .gp-speed{grid-column:2;grid-row:1}
+ .gp-launch{grid-area:2/2}
+ .gp-tune{grid-area:2/1}
+ .gp-choices{margin-bottom:10px}
+ .gp-tune label{margin:4px 0}
+ .sky-open .gravity .gp-launch button{min-height:60px}
+ .gp-scientist{left:0;bottom:-4%;height:min(70cqh,53cqw)}
+ .gp-dialog{grid-template-columns:1fr;padding:24px}
+ .gp-pages{flex-direction:row;justify-content:flex-end}
+ .sky-open .atlas.gravity .gp-pages button{width:auto;min-width:120px}
+ .sky-open .gravity .gp-dialog p{font-size:20px}
+ .gp-backdrop{object-position:57% 45%}
+}
+@media(max-width:760px){
+ .sky-open .atlas.gravity[data-school=atlas] .gravity-name{display:none}
+ .sky-open .atlas.gravity[data-school=atlas] .stellar-head{display:flex;justify-content:space-between;height:calc(54px + var(--roof))}
+ .sky-open .atlas.gravity[data-school=atlas]{--bridge:54px}
+ .sky-open .atlas.gravity[data-school=atlas] .stellar-head :is(button,select){min-height:44px;padding-inline:5px;min-width:0;font-size:12px}
+ .sky-open .atlas.gravity[data-school=atlas] .stellar-head select{max-width:32vw}
+ .sky-open .atlas.gravity:not([data-school=atlas]){--bridge:56px}
+ .sky-open .atlas.gravity:not([data-school=atlas]) .stellar-head{gap:5px;padding-inline:7px;justify-content:space-between}
+ .sky-open .atlas.gravity:not([data-school=atlas]) .stellar-head button{padding-inline:9px;font-size:13px}
+ .gp-worlds{gap:4px}
+ .gp-brand{font-size:19px}
+ .gp-key{font-size:12px}
+}
+@media(max-width:645px){
+ .gp-brand{display:none}
+ .sky-open .atlas.gravity[data-school=atlas] .stellar-head{gap:3px;padding-inline:4px}
+ .sky-open .atlas.gravity[data-school=atlas] .stellar-head :is(button,select){padding-inline:3px;font-size:11px;letter-spacing:-.1px}
+ .sky-open .atlas.gravity[data-school=atlas] .stellar-head select{flex:1}
+ .gp-speaker{font-size:14px}
+ .gp-speaker span{font-size:11px;letter-spacing:0}
+ .sky-open .atlas.gravity:not([data-school=atlas]) .stellar-head button{font-size:12px;padding-inline:5px}
+ .gp-dialog{padding:14px;gap:10px;border-radius:18px}
+ .sky-open .atlas.gravity .gp-dialog p{font-size:clamp(14px,3.9vw,17px)}
+ .sky-open .atlas.gravity .gp-dialog h3{font-size:22px}
+ .sky-open .atlas.gravity .gp-dialog button{min-height:44px;font-size:15px}
+ .gp-intro{padding-bottom:max(8px,var(--footroom))}
+ .gp-scientist{height:min(73cqh,60cqw);left:-4%}
+ .gp-flight{gap:6px;padding:6px 8px max(8px,var(--footroom))}
+ .sky-open .atlas.gravity .gp-worlds button{font-size:12px}
+ .sky-open .atlas.gravity .gp-worlds canvas{width:30px;height:26px}
+ .gp-worlds b:empty{display:none}
+}
+@media(max-width:645px) and (min-height:501px){
+ .gp-console{grid-template-columns:1fr;gap:8px;padding:12px;border-radius:16px}
+ .gp-speed{grid-area:2/1;display:flex;align-items:center;justify-content:space-evenly;gap:4px;padding:4px}
+ .gp-speed span{max-width:100px;font-size:11px}
+ .gp-speed small{font-size:11px}
+ .gp-speed strong{font-size:20px}
+ .gp-tune{grid-area:3/1}
+ .gp-launch{grid-area:4/1}
+ .gp-tune label{margin:0;font-size:12px}
+ .gp-choices{margin-bottom:3px}
+ .gp-eyebrow{font-size:10px;line-height:1.1}
+ .gp-eyebrow b{font-size:12px}
+ .sky-open .atlas.gravity .gp-objective h3{font-size:21px;margin:3px 0}
+ .sky-open .atlas.gravity .gp-objective p{min-height:0;font-size:14px;line-height:1.27}
+ .sky-open .atlas.gravity .gp-launch button{min-height:44px;font-size:16px}
+ .gp-key{font-size:11px}
+}
+@media(max-height:710px) and (min-aspect-ratio:1/1){
+ .gp-console{padding:13px;gap:11px}
+ .sky-open .atlas.gravity .gp-objective p{min-height:0;font-size:15px;line-height:1.3}
+ .sky-open .atlas.gravity .gp-objective h3{font-size:23px;margin:5px 0}
+ .gp-tune label{margin-top:8px}
+ .gp-speed{padding:6px 0;gap:4px}
+ .gp-speed strong{font-size:26px}
+ .gp-dialog{padding:12px 17px}
+ .sky-open .atlas.gravity .gp-dialog p{font-size:15px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .sky-open .atlas.gravity:not([data-school=atlas]),.sky-open .atlas.gravity[data-school=atlas]{--bridge:50px}
+ .sky-open .atlas.gravity[data-school=atlas] .stellar-head :is(button,select){min-height:44px}
+ .sky-open .atlas.gravity:not([data-school=atlas]) button{min-height:44px}
+ .gp-dialog{display:flex;gap:10px;padding:7px 12px}
+ .gp-intro{padding-bottom:5px}
+ .gp-speaker{font-size:12px}
+ .sky-open .atlas.gravity .gp-dialog h3{font-size:17px;margin:2px 0}
+ .sky-open .atlas.gravity .gp-dialog p{font-size:13px;line-height:1.22}
+ .gp-pages{gap:4px}
+ .gp-answers{margin-top:4px}
+ .gp-dialog>div:first-child{flex:1}
+ .sky-open .atlas.gravity .gp-dialog button{font-size:14px;padding-inline:10px;min-width:104px}
+ .gp-flight{padding:4px 7px;gap:5px;grid-template-columns:1fr min(45vw,330px)}
+ .gp-console{padding:7px 10px;gap:6px;border-radius:15px}
+ .gp-eyebrow{display:none}
+ .sky-open .atlas.gravity .gp-objective p{font-size:13px;line-height:1.16}
+ .sky-open .atlas.gravity .gp-objective h3{font-size:18px;margin:0 0 3px}
+ .gp-speed{display:flex;align-items:center;justify-content:space-evenly;padding:1px 3px}
+ .gp-speed span{font-size:10px;max-width:92px}
+ .gp-speed strong{font-size:17px}
+ .gp-speed i,.gp-speed small{font-size:11px}
+ .gp-tune label{margin:0;font-size:11px}
+ .gp-key{font-size:11px}
+ .sky-open .atlas.gravity .gp-console button{min-height:44px;font-size:13px}
+ .sky-open .atlas.gravity .gp-worlds button{font-size:12px;padding-inline:6px}
+ .sky-open .atlas.gravity .gp-worlds canvas{width:26px;height:24px}
+ .gp-worlds b:empty{display:none}
+}
+
+.gp-view.aiming{touch-action:none;cursor:grab}
+.gp-view.aiming:active{cursor:grabbing}
+@media(max-height:665px) and (max-width:645px) and (orientation:portrait){
+ .gp-console{padding:6px 9px;gap:4px}
+ .gp-eyebrow{display:none}
+ .sky-open .atlas.gravity .gp-objective p{font-size:12px;line-height:1.16}
+ .sky-open .atlas.gravity .gp-objective h3{font-size:17px;margin:1px 0 3px}
+ .gp-speed{padding-block:1px}
+ .gp-speed small{font-size:10px}
+ .gp-speed strong{font-size:16px}
+ .sky-open .atlas.gravity .gp-flight button{min-height:44px}
+ .gp-choices{margin-bottom:0}
+}
+@media(max-height:368px) and (orientation:landscape){
+ .gp-console{gap:3px;padding:4px 7px}
+ .gp-chart{grid-template-rows:auto minmax(0,1fr) auto}
+ .gp-key{font-size:10px;gap:5px}
+ .gp-tune label{position:absolute;clip-path:inset(100%)}
+ .sky-open .atlas.gravity .gp-objective p{font-size:12px}
+ .sky-open .atlas.gravity .gp-objective h3{font-size:16px;margin:0}
+ .gp-speed small{font-size:10px}
+ .gp-speed strong{font-size:16px}
+ .gp-choices{margin-bottom:2px}
 }

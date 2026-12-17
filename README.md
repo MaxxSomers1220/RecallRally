@@ -37,15 +37,15 @@ with your equipped pet. Enter a shop to try its wares for free. Select
 to return to the village, then **Academy** to return to the courtyard.
 
 The coin counter sits beside the hero’s energy meter. A correct answer earns
-1 coin in Quick
-Recall (including team play), Written Practice, Rescue Rigby, Science Lab,
-The Librarian, the plant and cell quizzes and flight quizzes. Team answers
-credit the active player and stay out of the solo learning journal.
+1 coin in Quick Recall (including team play), Written Practice, Rescue Rigby,
+Science Lab, The Librarian, the plant and cell quizzes and flight quizzes.
+Team answers credit the active player and stay out of the solo learning journal.
 
-Finish a practice round, experiment, Librarian run, guardian duel or plant
-or cell quiz for 10 more coins. A seal earns the same 10-coin bonus once
-for that duel. Ending a practice round early keeps the answer coins and
-skips the bonus. Worked examples and ungraded exploration remain free.
+Finish a practice round, experiment, Librarian run, guardian duel, flight
+school course or a plant, cell or gravity assist quiz for 10 more coins.
+A duel that earns a seal still pays one completion bonus. Ending a practice
+round early keeps the answer coins and skips the bonus. Worked examples
+and ungraded exploration remain free.
 
 In a specialty shop, tap hearts to add favorites to your **Dream Book**.
 Choose **Pin goal** to track one wish. The original catalog's heart saves and
@@ -129,7 +129,11 @@ reduced motion enabled, each sequence opens on a still frame. Choose **Play**
 to watch from the beginning. The scenes compress time and exaggerate sizes
 and distances for visibility.
 
-The first satellite recovery on each flight earns 3 coins per player.
+Collect the satellite at the last stop for 3 coins. Choose **Fly again**
+at the first stop on the path, or launch another mission, to collect again.
+Each launch pays once. Replaying the landing or opening the same stop in
+the Atlas keeps the cargo aboard. The counter and souvenir shelf track the
+nine different missions, even when a pilot repeats a favorite.
 Each correct flight quiz answer earns 1 coin, including on a replay.
 Both rewards go directly into the courtyard wallet. Run
 `node tests/suncrest-browser.test.cjs` after building the hosted version to
@@ -138,8 +142,45 @@ check all nine flights with Playwright.
 ## Gravity Assist Workshop
 
 Tap **Gravity Assist** in the Neon Moon courtyard. In Moonwalk, walk right
-past the Flight Base and choose **Enter** at the observatory. Follow Professor
-Fizzwick through the Solar Atlas with Voyager 2, Voyager 1 or New Horizons.
+past the Flight Base and choose **Enter** at the observatory. Professor
+Fizzwick introduces gravity assists with a model of the Solar System.
+Use **Next** to see how a moving planet can speed up or slow down your
+ship, or choose **Fly Kestrel** to go straight to flight school.
+
+Try a boost at Jupiter, a slowdown at Saturn and a precision pass at
+Neptune. Drag the Kestrel left or right to aim, or choose **Pass behind**
+or **Pass ahead** and adjust **Flyby distance**. Arrow keys move the focused
+slider. Aim the dotted line through the gold gate and choose **Launch**.
+The two speed readings compare the approach and departure far from the
+planet, relative to the Sun. A miss gives a hint. Replaying and replanning
+cost nothing. Gates are tracked during this workshop visit. With reduced
+motion on, launching shows the completed trajectory immediately.
+
+Choose **Quiz** during the briefing or simulator to try three questions with
+Fizzwick. A miss gives a hint. A correct answer pays immediately, even if
+you leave before finishing. A new quiz can earn the full reward again.
+
+| Flight school activity | Coins |
+|---|---:|
+| See all three briefing pages | 3 |
+| Answer three quiz questions and finish | 3 + 10 |
+| Clear the Jupiter, Saturn and Neptune gates | 3 each + 10 for all three |
+| Visit every chapter in an Atlas tour | 3 per spacecraft |
+| Compare both directions in the Flyby lab | 3 |
+
+Completing each activity once earns **47 coins**. Replaying a flight
+animation, repeating a gate or reopening a completed tour in the same
+visit keeps the original reward. Leave for Moon Base and return to start
+a new visit. With reduced motion, the stills count for both lab passes.
+
+The three flight gates are independent simulations. Each uses an idealized
+hyperbolic pass with a moving planet. The flight path and the preview use the same
+calculation. The planet moves to the right, the Kestrel approaches from
+below and the engines stay off. The closer settings produce a stronger
+turn. The planets and ship are enlarged for visibility.
+
+Choose **Atlas tour** to follow Professor Fizzwick through the Solar Atlas
+with Voyager 2, Voyager 1 or New Horizons.
 Pause, choose a chapter or scrub the timeline. The gold arc traces a
 planet’s orbit to the future meeting point. Drag or use the arrow keys
 to rotate the map. Pinch or scroll to zoom.
@@ -165,6 +206,17 @@ guardian. Each new seal clears the mist and raises the next bridge. Select
 Rigby’s portrait for a glimpse of the rescue or tap the distant castle in
 the moonstone to bring it into view. The journal holds the route list,
 rematches, practice record, question bank, pace, audio and instructions.
+
+Each victory over the Moonstone Keeper plays a short film. Watch the last
+key open the gate, Rigby race across the terrace and your own hero greet
+him. Pause or drag the timeline to revisit a moment. Choose **Skip film**
+or press Escape to go straight to victory. Reduced motion shows three
+still illustrations.
+
+Choose **Watch Rigby’s escape again** on the victory screen to replay the
+film as often as you like. Replays leave coins and progress unchanged.
+A full **Rematch** earns the usual answer coins and a single duel bonus.
+Your ten seals, souvenirs and adventure stay intact.
 
 Drag or use the arrow keys to pan. Use Q and E to rotate, pinch or scroll
 to zoom, or use the on-screen controls. The compass or Home key restores

@@ -53,8 +53,8 @@ function gravityVoyage(id,track){
 // An idealized hyperbolic encounter in Jupiter's frame. Distances are in
 // units of GM/v∞², time in GM/v∞³. Add the planet's orbital velocity to
 // compare incoming and outgoing speeds in the Sun's frame.
-function gravityFlyby(side,progress){
-  const e=2.2,q=Math.sqrt(e*e-1),speed=18,planetSpeed=13;
+function gravityFlyby(side,progress,{e=2.2,speed=18,planetSpeed=13}={}){
+  const q=Math.sqrt(e*e-1);
   const time=(progress-.5)*16;
   let H=Math.asinh(time/e);
   for(let i=0;i<6;i++)H-=(e*Math.sinh(H)-H-time)/(e*Math.cosh(H)-1);
@@ -67,7 +67,7 @@ function gravityFlyby(side,progress){
     after:Math.hypot(planetSpeed-side*speed*2*q/(e*e),speed*(1-2/(e*e)))};
 }
 
-function createGravityWorkshop({local,tracks,space,planet,orbitAt,fmtDate,travelPoint,exhibitCraft,reduced,refreshSpace,resetView}){
+function createGravityWorkshop({local,tracks,space,planet,drawPilot,orbitAt,fmtDate,travelPoint,exhibitCraft,reduced,refreshSpace,resetView}){
   const atlas=local('.atlas');
   atlas.classList.add('gravity');
   local('.stellar-head').innerHTML=`
@@ -110,6 +110,10 @@ function createGravityWorkshop({local,tracks,space,planet,orbitAt,fmtDate,travel
   const thumb=document.createElement('canvas');
   thumb.width=thumb.height=200;
   let id,voyage,playing,lab=false,preview=false,side=-1,t=0,previous=0,saved,chapterIndex=-1;
+  // Each tour and the pair of lab passes can pay once per workshop visit.
+  // Track chapters shown so jumping straight to the end skips the bonus.
+  const tours=new Set(),passes=new Set();
+  let seen;
   const write=(el,value)=>{if(el.textContent!==value)el.textContent=value;};
   function seek(value,play){
     preview=false;t=value;playing=play&&value<1;previous=performance.now();
@@ -122,7 +126,7 @@ function createGravityWorkshop({local,tracks,space,planet,orbitAt,fmtDate,travel
     const g=thumb.getContext('2d');g.clearRect(0,0,200,200);
     exhibitCraft(g,100,100,97,space[id].name,0,0);
     chapter.replaceChildren(...voyage.chapters.map((c,i)=>new Option(c.title,i)));
-    chapterIndex=-1;
+    chapterIndex=-1;seen=new Set();
     seek(0,!reduced.matches);
   }
   function experiment(value){
@@ -165,11 +169,16 @@ function createGravityWorkshop({local,tracks,space,planet,orbitAt,fmtDate,travel
     slider.value=Math.round(1000*t);
     write(run,playing?'Pause':t===1?'Replay':'Play');
     if(lab){
+      // In reduced motion the still preview already compares both speeds.
+      if((preview||t===1)&&!passes.has(side)){
+        passes.add(side);
+        if(passes.size===2)RallyWallet.schoolActivity('Flyby lab');
+      }
       const model=gravityFlyby(side,t);
-      write(step,side<0?'Pass behind':'Pass ahead');
+      write(step,(side<0?'Pass behind':'Pass ahead')+(passes.size===2?' ✓':''));
       write(note,side<0?'Pass behind Jupiter and it pulls the probe along its orbit. The probe gains energy and Jupiter loses a tiny bit. Try passing ahead.':
         'Pass in front and Jupiter pulls back on the probe. Some energy goes to Jupiter, so the probe leaves moving slower around the Sun.');
-      write(key,'Model flyby  ·  Speeds relative to the Sun  ·  Engine off');
+      write(key,'Speeds relative to the Sun  ·  '+(passes.size===2?'Both passes complete ✓':'Finish both passes for 3 coins'));
       controls.setAttribute('aria-label','Flyby speed changes from '+model.before.toFixed(1)+' to '+model.after.toFixed(1)+' km/s relative to the Sun');
       slider.setAttribute('aria-valuetext',step.textContent+', '+Math.round(t*100)+'%');
       return {lab,model};
@@ -182,10 +191,15 @@ function createGravityWorkshop({local,tracks,space,planet,orbitAt,fmtDate,travel
     const au=Math.hypot(...sample.pt.slice(1,4));
     if(i!==chapterIndex){
       chapterIndex=i;chapter.value=String(i);
+      seen.add(i);
       prev.disabled=i===0;next.disabled=i===chapters.length-1;
       local('.sl-fizzwick').classList.toggle('is-surprised',i===3||i===chapters.length-1);
     }
-    write(step,(i+1)+' / '+chapters.length+'  ·  '+c.title);
+    if(i===chapters.length-1&&seen.size===chapters.length&&!tours.has(id)){
+      tours.add(id);
+      RallyWallet.schoolActivity('Atlas tour');
+    }
+    write(step,(i+1)+' / '+chapters.length+'  ·  '+c.title+(tours.has(id)?' ✓':i===0?' · +3 coins':''));
     write(note,c.note);
     write(stamp,fmtDate(day));
     write(range,au.toFixed(1)+' AU from Sun');
@@ -294,5 +308,8 @@ function createGravityWorkshop({local,tracks,space,planet,orbitAt,fmtDate,travel
     ctx.fillStyle='#0875ae';ctx.beginPath();ctx.arc(104,47,5,0,Math.PI*2);ctx.fill();
     ctx.restore();
   }
-  return {tick,flyby,destination,highlight,drawProbe,engine,get lab(){return lab;}};
+  const pilot=createGravityPilot({atlas,local,planet,drawPilot,orbitAt,reduced,refreshSpace,
+    resumeAtlas(){previous=performance.now();refreshSpace();}
+  });
+  return {pilot,tick,flyby,destination,highlight,drawProbe,engine,get lab(){return lab;}};
 }

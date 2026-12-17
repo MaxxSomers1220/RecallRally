@@ -32,9 +32,11 @@ assert.equal(w.current.wear.hat,'acorn');
 assert.equal(w.current.coins,2);
 const second=load();
 assert.equal(second.current.coins,2);
-assert(!second.recover('Cassini–Huygens'));
-assert(second.recover('Voyager 1'));
-assert(!w.recover('Voyager 1'));
+assert(!second.beginFlight('Cassini–Huygens',false).recover());
+const sortie=second.beginFlight('Voyager 1',true);
+assert(sortie.recover());
+assert(!sortie.recover());
+assert(!w.beginFlight('Voyager 1',false).recover());
 w.answer('Apollo 8');w.round(true);
 assert.equal(load().current.coins,16);
 assert(w.buy('sofa'));assert.equal(w.current.coins,0);
@@ -55,6 +57,12 @@ assert.equal(offline.current.coins,1);
 id='river';assert.equal(offline.init().coins,0);
 id='ellie';assert.equal(offline.init().wear.wand,'frost');
 assert.equal(load().current.coins,0);
+const relaunch=w.beginFlight('Voyager 1',true);
+id='river';assert(!relaunch.recover());assert.equal(w.current.coins,10);
+id='ellie';assert(relaunch.recover());assert(!relaunch.recover());
+assert.equal(load().current.coins,3);assert.equal(load().current.salvage.length,2);
+assert(w.beginFlight('Cassini–Huygens',true).recover());
+assert.equal(load().current.coins,6);assert.equal(load().current.salvage.length,2);
 console.log('PASS coin migration, profile isolation, spending, placement bounds, satellite replay, storage failure and reload');
 
 // A pinned wish reserves no funds. The checkout price and profile remain current.
