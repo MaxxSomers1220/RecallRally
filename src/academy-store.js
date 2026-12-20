@@ -10,7 +10,7 @@ const AcademyStore=(()=>{
     const style=document.createElement('style');
     const sheets={
       'rr-sprite.sm-bots':'bots','rr-sprite.sm-goods':'goods','rr-scene.sm-suite,.sm-room':'suites',
-      'sm-stage,.rr-canvas0':'marketMap','sm-stage.tall':'marketTall','sm-merchant':'keepers','sm-counter,.sm-postcard':'shops',
+      'sm-stage,.rr-canvas0':'marketMap','sm-stage.tall':'marketTall','sm-merchant':'keepers','sm-counter,.sm-postcard,.hero-preview-panel':'shops',
       'rr-building':'village','rr-sprite':'market','rr-night':'nights','rr-scene':'cottage','rr-peaks':'court','rr-moon':'moon'
     };
     for(const it of catalog)if(it.paint&&it.paint!=='marketMap')sheets['rr-'+it.id]=it.paint;

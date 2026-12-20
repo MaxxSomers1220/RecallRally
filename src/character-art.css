@@ -37,3 +37,57 @@
 .hero-preset .hero-motion-rig,.hero-thumb-choice .hero-motion-rig{pointer-events:none}
 .spell-from-guardian .hero-fighter:has(.hero-motion-rig),.spell-final-strike .hero-fighter:has(.hero-motion-rig){animation:none!important}
 .lib-hero-sprite:has(.hero-motion-rig) svg{animation:none!important;transform:none!important}
+
+/* Hero Atelier. The middle shop in the first row is the Wardrobe. */
+#hero-creator .hero-builder-heading{background:linear-gradient(115deg,#182344,#50346b);color:#fff5cf;border-bottom:2px solid #deb373}
+#hero-creator .hero-builder-heading :is(h2,.eyebrow){color:#ffebba}
+#hero-creator .hero-preview-panel{background-position:50% 0;background-size:300% 300%;overflow:hidden;color:white;gap:7px;padding:12px}
+#hero-creator .hero-preview-panel:before{inset:0;width:auto;height:auto;border:0;border-radius:0;transform:none;background:linear-gradient(#1c1534ed,#35204e52 39%,#171733ed 75%);z-index:-1}
+#hero-creator .hero-preview-header :is(small,h3,p),#hero-creator .creator-name-field label,#hero-creator .hero-magic-label{color:#ffedc2;text-shadow:0 2px 4px #26122e}
+#hero-creator .hero-preview-header h3{margin:0;font-size:22px}
+#hero-creator .hero-full-preview:has(.storybook-hero){
+ overflow:hidden;background:radial-gradient(ellipse,#fff9dbf7,#ecb7e59e 60%,#674481bb);
+ border:3px ridge #ffda8e;box-shadow:inset 0 0 25px #45164888,0 0 0 2px #472443,0 3px 10px #20102f;
+ border-radius:44% 44% 16px 16px / 28% 28% 16px 16px
+}
+#hero-creator .hero-full-preview>svg{filter:drop-shadow(0 4px 3px #4b225844)}
+.mirror-controls{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:3px}
+.mirror-controls label{color:#ffedbf;font:bold 13px system-ui;min-width:0}
+#hero-creator .mirror-controls :is(select,button),#hero-creator .hero-preview-tools button{
+ display:block;border-radius:12px;min-height:44px;padding:4px 8px;background:#242447ed;color:#fff6e0;border:1px solid #e6bd87;font:bold 14px system-ui;cursor:pointer
+}
+#hero-creator .mirror-controls select{width:100%;margin:2px 0 0}
+#hero-creator .mirror-controls [aria-pressed=true],#hero-creator .hero-preview-tools button{background:linear-gradient(#fff0af,#ffbd5b);color:#39203e}
+#hero-creator .hero-preview-tools,#hero-creator .creator-name-field,#hero-creator .hero-magic-label{margin:0 auto}
+#hero-creator .creator-name-field{width:100%}
+#hero-creator .hero-magic-label{display:none}
+@media(max-width:850px){
+ #hero-creator .hero-builder-body{grid-template-rows:clamp(295px,36dvh,430px) minmax(0,1fr)}
+ #hero-creator .hero-preview-panel{display:flex;flex-direction:column;justify-content:center;align-items:start;gap:4px}
+ #hero-creator .hero-full-preview{right:9px;top:8px;height:calc(100% - 16px);width:48%}
+ #hero-creator .hero-preview-panel :is(.mirror-controls,.creator-name-field,.hero-preview-tools,.hero-preview-header){position:static;width:48%;max-width:none;margin:0;padding:0}
+ #hero-creator .hero-preview-header p,#hero-creator .hero-preview-header small{display:none}
+ #hero-creator .hero-preview-tools button{width:100%}
+}
+@media(max-width:580px){
+ #hero-creator .hero-preview-panel{padding:6px}
+ #hero-creator .hero-preview-header{display:none}
+ #hero-creator .mirror-controls :is(button,select){font-size:12px;padding:1px;min-width:0}
+ #hero-creator .mirror-controls{grid-template-columns:1fr 1fr}
+ #hero-creator .mirror-controls label{grid-column:1/-1}
+ #hero-creator .hero-builder-body{grid-template-rows:258px minmax(0,1fr)}
+ #hero-creator .hero-preview-tools{position:absolute!important;left:auto;right:8px;bottom:6px}
+ #hero-creator .hero-full-preview{height:calc(100% - 68px)}
+ #hero-creator .creator-name-field label{position:absolute;clip-path:inset(100%)}
+ #hero-creator .creator-name-field input{min-height:44px}
+}
+html[data-rally-short] #hero-creator .hero-preview-panel{justify-content:start}
+html[data-rally-short] #hero-creator .hero-preview-panel :is(.mirror-controls,.creator-name-field,.hero-preview-tools,.hero-preview-header){width:100%;position:static!important}
+
+@media(min-width:851px){
+ #hero-creator .hero-preview-panel{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto minmax(0,1fr) auto auto}
+ #hero-creator .hero-preview-panel :is(.hero-preview-header,.hero-full-preview,.mirror-controls){grid-column:1/-1}
+ #hero-creator .creator-name-field{grid-area:4/1}
+ #hero-creator .hero-preview-tools{grid-area:4/2;align-self:end}
+ #hero-creator .creator-name-field input{min-height:44px}
+}

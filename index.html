@@ -1225,6 +1225,60 @@ dialog#rigby-cinema{
 .hero-preset .hero-motion-rig,.hero-thumb-choice .hero-motion-rig{pointer-events:none}
 .spell-from-guardian .hero-fighter:has(.hero-motion-rig),.spell-final-strike .hero-fighter:has(.hero-motion-rig){animation:none!important}
 .lib-hero-sprite:has(.hero-motion-rig) svg{animation:none!important;transform:none!important}
+
+/* Hero Atelier. The middle shop in the first row is the Wardrobe. */
+#hero-creator .hero-builder-heading{background:linear-gradient(115deg,#182344,#50346b);color:#fff5cf;border-bottom:2px solid #deb373}
+#hero-creator .hero-builder-heading :is(h2,.eyebrow){color:#ffebba}
+#hero-creator .hero-preview-panel{background-position:50% 0;background-size:300% 300%;overflow:hidden;color:white;gap:7px;padding:12px}
+#hero-creator .hero-preview-panel:before{inset:0;width:auto;height:auto;border:0;border-radius:0;transform:none;background:linear-gradient(#1c1534ed,#35204e52 39%,#171733ed 75%);z-index:-1}
+#hero-creator .hero-preview-header :is(small,h3,p),#hero-creator .creator-name-field label,#hero-creator .hero-magic-label{color:#ffedc2;text-shadow:0 2px 4px #26122e}
+#hero-creator .hero-preview-header h3{margin:0;font-size:22px}
+#hero-creator .hero-full-preview:has(.storybook-hero){
+ overflow:hidden;background:radial-gradient(ellipse,#fff9dbf7,#ecb7e59e 60%,#674481bb);
+ border:3px ridge #ffda8e;box-shadow:inset 0 0 25px #45164888,0 0 0 2px #472443,0 3px 10px #20102f;
+ border-radius:44% 44% 16px 16px / 28% 28% 16px 16px
+}
+#hero-creator .hero-full-preview>svg{filter:drop-shadow(0 4px 3px #4b225844)}
+.mirror-controls{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:3px}
+.mirror-controls label{color:#ffedbf;font:bold 13px system-ui;min-width:0}
+#hero-creator .mirror-controls :is(select,button),#hero-creator .hero-preview-tools button{
+ display:block;border-radius:12px;min-height:44px;padding:4px 8px;background:#242447ed;color:#fff6e0;border:1px solid #e6bd87;font:bold 14px system-ui;cursor:pointer
+}
+#hero-creator .mirror-controls select{width:100%;margin:2px 0 0}
+#hero-creator .mirror-controls [aria-pressed=true],#hero-creator .hero-preview-tools button{background:linear-gradient(#fff0af,#ffbd5b);color:#39203e}
+#hero-creator .hero-preview-tools,#hero-creator .creator-name-field,#hero-creator .hero-magic-label{margin:0 auto}
+#hero-creator .creator-name-field{width:100%}
+#hero-creator .hero-magic-label{display:none}
+@media(max-width:850px){
+ #hero-creator .hero-builder-body{grid-template-rows:clamp(295px,36dvh,430px) minmax(0,1fr)}
+ #hero-creator .hero-preview-panel{display:flex;flex-direction:column;justify-content:center;align-items:start;gap:4px}
+ #hero-creator .hero-full-preview{right:9px;top:8px;height:calc(100% - 16px);width:48%}
+ #hero-creator .hero-preview-panel :is(.mirror-controls,.creator-name-field,.hero-preview-tools,.hero-preview-header){position:static;width:48%;max-width:none;margin:0;padding:0}
+ #hero-creator .hero-preview-header p,#hero-creator .hero-preview-header small{display:none}
+ #hero-creator .hero-preview-tools button{width:100%}
+}
+@media(max-width:580px){
+ #hero-creator .hero-preview-panel{padding:6px}
+ #hero-creator .hero-preview-header{display:none}
+ #hero-creator .mirror-controls :is(button,select){font-size:12px;padding:1px;min-width:0}
+ #hero-creator .mirror-controls{grid-template-columns:1fr 1fr}
+ #hero-creator .mirror-controls label{grid-column:1/-1}
+ #hero-creator .hero-builder-body{grid-template-rows:258px minmax(0,1fr)}
+ #hero-creator .hero-preview-tools{position:absolute!important;left:auto;right:8px;bottom:6px}
+ #hero-creator .hero-full-preview{height:calc(100% - 68px)}
+ #hero-creator .creator-name-field label{position:absolute;clip-path:inset(100%)}
+ #hero-creator .creator-name-field input{min-height:44px}
+}
+html[data-rally-short] #hero-creator .hero-preview-panel{justify-content:start}
+html[data-rally-short] #hero-creator .hero-preview-panel :is(.mirror-controls,.creator-name-field,.hero-preview-tools,.hero-preview-header){width:100%;position:static!important}
+
+@media(min-width:851px){
+ #hero-creator .hero-preview-panel{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto minmax(0,1fr) auto auto}
+ #hero-creator .hero-preview-panel :is(.hero-preview-header,.hero-full-preview,.mirror-controls){grid-column:1/-1}
+ #hero-creator .creator-name-field{grid-area:4/1}
+ #hero-creator .hero-preview-tools{grid-area:4/2;align-self:end}
+ #hero-creator .creator-name-field input{min-height:44px}
+}
 </style>
 <style id="mobile-playability-styles">
 /* Apple-sized layouts: live controls and original art, with no global zoom lock. */
@@ -1241,7 +1295,6 @@ body{padding-top:var(--rally-safe-top);padding-bottom:var(--rally-safe-bottom);p
  #learning-dialog .learning-body{max-height:calc(var(--rally-vh,100dvh) - 100px - var(--rally-safe-top) - var(--rally-safe-bottom))}
 }
 @media(max-width:850px){
- #hero-creator .hero-builder-body{grid-template-rows:160px minmax(0,1fr)}
  #hero-creator .hero-customization{display:block;min-height:0;overflow-y:auto;overscroll-behavior:contain}
  #hero-creator .hero-options-scroll{overflow:visible;max-height:none}
  #hero-creator .hero-category-tabs{position:sticky;top:0;z-index:3}
@@ -2462,7 +2515,6 @@ dialog.rr-shop[open]{
 .rr-pop .rr-souvenirs button{border-bottom:5px ridge #cb9051}
 @media(prefers-reduced-motion:no-preference){
  .rr-sky svg{animation:rr-drift 12s linear infinite alternate}
- .rr-walking>svg{animation:rr-step .29s ease-in-out infinite;transform-origin:50% 92%}
  .rr-burst{animation:rr-burst 1.6s ease-out both}
  .rr-nap b{animation:rr-bob 2.2s ease-in-out infinite}
  .rr-nap i{animation:rr-bob 3s ease-in-out infinite}
@@ -2665,7 +2717,7 @@ dialog.sm-map[open]{
  .sm-map button[data-shop] span{transition:filter .2s}
  .sm-water i{animation:sm-spray 1.32s ease-in-out infinite}
  .sm-lights i{animation:sm-glow 3s ease-in-out infinite alternate}
- .sm-hero.stepping>svg,.sm-walker>svg{animation:rr-step .31s ease-in-out infinite}
+ .sm-walker>svg{animation:rr-step .31s ease-in-out infinite}
  .sm-walker.west{animation:sm-wander 21s linear infinite}
  .sm-walker.east{animation:sm-wander 24s -11s linear infinite reverse}
  .sm-display{animation:rr-bob 2.6s ease-in-out infinite alternate}
@@ -5123,6 +5175,78 @@ function heroComposeRig(l,o,L){
  const ground='<g class="hero-contact-shadow" fill="#14263d"><ellipse cx="160" cy="396" rx="88" ry="9" opacity=".13" transform="rotate(-5 160 396)"/><ellipse cx="'+(o.fairy?94:91)+'" cy="403" rx="22" ry="3.5" opacity=".34"/><ellipse cx="230" cy="'+(o.fairy?386:390)+'" rx="21" ry="3" opacity=".24"/></g>';
  return '<g class="panther-hero storybook-hero hero-motion-rig '+(o.fairy?'fairy-hero ':'')+'panther-pose-'+pose+'" data-hero-finish="ink-and-petal" data-hero-art-direction="'+(o.fairy?'paper-bloom':'ink-lantern')+'" data-hero-style="'+(o.fairy?'fairy':'panther')+'" data-hero-face="'+l.face+'" data-hero-hair="'+l.hairStyle+'" data-hero-outfit="'+l.outfit+'" data-hero-staff="'+l.staff+'" data-hero-wings="'+l.wings+'" data-hero-shoes="'+l.shoes+'" data-hero-magic="'+l.magicColor+'" data-hero-pose="'+pose+'" data-hero-rig-id="'+id+'" data-hero-signature="'+Object.values(l).join('-')+'" style="--hero-magic:'+heroMagicColor(l)+'">'+L.defs+heroAtelierDefs(l,id)+'<defs>'+defs.join('')+'</defs>'+ground+body(back)+'<g class="hero-legs" data-shoes="'+l.shoes+'">'+legArt.reverse().join('')+'</g>'+body(upper)+L.label+'</g>';
 }
+// The mirror owns preview actions. Only a chosen walk follows the player out.
+const HeroStudio=(()=>{
+ const walks=['Adventurous','Playful','Royal','Curious','Brave','Sneaky','Magical','Excited'];
+ const memory=new Map();
+ const owner=()=>RallyLearning.activeProfile().id;
+ const key=id=>'recall-rally.walk.v1.'+id;
+ function walk(){
+  const id=owner();
+  if(!memory.has(id)){
+   let saved;
+   try{saved=localStorage.getItem(key(id));}catch{}
+   memory.set(id,walks.includes(saved)?saved:walks[0]);
+  }
+  return memory.get(id);
+ }
+ let original,editing,zoomed,comparing;
+ function frame(){
+  const root=$('hero-live-preview'),svg=root.firstElementChild;
+  if(!svg)return;
+  svg.setAttribute('viewBox',zoomed?'52 20 216 185':'-35 -8 390 440');
+  $('mirror-zoom').setAttribute('aria-pressed',String(zoomed));
+  $('mirror-zoom').textContent=zoomed?'Full hero':'Face zoom';
+  $('mirror-compare').setAttribute('aria-pressed',String(comparing));
+  $('mirror-compare').textContent=comparing?'Show new':'Before';
+ }
+ function changed(){
+  comparing=false;
+  frame();
+ }
+ function begin(){
+  editing=owner();
+  original=$('hero-live-preview').innerHTML;
+  zoomed=false;
+  $('mirror-walk').value=walk();
+  $('mirror-action').value='listening';
+  $('hero-live-preview').dataset.motionAction='listening';
+  changed();
+ }
+ function setup(){
+  $('hero-creator-title').textContent='Hero Atelier';
+  const panel=$('hero-live-preview');
+  panel.parentElement.querySelector('.hero-preview-header small').textContent='✦ Enchanted mirror ✦';
+  panel.insertAdjacentHTML('afterend','<div class="mirror-controls">'+
+   '<button id="mirror-zoom" type="button">Face zoom</button><button id="mirror-compare" type="button">Before</button>'+
+   '<label>My walk<select id="mirror-walk">'+walks.map(name=>'<option>'+name+'</option>').join('')+'</select></label>'+
+   '<label>Preview<select id="mirror-action"><option value="listening">Stand</option><option value="walk">Walk</option><option value="run">Run</option><option value="wave">Wave</option><option value="victory">Celebrate</option><option value="dance">Dance</option></select></label></div>');
+  const action=$('mirror-action');
+  $('mirror-zoom').onclick=()=>{zoomed=!zoomed;frame();};
+  $('mirror-compare').onclick=()=>{
+   if(comparing){renderHeroCreatorPreview();return;}
+   comparing=true;panel.innerHTML=original;frame();
+  };
+  action.onchange=()=>{
+   panel.classList.remove('preview-casting');
+   panel.dataset.motionAction=action.value;
+   zoomed=false;frame();HeroMotion.preview();
+  };
+  $('mirror-walk').onchange=e=>{
+   if(owner()!==editing)return;
+   const name=e.target.value;
+   memory.set(editing,name);
+   try{localStorage.setItem(key(editing),name);}
+   catch{$('hero-creator-status').textContent='This walk is available for this visit only.';}
+   action.value='walk';action.onchange();
+  };
+  $('hero-preview-spell').addEventListener('click',()=>{
+   if(comparing)renderHeroCreatorPreview();
+   zoomed=false;frame();
+  },true);
+ }
+ return {setup,begin,changed,walk};
+})();
 // Presentation only. The existing game owns all input, clocks, collisions and scoring.
 const HeroMotion=(()=>{
  const ns='http://www.w3.org/2000/svg',cache=new Map();let rigs=[],raf=0,dirty=true,media,observer,frames=0,scans=0,hiddenAt=0;
@@ -5143,10 +5267,16 @@ const HeroMotion=(()=>{
  function blend(a,b,t){const r={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))r[k]=mix(a[k]||0,b[k]||0,t);return r;}
  function intent(c){const n=c.node,lib=n.closest('.lib-hero-sprite'),scene=n.closest('.spell-scene');let key,state='listening';
   if(lib){state=lib.dataset.motionAction||(lib.className.match(/lib-v4-([\w-]+)/)||[])[1]||'idle';if(lib.closest('#lib-overlay')?.dataset.scene==='complete')state='victory';state={idle:'listening',recovering:'hit',defeated:'defeat',cast:'casting',ward:'shield'}[state]||state;key='lib:'+state;}
+  else if(n.closest('.sm-hero,.rr-stage .rr-hero')){
+   state=n.closest('.stepping,.rr-walking')?'walk':'listening';key='village:'+state;
+  }
   else if(n.closest('.court-actor,.land-hero')){state=n.closest('.court-actor,.land-hero').classList.contains('walking')?'run':'listening';key='courtyard:'+state;}
   else if(n.closest('#ellery-avatar')&&typeof questWalking!=='undefined'){state=questWalking?'run':'listening';key='map:'+state;}
   else if(scene&&typeof duel!=='undefined'&&duel){const d=duel;key='duel:'+d.land+':'+d.index+':'+d.phase+':'+d.correct+':'+Boolean(d.fxActive)+':'+Boolean(d.signaturePending)+':'+Boolean(d.signatureThisAnswer);state=d.phase==='won'?'victory':d.phase==='lost'?'defeat':d.phase==='result'?(d.correct?(d.fxActive&&!d.signaturePending?'spell':'reaction'):(d.fxActive?(d.tacticOutcome==='block'?'shield':d.tacticOutcome==='guard'?'reaction':'incoming'):'reaction')):'listening';}
   else if(n.closest('.preview-casting')){key='preview:cast';state='spell';}
+  else if(n.closest('#hero-live-preview')){
+   state=n.closest('#hero-live-preview').dataset.motionAction||'listening';key='preview:'+state;
+  }
   else{state={idle:'listening',cast:'spell',hit:'hit',victory:n.closest('.rigby-reunion,.rescue-reunion,.rescue-custom-hero,.rigby-reunion-hero,.castle-reunion-hero')?'reunion':'victory'}[n.dataset.heroPose]||'listening';key='pose:'+state;}
   return{state,key};
  }
@@ -5167,8 +5297,34 @@ const HeroMotion=(()=>{
  function legIK(side,dx,dy){const left=side==='left',h=left?[140,275]:[180,275],k=left?[121,313]:[200,313],a=left?[94,355]:[223,355],u=Math.hypot(k[0]-h[0],k[1]-h[1]),v=Math.hypot(a[0]-k[0],a[1]-k[1]),x=a[0]-h[0]-dx,y=a[1]-h[1]-dy,d=clamp(Math.hypot(x,y),Math.abs(u-v)+.01,u+v-.01),axis=Math.atan2(y,x),sign=left?1:-1,theta=axis+sign*Math.acos(clamp((u*u+d*d-v*v)/(2*u*d),-1,1)),kx=h[0]+dx+u*Math.cos(theta),ky=h[1]+dy+u*Math.sin(theta),phi=Math.atan2(a[1]-ky,a[0]-kx),initial=Math.atan2(k[1]-h[1],k[0]-h[0]),initial2=Math.atan2(a[1]-k[1],a[0]-k[0]);
   return{hip:deg(theta-initial),knee:deg(phi-initial2)-deg(theta-initial),ankle:-deg(phi-initial2)};
  }
+ // Cadence, arm swing, lift, lean and knee bend only affect the painted rig.
+ const gait={
+  Adventurous:[9,18,5,3,28],Playful:[10,23,10,1,38],Royal:[7,9,2,-4,16],
+  Curious:[8,12,4,5,23],Brave:[9,22,4,-3,32],Sneaky:[8,10,2,10,37],
+  Magical:[5,7,4,-2,12],Excited:[12,25,9,6,40]
+ };
+ function stridePose(go,style,clock,reduced){
+  const [speed,swing,lift,lean,bend]=gait[style]||gait.Adventurous;
+  const phase=clock*speed,s=reduced?0:Math.sin(phase),bounce=s*s;
+  go.torso+=lean;go.head-=lean*.55;
+  go.drop+=style==='Magical'?-12+s*lift:style==='Sneaky'?9-bounce*lift:-bounce*lift;
+  if(style==='Curious'&&!reduced)go.head+=Math.sin(clock*2)*9;
+  if(style==='Playful')go.head+=s*5;
+  for(const side of ['left','right']){
+   const sign=side==='left'?1:-1;
+   const swingLeg=s*sign,fold=reduced?0:Math.max(0,-Math.cos(phase)*sign)*bend;
+   go[side+'-hip']=swingLeg*swing-sign*fold*.4;
+   go[side+'-knee']=sign*fold;
+   go[side+'-ankle']=-go[side+'-hip']-sign*fold*.72;
+   go[side+'-shoulder']-=swingLeg*swing;
+   go[side+'-elbow']+=sign*(style==='Excited'?22:style==='Sneaky'?16:fold*.2);
+   go[side+'-wrist']+=swingLeg*7;
+  }
+ }
  function draw(c,now){const dt=clamp((now-c.last)/1000,0,.05);c.last=now;c.clock+=dt;const wanted=intent(c),reduced=media.matches;
-  if(c.event!==wanted.key){c.event=wanted.key;c.from={...c.base};c.start=now;}
+  if(c.event!==wanted.key||(!c.walk&&(wanted.state==='walk'||wanted.key==='courtyard:run'))){
+   if(wanted.state==='walk'||wanted.key==='courtyard:run')c.walk=HeroStudio.walk();
+   c.event=wanted.key;c.from={...c.base};c.start=now;}
   const t=(now-c.start)/1000;let state=wanted.state,go;
   if(state==='spell'&&!reduced){if(t<.075){state='anticipation';go=blend(c.from,target(state),t/.075)}else if(t<.155){state='casting';go=blend(target('anticipation'),target(state),(t-.075)/.08)}else if(t<.36){state='follow-through';go=blend(target('casting'),target(state),(t-.155)/.205)}else{state='follow-through';go=blend(target('follow-through'),target('listening'),(t-.36)/.72)}}
   else if(state==='incoming'){state=t<.68?'anticipation':t<1.06?'hit':'reaction';go=blend(t<.68?c.from:target('listening'),target(state),t<.68?t/.18:(t-.68)/.12)}
@@ -5194,15 +5350,20 @@ const HeroMotion=(()=>{
   }
   const library=!!c.node.closest('.lib-hero-sprite'),follow=1-Math.exp(-dt/.035);
   if(library&&!reduced){for(const key of ['head','torso','left-shoulder','left-elbow','left-wrist','right-shoulder','right-elbow','right-wrist','drop','shift'])if(Number.isFinite(c.values[key]))go[key]=c.values[key]+(go[key]-c.values[key])*follow;if(c.previousState!==state&&['run','jump'].includes(c.previousState))c.settleUntil=now+150;}
-  if(state==='run'){const stride=reduced?0:Math.sin(clock*12.8);go['left-hip']=stride*24;go['right-hip']=-stride*24;go['left-knee']=Math.max(0,-stride)*42;go['right-knee']=-Math.max(0,stride)*42;go['left-ankle']=-go['left-hip']-go['left-knee'];go['right-ankle']=-go['right-hip']-go['right-knee'];go['left-shoulder']=-stride*19;go['right-shoulder']=stride*16;go['left-elbow']=-22-Math.max(0,-stride)*16;go['right-elbow']=-12-Math.max(0,stride)*13;}
+  if(state==='wave'||state==='dance'){
+   const beat=reduced?0:Math.sin(clock*6);
+   go['left-shoulder']=54;go['left-elbow']=42+beat*19;go['left-wrist']=beat*12;
+   if(state==='dance'){
+    go.shift=beat*10;go.drop=4+beat*beat*7;go.torso=-beat*8;go.head=beat*9;
+    go['right-shoulder']=-14+beat*10;
+   }
+  }
+  if(state==='walk'||wanted.key==='courtyard:run'){
+   stridePose(go,c.walk,clock,reduced);
+  }
+  else if(state==='run'){const stride=reduced?0:Math.sin(clock*12.8);go['left-hip']=stride*24;go['right-hip']=-stride*24;go['left-knee']=Math.max(0,-stride)*42;go['right-knee']=-Math.max(0,stride)*42;go['left-ankle']=-go['left-hip']-go['left-knee'];go['right-ankle']=-go['right-hip']-go['right-knee'];go['left-shoulder']=-stride*19;go['right-shoulder']=stride*16;go['left-elbow']=-22-Math.max(0,-stride)*16;go['right-elbow']=-12-Math.max(0,stride)*13;}
   else if(state==='jump'){Object.assign(go,{'left-hip':18,'left-knee':22,'left-ankle':-15,'right-hip':-15,'right-knee':-30,'right-ankle':16});}
   else for(const side of ['left','right']){const ik=legIK(side,go.shift,go.drop);go[side+'-hip']=ik.hip;go[side+'-knee']=ik.knee;go[side+'-ankle']=ik.ankle;}
-  if (court && state==='run') {
-    const stride = Math.sin(clock*12.8);
-    go.drop -= 5*stride*stride;
-    go.head -= stride*2;
-    go['right-wrist'] -= stride*9;
-  }
   if(library&&!reduced&&(state==='run'||state==='jump'||now<(c.settleUntil||0)))for(const side of ['left','right'])for(const part of ['hip','knee','ankle']){const key=side+'-'+part;if(Number.isFinite(c.values[key]))go[key]=c.values[key]+(go[key]-c.values[key])*follow;}c.previousState=state;
   const spread={anticipation:-2,casting:-6,'follow-through':-3,victory:-9,reunion:-9,jump:-10,hit:4,defeat:6,duck:8,shield:-5}[state]||0;
   Object.assign(go,{cape:reduced?0:Math.sin(clock*1.05-.7)*1.25-(go['left-shoulder']||0)*.055,hair:reduced?0:Math.sin(clock*1.4-.5)*.55,'hair-back':go.head*.55+(reduced?0:Math.sin(clock*1.2-.6)*.4),skirt:reduced?0:Math.sin(clock*1.1-.6)*.65+go.torso*.3-go['left-shoulder']*.02,'wing-left':spread+(reduced?0:Math.sin(clock*.95)*1.7),'wing-right':spread+(reduced?0:Math.sin(clock*.95-.45)*1.4),'ear-left':quiet*2.2-go.head*.14,'ear-right':-quiet*1.1+go.head*.1});
@@ -5942,6 +6103,7 @@ function renderHeroPresets(){
 function renderHeroCreatorPreview(){
  const root=$('hero-live-preview');root.style.setProperty('--hero-magic',heroMagicColor(avatarLook));
  root.innerHTML='<svg viewBox="-35 -8 390 440" role="img" aria-label="Full-body hero '+esc(heroName)+', '+esc(heroLookDescription())+'">'+renderGameHero(avatarLook,{idPrefix:'hero-live',pose:'idle'})+'<g class="creator-spell-glyph" transform="translate('+gameHeroWeaponFocus().x+' '+gameHeroWeaponFocus().y+')">'+heroMagicGlyph(avatarLook)+'</g></svg>';
+ HeroStudio.changed();
  $('hero-preview-name').textContent=heroName;$('hero-preview-name').classList.toggle('hero-name-long',heroName.length>14);$('hero-preview-description').textContent=heroLookDescription();
  $('hero-magic-swatch').style.background=heroMagicColor(avatarLook);
  $('hero-magic-label').textContent=heroOptionLabel('magicColor',avatarLook.magicColor)+' '+heroOptionLabel('magicStyle',avatarLook.magicStyle).toLowerCase();
@@ -5966,7 +6128,7 @@ function openHeroCreator(origin='home'){
  if($('hero-name').value.trim()&&$('hero-name').value!==heroName)heroName=cleanHeroName($('hero-name').value);
  $('creator-hero-name').value=heroName;
  $('hero-done').textContent=origin==='settings'?'Save & return →':duel||questProgress>0||questRunStats.answered>0?'Return to adventure →':'Begin Adventure →';
- renderHeroPresets();renderHeroChoices();renderHeroCreatorPreview();savePantherPreferences();dialog.showModal();$('hero-creator-title').focus({preventScroll:true});
+ renderHeroPresets();renderHeroChoices();renderHeroCreatorPreview();savePantherPreferences();HeroStudio.begin();dialog.showModal();$('hero-creator-title').focus({preventScroll:true});
 }
 function finishHeroCreator(){
  clearTimeout(heroCreatorPreviewTimer);$('hero-live-preview').classList.remove('preview-casting');heroName=cleanHeroName($('creator-hero-name').value);savePantherPreferences();pantherCreatorSeen=true;
@@ -5979,6 +6141,7 @@ function finishHeroCreator(){
  heroCreatorDuel=null;heroCreatorGame=null;heroCreatorResumeDuel=false;heroCreatorResumeGame=false;
 }
 function setupHeroCreator(){
+ HeroStudio.setup();
  $('build-hero').onclick=()=>openHeroCreator('home');$('settings-hero').onclick=()=>openHeroCreator('settings');
  $('hero-close').onclick=()=>$('hero-creator').close();
  $('hero-done').onclick=()=>{heroCreatorStarting=true;$('hero-creator').close()};
@@ -9574,7 +9737,7 @@ const AcademyStore=(()=>{
     const style=document.createElement('style');
     const sheets={
       'rr-sprite.sm-bots':'bots','rr-sprite.sm-goods':'goods','rr-scene.sm-suite,.sm-room':'suites',
-      'sm-stage,.rr-canvas0':'marketMap','sm-stage.tall':'marketTall','sm-merchant':'keepers','sm-counter,.sm-postcard':'shops',
+      'sm-stage,.rr-canvas0':'marketMap','sm-stage.tall':'marketTall','sm-merchant':'keepers','sm-counter,.sm-postcard,.hero-preview-panel':'shops',
       'rr-building':'village','rr-sprite':'market','rr-night':'nights','rr-scene':'cottage','rr-peaks':'court','rr-moon':'moon'
     };
     for(const it of catalog)if(it.paint&&it.paint!=='marketMap')sheets['rr-'+it.id]=it.paint;

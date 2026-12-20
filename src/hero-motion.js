@@ -18,10 +18,16 @@ const HeroMotion=(()=>{
  function blend(a,b,t){const r={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))r[k]=mix(a[k]||0,b[k]||0,t);return r;}
  function intent(c){const n=c.node,lib=n.closest('.lib-hero-sprite'),scene=n.closest('.spell-scene');let key,state='listening';
   if(lib){state=lib.dataset.motionAction||(lib.className.match(/lib-v4-([\w-]+)/)||[])[1]||'idle';if(lib.closest('#lib-overlay')?.dataset.scene==='complete')state='victory';state={idle:'listening',recovering:'hit',defeated:'defeat',cast:'casting',ward:'shield'}[state]||state;key='lib:'+state;}
+  else if(n.closest('.sm-hero,.rr-stage .rr-hero')){
+   state=n.closest('.stepping,.rr-walking')?'walk':'listening';key='village:'+state;
+  }
   else if(n.closest('.court-actor,.land-hero')){state=n.closest('.court-actor,.land-hero').classList.contains('walking')?'run':'listening';key='courtyard:'+state;}
   else if(n.closest('#ellery-avatar')&&typeof questWalking!=='undefined'){state=questWalking?'run':'listening';key='map:'+state;}
   else if(scene&&typeof duel!=='undefined'&&duel){const d=duel;key='duel:'+d.land+':'+d.index+':'+d.phase+':'+d.correct+':'+Boolean(d.fxActive)+':'+Boolean(d.signaturePending)+':'+Boolean(d.signatureThisAnswer);state=d.phase==='won'?'victory':d.phase==='lost'?'defeat':d.phase==='result'?(d.correct?(d.fxActive&&!d.signaturePending?'spell':'reaction'):(d.fxActive?(d.tacticOutcome==='block'?'shield':d.tacticOutcome==='guard'?'reaction':'incoming'):'reaction')):'listening';}
   else if(n.closest('.preview-casting')){key='preview:cast';state='spell';}
+  else if(n.closest('#hero-live-preview')){
+   state=n.closest('#hero-live-preview').dataset.motionAction||'listening';key='preview:'+state;
+  }
   else{state={idle:'listening',cast:'spell',hit:'hit',victory:n.closest('.rigby-reunion,.rescue-reunion,.rescue-custom-hero,.rigby-reunion-hero,.castle-reunion-hero')?'reunion':'victory'}[n.dataset.heroPose]||'listening';key='pose:'+state;}
   return{state,key};
  }
@@ -42,8 +48,34 @@ const HeroMotion=(()=>{
  function legIK(side,dx,dy){const left=side==='left',h=left?[140,275]:[180,275],k=left?[121,313]:[200,313],a=left?[94,355]:[223,355],u=Math.hypot(k[0]-h[0],k[1]-h[1]),v=Math.hypot(a[0]-k[0],a[1]-k[1]),x=a[0]-h[0]-dx,y=a[1]-h[1]-dy,d=clamp(Math.hypot(x,y),Math.abs(u-v)+.01,u+v-.01),axis=Math.atan2(y,x),sign=left?1:-1,theta=axis+sign*Math.acos(clamp((u*u+d*d-v*v)/(2*u*d),-1,1)),kx=h[0]+dx+u*Math.cos(theta),ky=h[1]+dy+u*Math.sin(theta),phi=Math.atan2(a[1]-ky,a[0]-kx),initial=Math.atan2(k[1]-h[1],k[0]-h[0]),initial2=Math.atan2(a[1]-k[1],a[0]-k[0]);
   return{hip:deg(theta-initial),knee:deg(phi-initial2)-deg(theta-initial),ankle:-deg(phi-initial2)};
  }
+ // Cadence, arm swing, lift, lean and knee bend only affect the painted rig.
+ const gait={
+  Adventurous:[9,18,5,3,28],Playful:[10,23,10,1,38],Royal:[7,9,2,-4,16],
+  Curious:[8,12,4,5,23],Brave:[9,22,4,-3,32],Sneaky:[8,10,2,10,37],
+  Magical:[5,7,4,-2,12],Excited:[12,25,9,6,40]
+ };
+ function stridePose(go,style,clock,reduced){
+  const [speed,swing,lift,lean,bend]=gait[style]||gait.Adventurous;
+  const phase=clock*speed,s=reduced?0:Math.sin(phase),bounce=s*s;
+  go.torso+=lean;go.head-=lean*.55;
+  go.drop+=style==='Magical'?-12+s*lift:style==='Sneaky'?9-bounce*lift:-bounce*lift;
+  if(style==='Curious'&&!reduced)go.head+=Math.sin(clock*2)*9;
+  if(style==='Playful')go.head+=s*5;
+  for(const side of ['left','right']){
+   const sign=side==='left'?1:-1;
+   const swingLeg=s*sign,fold=reduced?0:Math.max(0,-Math.cos(phase)*sign)*bend;
+   go[side+'-hip']=swingLeg*swing-sign*fold*.4;
+   go[side+'-knee']=sign*fold;
+   go[side+'-ankle']=-go[side+'-hip']-sign*fold*.72;
+   go[side+'-shoulder']-=swingLeg*swing;
+   go[side+'-elbow']+=sign*(style==='Excited'?22:style==='Sneaky'?16:fold*.2);
+   go[side+'-wrist']+=swingLeg*7;
+  }
+ }
  function draw(c,now){const dt=clamp((now-c.last)/1000,0,.05);c.last=now;c.clock+=dt;const wanted=intent(c),reduced=media.matches;
-  if(c.event!==wanted.key){c.event=wanted.key;c.from={...c.base};c.start=now;}
+  if(c.event!==wanted.key||(!c.walk&&(wanted.state==='walk'||wanted.key==='courtyard:run'))){
+   if(wanted.state==='walk'||wanted.key==='courtyard:run')c.walk=HeroStudio.walk();
+   c.event=wanted.key;c.from={...c.base};c.start=now;}
   const t=(now-c.start)/1000;let state=wanted.state,go;
   if(state==='spell'&&!reduced){if(t<.075){state='anticipation';go=blend(c.from,target(state),t/.075)}else if(t<.155){state='casting';go=blend(target('anticipation'),target(state),(t-.075)/.08)}else if(t<.36){state='follow-through';go=blend(target('casting'),target(state),(t-.155)/.205)}else{state='follow-through';go=blend(target('follow-through'),target('listening'),(t-.36)/.72)}}
   else if(state==='incoming'){state=t<.68?'anticipation':t<1.06?'hit':'reaction';go=blend(t<.68?c.from:target('listening'),target(state),t<.68?t/.18:(t-.68)/.12)}
@@ -69,15 +101,20 @@ const HeroMotion=(()=>{
   }
   const library=!!c.node.closest('.lib-hero-sprite'),follow=1-Math.exp(-dt/.035);
   if(library&&!reduced){for(const key of ['head','torso','left-shoulder','left-elbow','left-wrist','right-shoulder','right-elbow','right-wrist','drop','shift'])if(Number.isFinite(c.values[key]))go[key]=c.values[key]+(go[key]-c.values[key])*follow;if(c.previousState!==state&&['run','jump'].includes(c.previousState))c.settleUntil=now+150;}
-  if(state==='run'){const stride=reduced?0:Math.sin(clock*12.8);go['left-hip']=stride*24;go['right-hip']=-stride*24;go['left-knee']=Math.max(0,-stride)*42;go['right-knee']=-Math.max(0,stride)*42;go['left-ankle']=-go['left-hip']-go['left-knee'];go['right-ankle']=-go['right-hip']-go['right-knee'];go['left-shoulder']=-stride*19;go['right-shoulder']=stride*16;go['left-elbow']=-22-Math.max(0,-stride)*16;go['right-elbow']=-12-Math.max(0,stride)*13;}
+  if(state==='wave'||state==='dance'){
+   const beat=reduced?0:Math.sin(clock*6);
+   go['left-shoulder']=54;go['left-elbow']=42+beat*19;go['left-wrist']=beat*12;
+   if(state==='dance'){
+    go.shift=beat*10;go.drop=4+beat*beat*7;go.torso=-beat*8;go.head=beat*9;
+    go['right-shoulder']=-14+beat*10;
+   }
+  }
+  if(state==='walk'||wanted.key==='courtyard:run'){
+   stridePose(go,c.walk,clock,reduced);
+  }
+  else if(state==='run'){const stride=reduced?0:Math.sin(clock*12.8);go['left-hip']=stride*24;go['right-hip']=-stride*24;go['left-knee']=Math.max(0,-stride)*42;go['right-knee']=-Math.max(0,stride)*42;go['left-ankle']=-go['left-hip']-go['left-knee'];go['right-ankle']=-go['right-hip']-go['right-knee'];go['left-shoulder']=-stride*19;go['right-shoulder']=stride*16;go['left-elbow']=-22-Math.max(0,-stride)*16;go['right-elbow']=-12-Math.max(0,stride)*13;}
   else if(state==='jump'){Object.assign(go,{'left-hip':18,'left-knee':22,'left-ankle':-15,'right-hip':-15,'right-knee':-30,'right-ankle':16});}
   else for(const side of ['left','right']){const ik=legIK(side,go.shift,go.drop);go[side+'-hip']=ik.hip;go[side+'-knee']=ik.knee;go[side+'-ankle']=ik.ankle;}
-  if (court && state==='run') {
-    const stride = Math.sin(clock*12.8);
-    go.drop -= 5*stride*stride;
-    go.head -= stride*2;
-    go['right-wrist'] -= stride*9;
-  }
   if(library&&!reduced&&(state==='run'||state==='jump'||now<(c.settleUntil||0)))for(const side of ['left','right'])for(const part of ['hip','knee','ankle']){const key=side+'-'+part;if(Number.isFinite(c.values[key]))go[key]=c.values[key]+(go[key]-c.values[key])*follow;}c.previousState=state;
   const spread={anticipation:-2,casting:-6,'follow-through':-3,victory:-9,reunion:-9,jump:-10,hit:4,defeat:6,duck:8,shield:-5}[state]||0;
   Object.assign(go,{cape:reduced?0:Math.sin(clock*1.05-.7)*1.25-(go['left-shoulder']||0)*.055,hair:reduced?0:Math.sin(clock*1.4-.5)*.55,'hair-back':go.head*.55+(reduced?0:Math.sin(clock*1.2-.6)*.4),skirt:reduced?0:Math.sin(clock*1.1-.6)*.65+go.torso*.3-go['left-shoulder']*.02,'wing-left':spread+(reduced?0:Math.sin(clock*.95)*1.7),'wing-right':spread+(reduced?0:Math.sin(clock*.95-.45)*1.4),'ear-left':quiet*2.2-go.head*.14,'ear-right':-quiet*1.1+go.head*.1});
