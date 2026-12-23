@@ -18,7 +18,7 @@ const HeroMotion=(()=>{
  function blend(a,b,t){const r={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))r[k]=mix(a[k]||0,b[k]||0,t);return r;}
  function intent(c){const n=c.node,lib=n.closest('.lib-hero-sprite'),scene=n.closest('.spell-scene');let key,state='listening';
   if(lib){state=lib.dataset.motionAction||(lib.className.match(/lib-v4-([\w-]+)/)||[])[1]||'idle';if(lib.closest('#lib-overlay')?.dataset.scene==='complete')state='victory';state={idle:'listening',recovering:'hit',defeated:'defeat',cast:'casting',ward:'shield'}[state]||state;key='lib:'+state;}
-  else if(n.closest('.sm-hero,.rr-stage .rr-hero')){
+  else if(n.closest('.village-hero,.sm-hero,.rr-stage .rr-hero')){
    state=n.closest('.stepping,.rr-walking')?'walk':'listening';key='village:'+state;
   }
   else if(n.closest('.court-actor,.land-hero')){state=n.closest('.court-actor,.land-hero').classList.contains('walking')?'run':'listening';key='courtyard:'+state;}
@@ -32,7 +32,7 @@ const HeroMotion=(()=>{
   return{state,key};
  }
  function scan(now){dirty=false;scans++;const next=[];
-  const modal=document.querySelector('dialog[open]');
+  const modal=[...document.querySelectorAll('dialog[open]')].at(-1);
   for(const node of document.querySelectorAll('.hero-motion-rig')){
    if(modal&&!modal.contains(node))continue;
    if(node.closest('.hero-preset,.hero-thumb-choice,[hidden],[inert]'))continue;const dialog=node.closest('dialog');if(dialog&&!dialog.open)continue;const b=node.getBoundingClientRect();if(b.width<34||b.height<42||(!node.closest('.spell-scene')&&(b.bottom<0||b.top>innerHeight||b.right<0||b.left>innerWidth)))continue;

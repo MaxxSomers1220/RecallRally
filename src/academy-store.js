@@ -568,7 +568,7 @@ const AcademyStore=(()=>{
       dialog.classList.toggle('sm-journal',book);
       const greeting=group==='Moon Nights'?'Tap a treasure to try it in your room.':
         'Tap ☆ to pin a goal or ♡ Save to add a favorite.';
-      const back=marketVisit?'Market':onReturn?'Results':'Courtyard';
+      const back=marketVisit?'Market':opener.closest('.rr-village')?'Village':onReturn?'Results':'Courtyard';
       const last=trail.at(-1);
       const scroll=find('.rr-grid')?.scrollTop||0;
       const nav=find('nav')?.scrollLeft||0;

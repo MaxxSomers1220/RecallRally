@@ -139,13 +139,13 @@ const StarlightMarket=(()=>{
     opener.focus({preventScroll:true});show();panel.showModal();
   }
 
-  function open(opener){
+  function open(opener,onReturn){
     const dialog=document.createElement('dialog'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     dialog.className='sm-map';dialog.setAttribute('aria-label','Starlight Market');
     const owner=RallyLearning.activeProfile().id;
     const query=s=>dialog.querySelector(s);
     const button=(id,caption)=>`<button data-sm="${id}">${caption}</button>`;
-    dialog.innerHTML=`<header>${button('back','‹ Academy')}<h2>Starlight Market</h2>
+    dialog.innerHTML=`<header>${button('back',onReturn?'‹ Village':'‹ Academy')}<h2>Starlight Market</h2>
       <div class="sm-purse"><button data-sm="goal" hidden></button>
       <span class="sm-coins">${AcademyStore.coin}<b data-coin-total></b></span></div></header>
       <div class="sm-stage" tabindex="-1" role="group" aria-label="Tap a storefront or follow paths with arrow keys. Enter opens the nearest door.">
@@ -334,7 +334,7 @@ const StarlightMarket=(()=>{
     dialog.onkeyup=e=>{if(keys[e.key.toLowerCase()])held=null;};
     dialog.onfocusout=()=>{held=null;};
     const resize=new ResizeObserver(layout);
-    dialog.onclose=()=>{stop();clearTimeout(glimmerTimer);resize.disconnect();dialog.remove();renderAvatarPreview();opener.focus({preventScroll:true});};
+    dialog.onclose=()=>{stop();clearTimeout(glimmerTimer);resize.disconnect();dialog.remove();renderAvatarPreview();onReturn?.();opener.focus({preventScroll:true});};
     dialog.showModal();layout();stage.focus();resize.observe(stage);
   }
   return {open,guide,shops,merchant,sheet,plan,path};
