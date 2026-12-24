@@ -157,7 +157,8 @@ function openAcademyVillage(opener,returnToCampus){
     {title:'Starlight Market',x:-10,z:1.35},
     {title:'Panther Academy',x:0,z:-3.8},
     {title:'My House',x:10,z:1.35},
-    {title:'Field Workshops',x:0,z:7}
+    {title:'Field Workshops',x:0,z:7},
+    {title:'Go fishing',x:.85,z:6.8}
   ];
   dialog.innerHTML='<canvas tabindex="0" aria-label="Tap a path to walk, or use arrow keys and Enter"></canvas>'+
     '<div class="village-hero" aria-hidden="true"></div>'+
@@ -184,8 +185,8 @@ function openAcademyVillage(opener,returnToCampus){
     hero.style.cssText='left:'+px(x)+'px;top:'+py(z)+'px;width:'+scale*2.65+'px';
     doors.forEach((d,i)=>{
       const btn=find('[data-door="'+i+'"]'),half=btn.offsetWidth/2+6;
-      btn.style.left=clamp(px(i===3?-4.8:d.x),half,width-half)+'px';
-      const top=i===3?Math.min(height-83,py(8.9)):Math.max(84,py(d.z)-scale*(i===1?5.6:4.9));
+      btn.style.left=clamp(px(i===3?-4.8:i===4?4.8:d.x),half,width-half)+'px';
+      const top=i>=3?Math.min(height-83,py(8.9)):Math.max(84,py(d.z)-scale*(i===1?5.6:4.9));
       btn.style.top=top+'px';
       btn.classList.toggle('near',Math.hypot(d.x-x,d.z-z)<1.1);
     });
@@ -222,7 +223,8 @@ function openAcademyVillage(opener,returnToCampus){
       if(!dialog.open)return;
       inside=false;if(!renderer)return;refresh();resize();hint.textContent='Welcome back to the village';
     }
-    if(index===0)StarlightMarket.open(button,resume);
+    if(index===4)Lakeside.fish(button,resume);
+    else if(index===0)StarlightMarket.open(button,resume);
     else AcademyStore.open(true,button,null,resume);
   }
   function walk(now){
@@ -265,7 +267,7 @@ function openAcademyVillage(opener,returnToCampus){
     stop();
     const u=clamp(cx+(e.clientX-width/2)/scale,-12,12);
     const v=((e.clientY-height/2)/scale-2*cos)/sin;
-    if(v>=6.4&&u>=-5.8&&u<=1.65){visit(3);return;}
+    if(v>=6.4){visit(u>=-5.8&&u< -1.5?3:4);return;}
     const door=doors.findIndex((d,i)=>i<3&&Math.abs(d.x-u)<3.1&&v<d.z);
     if(door>=0){visit(door);return;}
     goal={x:u,z:clamp(v,Math.abs(u)<=1.25?-4:.85,3.95)};
@@ -280,7 +282,7 @@ function openAcademyVillage(opener,returnToCampus){
       e.preventDefault();goal=null;held.add(key);canvas.focus();
       if(!frame)frame=requestAnimationFrame(walk);
     }else if(e.key==='Enter'&&e.target===canvas&&!e.repeat){
-      const i=doors.findIndex(d=>Math.hypot(d.x-x,d.z-z)<1.5);
+      const i=z>5.5&&x>.25?4:doors.findIndex(d=>Math.hypot(d.x-x,d.z-z)<1.5);
       if(i>=0)enter(i);else hint.textContent='Move closer to a door or tap its sign';
     }
   };

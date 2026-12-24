@@ -3084,6 +3084,91 @@ dialog.sm-guide[open]{
  .sm-stepper small{font-size:11px}
  .sm-stepper .rr-note{font-size:11px}
 }
+.sm-map .lake-stall,.rr-shop [data-act=fridge]{
+ position:absolute;background:none;border:0;box-shadow:none;display:flex;align-items:center;flex-direction:column;
+ padding:0;z-index:6;filter:drop-shadow(0 3px 3px #210b2788)
+}
+.sm-map .lake-stall{left:67%;top:74%;width:clamp(62px,10vmin,114px);transform:translate(-50%,-50%)}
+.sm-map .tall .lake-stall{left:50%;top:84%}
+.lake-stall svg,.rr-shop [data-act=fridge] svg{width:100%}
+.rr-shop [data-act=fridge]{width:12%;right:20%;bottom:33%;z-index:102}
+.lake-stall span,.rr-shop [data-act=fridge] span{
+ background:linear-gradient(#254e62,#191835);border:1px solid #ffd285;border-radius:15px;padding:4px 9px;
+ color:#fff4d2;font:bold clamp(12px,1.8vmin,18px) Georgia;white-space:nowrap;margin-top:-6px
+}
+.sm-guide [data-grocer]{background:linear-gradient(135deg,#25685e,#173c50)}
+.sm-guide [data-grocer][hidden]{display:none}
+dialog.lake-panel[open]{
+ box-sizing:border-box;padding:clamp(10px,2vmin,20px);margin:auto;width:min(95vw,840px);max-width:none;max-height:94dvh;
+ background:linear-gradient(155deg,#284667,#272044 76%);color:#fff6da;box-shadow:inset 0 0 0 4px #111832,inset 0 0 0 5px #c09154,0 12px 60px #120e37aa;
+ border:2px solid #ffde99;border-radius:24px;overflow:auto;overscroll-behavior:contain;font:600 clamp(14px,2vmin,18px)/1.35 system-ui
+}
+.lake-panel::backdrop{background:#11152bb0;backdrop-filter:blur(6px)}
+.lake-panel button{
+ border:1px solid #fcdb99;border-radius:14px;background:#233858;color:#fff4d1;font:inherit;
+ min-height:44px;min-width:44px;padding:7px 13px;cursor:pointer;touch-action:manipulation;margin:0
+}
+.lake-panel button:focus-visible{outline:3px solid #76fff3;outline-offset:1px}
+.lake-head,.lake-actions,.lake-intro{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.lake-head h2{flex:1;font:bold clamp(19px,3.7vmin,35px)/1.1 Georgia;text-align:center;color:#fff2cb;margin:0}
+.lake-head b{white-space:nowrap;color:#ffda8a}
+.lake-intro{justify-content:center;text-align:center;padding:12px 0;color:#ffe2ad}
+.lake-intro svg{width:65px;flex:none}
+.lake-shelves{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;padding:12px;border-radius:16px;
+ background:linear-gradient(125deg,#aed9e4,#639bbb);box-shadow:inset 0 3px 10px #183050aa
+}
+.lake-shelves p{grid-column:1/-1;text-align:center;padding:35px 10%;color:#122949}
+.lake-shelves button{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:radial-gradient(#fffef1,#ffe2aa);
+ color:#40203b;border:2px solid #bf8752;box-shadow:0 4px 0 #714349;padding:6px
+}
+.lake-shelves button[aria-pressed=true]{background:#bcfff3;outline:3px solid #177671}
+.lake-shelves strong{font:bold clamp(15px,2.2vmin,22px) Georgia}
+.lake-shelves svg{width:min(100%,14dvh,126px);filter:drop-shadow(0 4px 2px #4d2c452b)}
+.lake-actions{padding-top:12px;min-height:52px;flex-wrap:wrap;justify-content:center}
+.lake-actions output{flex:1;color:#fff3d3;min-width:130px;text-align:center}
+.lake-panel :is([data-reel],[data-confirm-food]){background:linear-gradient(#fff4a4,#ffb850);color:#462239;min-width:118px}
+.lake-panel [data-confirm-food]:disabled{opacity:.58}
+.lake-water{position:relative;aspect-ratio:2;margin-top:12px;border-radius:15px;overflow:hidden;background:linear-gradient(#ffb688,#ffe5b1 32%,#48d4df 33%,#154783)}
+.lake-water svg{display:block;width:100%}
+.lake-angler{position:absolute;left:6%;top:5%;width:18%}
+.lake-water button,.lake-hook{position:absolute;width:15%;transform:translate(-50%,-25%);background:none;border:none;box-shadow:none;padding:0;filter:drop-shadow(0 4px 3px #06294e66)}
+.lake-hook{pointer-events:none;transition:left .72s,top .62s}
+.lake-game:not([data-phase=waiting],[data-phase=bite],[data-phase=reel]) .lake-line{display:none}
+.lake-game:is([data-phase=bite],[data-phase=reel]) .lake-hook{filter:drop-shadow(0 0 6px #fff785)}
+.lake-game[data-phase=bite] [data-reel]{background:#75ffca}
+.lake-meter{margin:16px auto 0;width:90%;position:relative;height:22px;border-radius:20px;border:2px solid #ffe69c;background:linear-gradient(to right,#742746 27%,#31d99d 27% 73%,#742746 73%)}
+.lake-meter i{position:absolute;top:-7px;width:11px;height:32px;border-radius:10px;transform:translateX(-50%);background:white;box-shadow:0 0 0 2px #302153}
+@media(prefers-reduced-motion:no-preference){
+ .lake-water button svg{animation:lake-swim 3s ease-in-out infinite alternate}
+ .lake-water button:nth-of-type(2) svg{animation-delay:-2s}
+ @keyframes lake-swim{from{transform:translate(-19%,6%) rotate(-4deg)}to{transform:translate(15%,-6%) rotate(4deg)}}
+}
+@media(prefers-reduced-motion:reduce){.lake-hook{transition:none}}
+@media(max-width:540px){
+ .lake-head{gap:4px}
+ .lake-panel button{padding:5px}
+ .lake-water button{padding:0}
+ .lake-shelves{grid-template-columns:1fr 1fr;gap:9px;padding:7px}
+ .lake-shelves svg{width:65px}
+ .lake-shelves strong{font-size:14px}
+ .lake-actions output{flex-basis:100%}
+ .lake-intro{padding:6px 0}
+ .lake-intro svg{width:45px}
+}
+@media(max-height:500px){
+ .lake-water{max-width:64dvh;margin:4px auto}
+ .lake-actions{padding-top:4px}
+ .lake-meter{margin-top:7px;height:15px}
+ .lake-meter i{height:24px}
+ .sm-map .lake-stall svg{display:none}
+ .sm-map .lake-stall{top:76%;left:64%}
+}
+@media(max-height:390px){
+ .rr-village.flat output{display:none}
+ .rr-village.flat[open]{gap:6px;overflow:auto;justify-content:safe center}
+}
 </style>
 <style id="rally-startup-styles">
 /* No loading overlay without JavaScript; the normal help/fallback stays readable. */
@@ -9175,7 +9260,7 @@ const StarlightMarket=(()=>{
         <input type="search" aria-label="Find an item or shop" placeholder="Search for a pet, hat, shop…" autocomplete="off" enterkeyhint="search">
         <button data-clear hidden>Clear</button>
       </div>
-      <output aria-live="polite"></output><div class="sm-results"></div>`;
+      <button data-grocer>Food store · Honeydew Grocer</button><output aria-live="polite"></output><div class="sm-results"></div>`;
     document.body.append(panel);
     const input=panel.querySelector('input'),results=panel.querySelector('.sm-results');
     const clear=panel.querySelector('[data-clear]'),status=panel.querySelector('output');
@@ -9190,6 +9275,9 @@ const StarlightMarket=(()=>{
     });
     function show(){
       const query=normalize(input.value);
+      const grocer=panel.querySelector('[data-grocer]');
+      grocer.hidden=!!query&&
+        !normalize('Food store Honeydew Grocer groceries fruit snacks '+RallyWallet.food.filter(f=>f.price).map(f=>f.name).join(' ')).includes(query);
       clear.hidden=!input.value;
       results.scrollTop=0;
       results.classList.toggle('sm-matches',!!query);
@@ -9214,25 +9302,26 @@ const StarlightMarket=(()=>{
       });
       const hits=entries.filter(e=>matchers.every(matches=>e.words.some(matches)))
         .sort((a,b)=>Number(b.name.startsWith(query))-Number(a.name.startsWith(query)));
-      status.textContent=hits.length?hits.length+(hits.length===1?' match':' matches'):'Try a shorter word, like “cat” or “hat”.';
+      status.textContent=hits.length?hits.length+(hits.length===1?' match':' matches'):!grocer.hidden?'Find groceries at Honeydew Grocer.':'Try a shorter word, like “cat” or “hat”.';
       results.innerHTML=hits.map(({it})=>`<button data-match="${it.id}" style="--tint:${shops[it.shop].tone}">
         <span class="rr-thumb">${AcademyStore.icon(it)}</span>
         <span class="sm-caption"><b>${it.name}</b><span>${shops[it.shop].short}</span>
         <small>${data.owned.includes(it.id)?'✓ Owned':it.price+' coins'}${data.wish===it.id?' · Goal':data.favorites.includes(it.id)?' · ♥ Saved':''}</small></span>
-      </button>`).join('')||'<button data-reset>See all nine shops</button>';
+      </button>`).join('')||'<button data-reset>See all shops</button>';
     }
     input.oninput=show;
     panel.onkeydown=e=>{
       e.stopPropagation();
       if(e.key==='Enter'&&e.target===input&&!e.isComposing){
         e.preventDefault();
-        if(!e.repeat&&normalize(input.value))results.querySelector('[data-match]')?.click();
+        if(!e.repeat&&normalize(input.value))(results.querySelector('[data-match]')||panel.querySelector('[data-grocer]:not([hidden])'))?.click();
       }
     };
     panel.onclick=e=>{
       const btn=e.target.closest('button');
       if(!btn)return;
       if(btn===clear||btn.hasAttribute('data-reset')){input.value='';show();input.focus();return;}
+      if(btn.hasAttribute('data-grocer')){Lakeside.open(btn,'store',show);return;}
       panel.close();
       if(btn.hasAttribute('data-close'))return;
       const it=RallyWallet.items.get(btn.dataset.match);
@@ -9257,7 +9346,8 @@ const StarlightMarket=(()=>{
         <div class="sm-walker west" aria-hidden="true"></div><div class="sm-walker east" aria-hidden="true"></div>
         <div class="sm-hero" aria-hidden="true"></div>
         ${shops.map(s=>`<button data-shop="${s.i}" aria-label="${s.name}" style="--tint:${s.tone}"><span>${mark(s.i)}${s.short}</span></button>`).join('')}
-        <output class="sm-note" aria-live="polite"></output>
+        <button class="lake-stall" aria-label="Food store · Honeydew Grocer">${Lakeside.stall}<span>Food store</span></button>
+        <output class="sm-note"  aria-live="polite"></output>
       </div>
       <footer>${button('guide','Find a shop')}${button('directory','All items')}${button('dream','Dream Book')}${button('home','My House')}</footer>`;
     document.body.append(dialog);
@@ -9393,6 +9483,9 @@ const StarlightMarket=(()=>{
           enter(i);
         }else go(i);
         return;
+      }
+      if(btn?.matches('.lake-stall')){
+        stop();draw(map.points[at]);Lakeside.open(btn,'store',refresh);return;
       }
       if(btn?.dataset.sm==='guide'){
         stop();draw(map.points[at]);
@@ -9544,7 +9637,26 @@ const RallyWallet=(()=>{
   const fits=(item,room)=>!item?.unlock&&(item?.rooms?.includes(room)||extension(room)&&item?.rooms?.includes('House'));
 
   const items=new Map(catalog.map(item=>[item.id,item]));
-  const empty=()=>({coins:0,owned:[],wear:{},placed:{},salvage:[],wins:[],wish:null,favorites:[],plan:[],shades:{},welcome:false,rounds:0,planted:{},lights:{}});
+  // Consumables stack independently of permanent shop unlocks.
+  const food=[
+    ['apple','Honeycrisp apple',2],['pear','Golden pear',2],['berries','Moon berries',3],
+    ['milk','Meadow milk',3],['bread','Sunrise loaf',4],['cake','Starberry cake',6],
+    ['sunfin','Sunfin',0],['trout','Rainbow trout',0],['sapphire','Sapphire bass',0]
+  ].map(([id,name,price])=>({id,name,price}));
+  function stockFood(id,balance){
+    const purse=init(),item=food.find(f=>f.id===id);
+    if(!item||purse.coins<item.price||(item.price&&balance!==purse.coins))return false;
+    const count=purse.fridge[id]||0;
+    if(!Number.isSafeInteger(count+1))return false;
+    purse.fridge[id]=count+1;purse.coins-=item.price;save();return true;
+  }
+  function serveFood(id){
+    const fridge=init().fridge;
+    if(!Object.hasOwn(fridge,id))return false;
+    if(!--fridge[id])delete fridge[id];
+    save();return true;
+  }
+  const empty=()=>({coins:0,fridge:{},owned:[],wear:{},placed:{},salvage:[],wins:[],wish:null,favorites:[],plan:[],shades:{},welcome:false,rounds:0,planted:{},lights:{}});
   const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
   function position(item,room,x,y){
     if(!fits(item,room)||!Number.isFinite(x)||!Number.isFinite(y))return null;
@@ -9556,6 +9668,10 @@ const RallyWallet=(()=>{
     if(!source)return data;
     if(Number.isSafeInteger(source.coins)&&source.coins>=0)data.coins=source.coins;
     const valid=(list,allowed)=>[...new Set(Array.isArray(list)?list.filter(allowed):[])];
+    for(const {id} of food){
+      const count=source.fridge?.[id];
+      if(Number.isSafeInteger(count)&&count>0)data.fridge[id]=count;
+    }
     data.owned=valid(source.owned,id=>items.has(id));
     if(items.has(source.wish)&&!data.owned.includes(source.wish))data.wish=source.wish;
     data.favorites=valid(source.favorites,id=>items.has(id)&&!data.owned.includes(id));
@@ -9747,7 +9863,7 @@ const RallyWallet=(()=>{
     data.placed[id]=pos;save();
   }
   function pack(id){if(init().owned.includes(id)){delete data.placed[id];save();}}
-  return {catalog,items,fits,extension,plan,shade,favorite,init,answer,round,fountain,schoolActivity,beginFlight,buy,wish,welcome,toggleLight,equip,place,pack,position,placement,
+  return {food,stockFood,serveFood,catalog,items,fits,extension,plan,shade,favorite,init,answer,round,fountain,schoolActivity,beginFlight,buy,wish,welcome,toggleLight,equip,place,pack,position,placement,
     get current(){return owner===RallyLearning.activeProfile().id?data:init();},
     get session(){return session;}};
 })();
@@ -10554,6 +10670,7 @@ const AcademyStore=(()=>{
       return `${tabs([...rooms,...additions.map(i=>i.unlock)],room)}
         <div class="rr-stage"><div class="rr-scene ${roomClass(room)} ${editing?'editing':''}" tabindex="0" aria-label="${room}. ${hint}" style="${roomImage(room)}">
           ${placed(room)}${hero(wallet.current.wear,'house-hero')}
+          ${room==='House'&&!editing?Lakeside.fridgeButton:''}
           ${room==='Yard'&&!editing?'<button data-act="door" class="rr-door" aria-label="Enter the house">⌂</button>':''}
           ${room==='Yard'&&!editing?`<div class="sm-portals">${additions.map(a=>`<button data-tab="${a.unlock}" title="${a.name}" aria-label="Visit ${a.name}">${icon(a)}</button>`).join('')}</div>`:''}
           ${it?`<div aria-hidden="true" class="rr-zone ${it.wall?'wall':''}"></div>`:''}
@@ -10656,6 +10773,7 @@ const AcademyStore=(()=>{
       }
       if(act==='door'){enterRoom('House');return;}
       if(act==='decorate'){enterRoom(room,!editing);return;}
+      if(act==='fridge'){Lakeside.open(button,'fridge');return;}
       if(act==='shelf'){keepsakes();return;}
       if(act==='browse'){browse({House:'Furniture',Yard:'Garden',Garden:'Garden',Garage:'Cars'}[room]||'Furniture');return;}
       if(act==='undo'&&undo){
@@ -10740,6 +10858,184 @@ const AcademyStore=(()=>{
     if(initial)find('[data-item="'+initial+'"]')?.scrollIntoView({block:'nearest'});
   }
   return {open,icon,building,coin,outfit,pet,mountArt,chooseBase,showWish,summary};
+})();
+// One pantry for the pier, the market and the house.
+const Lakeside=(()=>{
+  const wallet=RallyWallet;
+  const svg=(body,view='0 0 100 100')=>`<svg aria-hidden="true" viewBox="${view}" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
+  const stall=svg(`<g stroke="#643644" stroke-width="4">
+    <path fill="#bd6a36" d="M14 29h11v59H14zM95 29h11v59H95z"/>
+    <path fill="#fec16b" d="M7 65h106v28H7z"/><path fill="#a84e32" d="M2 63h116v9H2z"/>
+    <path fill="#fff3c2" d="M3 30 17 4h86l14 26v10Q106 50 94 40Q83 50 71 40Q60 50 49 40Q37 50 26 40Q14 50 3 40Z"/>
+    <path fill="#e94c58" stroke="none" d="M6 30 19 6h15l-9 24v9q-9 8-19 0ZM50 30 52 6h16l2 24v9q-10 8-20 0ZM95 30 86 6h15l13 24v9q-9 8-19 0Z"/>
+    ${Array.from({length:6},(_,i)=>`<circle cx="${20+i*16}" cy="57" r="8" stroke-width="2" fill="${['#ff685e','#ffc94e','#9ed752'][i%3]}"/>`).join('')}</g>`,'0 0 120 96');
+  const fridgeButton=`<button data-act="fridge" aria-label="Open fridge">${svg(`
+    <rect x="8" y="5" width="78" height="122" rx="14" fill="#26616b" stroke="#512633" stroke-width="4"/>
+    <rect x="6" y="3" width="71" height="119" rx="12" fill="#68d1c6" stroke="#542b3c" stroke-width="3"/>
+    <path d="M8 46H76M19 22v13M19 57v25" stroke="#552945" stroke-width="6"/>
+    <path d="M9 44h66M19 20v13M19 55v25" stroke="#ffe3a4" stroke-width="4"/>
+    <path d="m47 13 4 9 10 2-8 6 2 9-8-5-9 5 2-9-7-6 10-2Z" fill="#fff8b5"/>
+    <path d="M14 15Q14 9 26 9H63" stroke="#deffff" stroke-width="4" fill="none"/>`,'0 0 92 131')}<span>Fridge</span></button>`;
+  const fruit={
+    apple:'<path fill="#f44955" d="M50 31C2 6 10 78 34 88Q47 93 51 87C78 101 97 43 77 29Q65 21 50 31Z"/>',
+    pear:'<path fill="#edc546" d="M39 27Q52 11 61 31C65 52 87 53 78 76Q69 97 38 89Q7 81 27 53Z"/>',
+    berries:'<g fill="#6859ce"><circle cx="50" cy="65" r="24"/><circle cx="33" cy="44" r="20"/><circle cx="65" cy="43" r="20"/></g><path stroke="#c5e6ff" d="M61 40l9 6m-9 0 9-6M45 68l8 6m-8 0 8-6"/>',
+    milk:'<path fill="#fff9ec" d="M36 14h28v20l10 13v41H26V47l10-13Z"/><path fill="#73d9ee" d="M26 51h48v25H26zM32 10h36v11H32z"/><path fill="#fff" d="M50 55Q33 71 50 72Q67 71 50 55Z"/>',
+    bread:'<path fill="#d98131" d="M12 70Q6 37 44 26Q86 16 91 52Q95 81 35 83Q16 82 12 70Z"/><path fill="none" stroke="#ffd889" stroke-width="7" d="M26 44l8 19M43 35l9 19M61 31l9 15"/>',
+    cake:'<path fill="#ffb046" d="M12 53 61 31 89 42V77L12 86Z"/><path fill="#ffedf0" d="M12 51 61 26 89 41V51L12 62ZM12 68l77-10v9L12 77Z"/><path fill="#ed395b" d="M46 27q9-20 24-6 4 8-11 19Z"/>'
+  };
+  function icon(id){
+    const hue={sunfin:'#ffab33',trout:'#f37ba6',sapphire:'#57ceef'}[id];
+    if(hue)return svg(`<g stroke="#23294f" stroke-width="3">
+      <path fill="${hue}" d="M30 52 5 29Q12 50 5 74ZM33 36Q35 21 64 21L70 40M38 63Q48 81 60 75L67 60"/>
+      <path fill="${hue}" d="M21 52Q49 8 87 41Q103 56 80 68Q51 83 21 52Z"/>
+      <path fill="#fff1ad" stroke="none" d="M32 59Q65 70 90 56Q75 84 32 59"/>
+      <path fill="#fff3ae" d="M55 52 38 48Q38 65 55 52Z"/>
+      <circle cx="73" cy="47" r="8" fill="#fff"/><circle cx="75" cy="47" r="3"/>
+      <path fill="none" d="M79 58q4 5 9 0"/><path stroke="white" d="M42 40l4-2m5 5 4-2m0-6 4-1"/></g>`);
+    return svg(`<g stroke="#512d44" stroke-width="3">${fruit[id]}
+      ${['apple','pear','berries'].includes(id)?'<path d="M50 28Q51 19 43 9" fill="none" stroke-width="5"/><path d="M50 21Q55 2 78 8Q72 27 50 21Z" fill="#69b74e"/>':''}
+      </g>`);
+  }
+  function windowFor(opener,after){
+    const d=document.createElement('dialog'),owner=RallyLearning.activeProfile().id;
+    d.className='lake-panel';d.setAttribute('aria-labelledby','lake-title');
+    document.body.append(d);
+    d.onkeydown=e=>{e.stopPropagation();if(e.repeat&&['Enter',' '].includes(e.key))e.preventDefault();};
+    d.onclose=()=>{d.remove();after?.();if(opener.isConnected)opener.focus({preventScroll:true});};
+    return {d,active(){
+      if(owner!==RallyLearning.activeProfile().id){d.close();return false;}
+      return d.open;
+    }};
+  }
+  function open(opener,mode,after){
+    const {d,active}=windowFor(opener,after);
+    const shop=mode==='store';
+    let selected=null,balance;
+    function render(message=''){
+      const data=wallet.init(),items=wallet.food.filter(f=>shop?f.price:data.fridge[f.id]);
+      balance=data.coins;
+      d.innerHTML=`<div class="lake-head"><button data-close>‹ Back</button><h2 id="lake-title">${shop?'Honeydew Grocer':'My fridge'}</h2><b>${AcademyStore.coin} ${balance}</b></div>
+        <div class="lake-intro">${shop?stall:''}<span>${shop?'Pick a treat to send to your fridge.':'Groceries and catches stay fresh here. Pick one to serve.'}</span></div>
+        <div class="lake-shelves">${items.map(f=>`<button data-food="${f.id}" aria-pressed="${selected===f}">${icon(f.id)}<strong>${f.name}</strong>
+          <small>${shop?AcademyStore.coin+' '+f.price+' · ':''}${data.fridge[f.id]||0} in fridge</small></button>`).join('')||'<p>Nothing here yet. Fish at the village pier or visit the food store in Starlight Market.</p>'}</div>
+        <div class="lake-actions"><output aria-live="polite">${message||(selected?shop?(balance>=selected.price?`${balance} − ${selected.price} = ${balance-selected.price} coins left`:`Save ${selected.price-balance} more coins.`):'Serve one '+selected.name+'?':'')}</output>
+        ${selected?`<button data-cancel>Cancel</button><button data-confirm-food ${shop&&balance<selected.price?'disabled':''}>${shop?'Buy for '+selected.price:'Serve one'}</button>`:''}</div>
+        ${wallet.session?'<small>Saving is unavailable. Changes last for this visit.</small>':''}`;
+    }
+    d.onclick=e=>{
+      const b=e.target.closest('button');if(!b||!active())return;
+      if(b.hasAttribute('data-close')){d.close();return;}
+      if(b.dataset.food){
+        selected=wallet.food.find(f=>f.id===b.dataset.food);render();
+        d.querySelector('[data-cancel]').focus();return;
+      }
+      const choice=selected;selected=null;
+      if(!choice)return;
+      let note='';
+      if(b.hasAttribute('data-confirm-food')){
+        b.disabled=true;
+        const ok=shop?wallet.stockFood(choice.id,balance):wallet.serveFood(choice.id);
+        note=ok?choice.name+(shop?' added to your fridge!':choice.price?' served. Yum!':' grilled and served!'):'Things changed. Please check again.';
+      }
+      render(note);
+      (d.querySelector('[data-food="'+choice.id+'"]')||d.querySelector('[data-close]')).focus({preventScroll:true});
+    };
+    render();d.showModal();
+  }
+  function fish(opener,after){
+    const {d,active}=windowFor(opener,after);
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const species=wallet.food.filter(f=>!f.price);
+    let phase='ready',target,landed=0,pulls=0,timer,frame,start,position;
+    d.classList.add('lake-game');
+    d.innerHTML=`<div class="lake-head"><button data-close>‹ Pier</button><h2 id="lake-title">Lily Lake</h2><b data-count>0 caught</b></div>
+      <div class="lake-water">
+        ${svg(`<circle cx="670" cy="62" r="42" fill="#fff7b9"/>
+          <path d="M0 160V93L130 18 220 90 360 0 501 106 564 46 705 110 810 39 900 83V160Z" fill="#9584bb"/>
+          <path d="M0 146V88Q100 58 280 113T600 112T900 93V149Z" fill="#508c8a"/>
+          ${Array.from({length:36},(_,i)=>`<path transform="translate(${i*26} 150) scale(${.3+(i*19%57)/100})" fill="#266365" d="M-32 0 0-92 32 0Z"/>`).join('')}
+          <path fill="#89f0eb" d="M0 146H900V152H0Z"/>
+          ${Array.from({length:42},(_,i)=>`<path stroke="#dcffff" stroke-width="3" opacity=".65" d="M${i*191%888} ${156+i*23%65}h${12+i%32}"/>`).join('')}
+          <path stroke="#693844" stroke-width="20" d="M36 190V289M191 190V289M0 205H226"/>
+          <path stroke="#edab62" stroke-width="10" d="M0 196H226"/>
+          <path d="M160 149Q263 27 402 71" fill="none" stroke="#52284a" stroke-width="8"/>
+          <path d="M160 147Q263 25 402 69" fill="none" stroke="#ffd277" stroke-width="3"/>
+          <g class="lake-line"><path d="M402 70Q489 92 570 178V395" stroke="white" stroke-width="2" fill="none"/>
+          <circle cx="570" cy="179" r="13" fill="#ff5355" stroke="white" stroke-width="4"/></g>
+          ${Array.from({length:30},(_,i)=>`<path stroke="#1e887f" fill="none" stroke-width="9" d="M${i*117%905} 460q-17 -26 3 -${21+i*37%47}"/>`).join('')}`,'0 0 900 450')}
+        <div class="lake-angler"><svg viewBox="-35 0 390 425">${renderGameHero(avatarLook,{idPrefix:'lake-hero',pose:'idle',wear:wallet.current.wear})}</svg></div>
+        <span class="lake-hook"></span>
+        ${species.map((f,i)=>`<button data-cast="${i}" aria-label="Cast for ${f.name}" style="left:${23+i*28}%;top:${[62,72,56][i]}%">${icon(f.id)}</button>`).join('')}
+      </div>
+      <div class="lake-meter" hidden><span></span><i></i></div>
+      <div class="lake-actions"><output aria-live="polite">Tap a fish to cast, then wait for a bite.</output><button data-reel>Cast line</button></div>
+      ${wallet.session?'<small>Catches last for this visit only.</small>':''}`;
+    const reel=d.querySelector('[data-reel]'),hint=d.querySelector('output'),meter=d.querySelector('.lake-meter');
+    const hook=d.querySelector('.lake-hook'),spots=[...d.querySelectorAll('[data-cast]')];
+    function idle(message){
+      clearTimeout(timer);cancelAnimationFrame(frame);
+      phase='ready';meter.hidden=true;hook.innerHTML='';d.dataset.phase=phase;
+      spots.forEach(b=>{b.disabled=false;b.hidden=false;});
+      reel.textContent='Cast again';hint.textContent=message;
+    }
+    function cast(i){
+      target=species[i];pulls=0;
+      phase='waiting';d.dataset.phase=phase;
+      spots.forEach((b,n)=>{b.disabled=true;b.hidden=n===i;});
+      hook.innerHTML=icon(target.id);hook.style.left=spots[i].style.left;hook.style.top=spots[i].style.top;
+      const x=9*parseFloat(hook.style.left);
+      const line=d.querySelector('.lake-line path');
+      line.setAttribute('d',`M402 70Q${x} 76 ${x} 179V${4.5*parseFloat(hook.style.top)+25}`);
+      d.querySelector('.lake-line circle').setAttribute('cx',x);
+      reel.textContent='Pull line';hint.textContent='Wait for the '+target.name+' to bite…';
+      reel.focus({preventScroll:true});
+      timer=setTimeout(()=>{
+        if(!active())return;
+        phase='bite';d.dataset.phase=phase;
+        hint.textContent='A bite! Hook the fish!';reel.textContent='Hook!';
+      },950+Math.random()*1800);
+    }
+    function tick(now){
+      if(phase!=='reel')return;
+      position=reduced.matches?50:50-47*Math.cos((now-start)/690);
+      meter.querySelector('i').style.left=position+'%';
+      if(!reduced.matches)frame=requestAnimationFrame(tick);
+    }
+    function pull(){
+      if(phase==='ready'){cast(Math.floor(Math.random()*species.length));return;}
+      if(phase==='waiting'){idle('Too soon! Wait until you see “Hook!”');return;}
+      if(phase==='bite'){
+        phase='reel';d.dataset.phase=phase;meter.hidden=false;
+        start=performance.now();tick(start);
+        hint.textContent='Reel twice in the green zone.';reel.textContent='Reel 0 / 2';return;
+      }
+      if(position<27||position>73){
+        hint.textContent='Almost! Wait for the marker to reach green.';return;
+      }
+      if(++pulls===1){
+        hook.style.top='46%';
+        const line=d.querySelector('.lake-line path');
+        line.setAttribute('d',line.getAttribute('d').split('V')[0]+'V230');
+        reel.textContent='Reel 1 / 2';hint.textContent='One more pull!';
+        start=performance.now();cancelAnimationFrame(frame);tick(start);return;
+      }
+      if(wallet.stockFood(target.id)){
+        d.querySelector('[data-count]').textContent=++landed+' caught';
+        idle(target.name+' caught! Sent to your fridge.');
+      }else idle('Your fridge is full.');
+    }
+    d.onclick=e=>{
+      const b=e.target.closest('button');
+      if(!b||!active())return;
+      if(b.hasAttribute('data-close'))d.close();
+      else if(b===reel)pull();
+      else if(phase==='ready'&&b.dataset.cast!=null)cast(+b.dataset.cast);
+    };
+    d.addEventListener('close',()=>{clearTimeout(timer);cancelAnimationFrame(frame);},{once:true});
+    d.showModal();
+  }
+  return {stall,fridgeButton,open,fish};
 })();
 // Bridge centres, door signs and building outlines in each painting's coordinates.
 // The final ramp is Suncrest's landing pad. Academy trails handle turns and returns.
@@ -12312,7 +12608,8 @@ function openAcademyVillage(opener,returnToCampus){
     {title:'Starlight Market',x:-10,z:1.35},
     {title:'Panther Academy',x:0,z:-3.8},
     {title:'My House',x:10,z:1.35},
-    {title:'Field Workshops',x:0,z:7}
+    {title:'Field Workshops',x:0,z:7},
+    {title:'Go fishing',x:.85,z:6.8}
   ];
   dialog.innerHTML='<canvas tabindex="0" aria-label="Tap a path to walk, or use arrow keys and Enter"></canvas>'+
     '<div class="village-hero" aria-hidden="true"></div>'+
@@ -12339,8 +12636,8 @@ function openAcademyVillage(opener,returnToCampus){
     hero.style.cssText='left:'+px(x)+'px;top:'+py(z)+'px;width:'+scale*2.65+'px';
     doors.forEach((d,i)=>{
       const btn=find('[data-door="'+i+'"]'),half=btn.offsetWidth/2+6;
-      btn.style.left=clamp(px(i===3?-4.8:d.x),half,width-half)+'px';
-      const top=i===3?Math.min(height-83,py(8.9)):Math.max(84,py(d.z)-scale*(i===1?5.6:4.9));
+      btn.style.left=clamp(px(i===3?-4.8:i===4?4.8:d.x),half,width-half)+'px';
+      const top=i>=3?Math.min(height-83,py(8.9)):Math.max(84,py(d.z)-scale*(i===1?5.6:4.9));
       btn.style.top=top+'px';
       btn.classList.toggle('near',Math.hypot(d.x-x,d.z-z)<1.1);
     });
@@ -12377,7 +12674,8 @@ function openAcademyVillage(opener,returnToCampus){
       if(!dialog.open)return;
       inside=false;if(!renderer)return;refresh();resize();hint.textContent='Welcome back to the village';
     }
-    if(index===0)StarlightMarket.open(button,resume);
+    if(index===4)Lakeside.fish(button,resume);
+    else if(index===0)StarlightMarket.open(button,resume);
     else AcademyStore.open(true,button,null,resume);
   }
   function walk(now){
@@ -12420,7 +12718,7 @@ function openAcademyVillage(opener,returnToCampus){
     stop();
     const u=clamp(cx+(e.clientX-width/2)/scale,-12,12);
     const v=((e.clientY-height/2)/scale-2*cos)/sin;
-    if(v>=6.4&&u>=-5.8&&u<=1.65){visit(3);return;}
+    if(v>=6.4){visit(u>=-5.8&&u< -1.5?3:4);return;}
     const door=doors.findIndex((d,i)=>i<3&&Math.abs(d.x-u)<3.1&&v<d.z);
     if(door>=0){visit(door);return;}
     goal={x:u,z:clamp(v,Math.abs(u)<=1.25?-4:.85,3.95)};
@@ -12435,7 +12733,7 @@ function openAcademyVillage(opener,returnToCampus){
       e.preventDefault();goal=null;held.add(key);canvas.focus();
       if(!frame)frame=requestAnimationFrame(walk);
     }else if(e.key==='Enter'&&e.target===canvas&&!e.repeat){
-      const i=doors.findIndex(d=>Math.hypot(d.x-x,d.z-z)<1.5);
+      const i=z>5.5&&x>.25?4:doors.findIndex(d=>Math.hypot(d.x-x,d.z-z)<1.5);
       if(i>=0)enter(i);else hint.textContent='Move closer to a door or tap its sign';
     }
   };
