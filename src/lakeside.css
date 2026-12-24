@@ -1,0 +1,85 @@
+.sm-map .lake-stall,.rr-shop [data-act=fridge]{
+ position:absolute;background:none;border:0;box-shadow:none;display:flex;align-items:center;flex-direction:column;
+ padding:0;z-index:6;filter:drop-shadow(0 3px 3px #210b2788)
+}
+.sm-map .lake-stall{left:67%;top:74%;width:clamp(62px,10vmin,114px);transform:translate(-50%,-50%)}
+.sm-map .tall .lake-stall{left:50%;top:84%}
+.lake-stall svg,.rr-shop [data-act=fridge] svg{width:100%}
+.rr-shop [data-act=fridge]{width:12%;right:20%;bottom:33%;z-index:102}
+.lake-stall span,.rr-shop [data-act=fridge] span{
+ background:linear-gradient(#254e62,#191835);border:1px solid #ffd285;border-radius:15px;padding:4px 9px;
+ color:#fff4d2;font:bold clamp(12px,1.8vmin,18px) Georgia;white-space:nowrap;margin-top:-6px
+}
+.sm-guide [data-grocer]{background:linear-gradient(135deg,#25685e,#173c50)}
+.sm-guide [data-grocer][hidden]{display:none}
+dialog.lake-panel[open]{
+ box-sizing:border-box;padding:clamp(10px,2vmin,20px);margin:auto;width:min(95vw,840px);max-width:none;max-height:94dvh;
+ background:linear-gradient(155deg,#284667,#272044 76%);color:#fff6da;box-shadow:inset 0 0 0 4px #111832,inset 0 0 0 5px #c09154,0 12px 60px #120e37aa;
+ border:2px solid #ffde99;border-radius:24px;overflow:auto;overscroll-behavior:contain;font:600 clamp(14px,2vmin,18px)/1.35 system-ui
+}
+.lake-panel::backdrop{background:#11152bb0;backdrop-filter:blur(6px)}
+.lake-panel button{
+ border:1px solid #fcdb99;border-radius:14px;background:#233858;color:#fff4d1;font:inherit;
+ min-height:44px;min-width:44px;padding:7px 13px;cursor:pointer;touch-action:manipulation;margin:0
+}
+.lake-panel button:focus-visible{outline:3px solid #76fff3;outline-offset:1px}
+.lake-head,.lake-actions,.lake-intro{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.lake-head h2{flex:1;font:bold clamp(19px,3.7vmin,35px)/1.1 Georgia;text-align:center;color:#fff2cb;margin:0}
+.lake-head b{white-space:nowrap;color:#ffda8a}
+.lake-intro{justify-content:center;text-align:center;padding:12px 0;color:#ffe2ad}
+.lake-intro svg{width:65px;flex:none}
+.lake-shelves{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;padding:12px;border-radius:16px;
+ background:linear-gradient(125deg,#aed9e4,#639bbb);box-shadow:inset 0 3px 10px #183050aa
+}
+.lake-shelves p{grid-column:1/-1;text-align:center;padding:35px 10%;color:#122949}
+.lake-shelves button{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:radial-gradient(#fffef1,#ffe2aa);
+ color:#40203b;border:2px solid #bf8752;box-shadow:0 4px 0 #714349;padding:6px
+}
+.lake-shelves button[aria-pressed=true]{background:#bcfff3;outline:3px solid #177671}
+.lake-shelves strong{font:bold clamp(15px,2.2vmin,22px) Georgia}
+.lake-shelves svg{width:min(100%,14dvh,126px);filter:drop-shadow(0 4px 2px #4d2c452b)}
+.lake-actions{padding-top:12px;min-height:52px;flex-wrap:wrap;justify-content:center}
+.lake-actions output{flex:1;color:#fff3d3;min-width:130px;text-align:center}
+.lake-panel :is([data-reel],[data-confirm-food]){background:linear-gradient(#fff4a4,#ffb850);color:#462239;min-width:118px}
+.lake-panel [data-confirm-food]:disabled{opacity:.58}
+.lake-water{position:relative;aspect-ratio:2;margin-top:12px;border-radius:15px;overflow:hidden;background:linear-gradient(#ffb688,#ffe5b1 32%,#48d4df 33%,#154783)}
+.lake-water svg{display:block;width:100%}
+.lake-angler{position:absolute;left:6%;top:5%;width:18%}
+.lake-water button,.lake-hook{position:absolute;width:15%;transform:translate(-50%,-25%);background:none;border:none;box-shadow:none;padding:0;filter:drop-shadow(0 4px 3px #06294e66)}
+.lake-hook{pointer-events:none;transition:left .72s,top .62s}
+.lake-game:not([data-phase=waiting],[data-phase=bite],[data-phase=reel]) .lake-line{display:none}
+.lake-game:is([data-phase=bite],[data-phase=reel]) .lake-hook{filter:drop-shadow(0 0 6px #fff785)}
+.lake-game[data-phase=bite] [data-reel]{background:#75ffca}
+.lake-meter{margin:16px auto 0;width:90%;position:relative;height:22px;border-radius:20px;border:2px solid #ffe69c;background:linear-gradient(to right,#742746 27%,#31d99d 27% 73%,#742746 73%)}
+.lake-meter i{position:absolute;top:-7px;width:11px;height:32px;border-radius:10px;transform:translateX(-50%);background:white;box-shadow:0 0 0 2px #302153}
+@media(prefers-reduced-motion:no-preference){
+ .lake-water button svg{animation:lake-swim 3s ease-in-out infinite alternate}
+ .lake-water button:nth-of-type(2) svg{animation-delay:-2s}
+ @keyframes lake-swim{from{transform:translate(-19%,6%) rotate(-4deg)}to{transform:translate(15%,-6%) rotate(4deg)}}
+}
+@media(prefers-reduced-motion:reduce){.lake-hook{transition:none}}
+@media(max-width:540px){
+ .lake-head{gap:4px}
+ .lake-panel button{padding:5px}
+ .lake-water button{padding:0}
+ .lake-shelves{grid-template-columns:1fr 1fr;gap:9px;padding:7px}
+ .lake-shelves svg{width:65px}
+ .lake-shelves strong{font-size:14px}
+ .lake-actions output{flex-basis:100%}
+ .lake-intro{padding:6px 0}
+ .lake-intro svg{width:45px}
+}
+@media(max-height:500px){
+ .lake-water{max-width:64dvh;margin:4px auto}
+ .lake-actions{padding-top:4px}
+ .lake-meter{margin-top:7px;height:15px}
+ .lake-meter i{height:24px}
+ .sm-map .lake-stall svg{display:none}
+ .sm-map .lake-stall{top:76%;left:64%}
+}
+@media(max-height:390px){
+ .rr-village.flat output{display:none}
+ .rr-village.flat[open]{gap:6px;overflow:auto;justify-content:safe center}
+}

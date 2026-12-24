@@ -187,7 +187,11 @@ function mountAcademyCourt(home) {
   }
   const games=document.createElement('h3');
   games.textContent='Games & workshops';
-  travel.append(places,games,list);
+  const village=document.createElement('button');
+  village.className='village-link';
+  village.textContent='✦ Explore the 3D village';
+  village.onclick=()=>{travel.close();stop();openAcademyVillage(find('.court-travel'),workshops=>{if(field!==workshops)wing.click();});};
+  travel.append(village,places,games,list);
   find('.court-travel').onclick = () => {stop();travel.showModal();travel.scrollTop=0;};
 
   // Share the real controls and save handlers while the settings drawer is open.

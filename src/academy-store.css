@@ -218,7 +218,6 @@ dialog.rr-shop[open]{
 .rr-pop .rr-souvenirs button{border-bottom:5px ridge #cb9051}
 @media(prefers-reduced-motion:no-preference){
  .rr-sky svg{animation:rr-drift 12s linear infinite alternate}
- .rr-walking>svg{animation:rr-step .29s ease-in-out infinite;transform-origin:50% 92%}
  .rr-burst{animation:rr-burst 1.6s ease-out both}
  .rr-nap b{animation:rr-bob 2.2s ease-in-out infinite}
  .rr-nap i{animation:rr-bob 3s ease-in-out infinite}

@@ -1,0 +1,26 @@
+.court-travel-panel .village-link,.rr-village button{
+ border:1px solid #ffe7ab;border-radius:24px;padding:6px 16px;min-height:44px;
+ background:linear-gradient(#384568,#151733);box-shadow:0 3px 7px #15103080,inset 0 0 0 2px #13182e,inset 0 0 0 3px #bb9461;
+ color:#fff1c9;font:bold clamp(14px,2.1vmin,20px) Georgia;touch-action:manipulation
+}
+.court-travel-panel .village-link{width:100%;margin:0 0 12px;background:linear-gradient(110deg,#235564,#533470)}
+dialog.rr-village[open]{position:fixed;inset:0;border:0;border-radius:0;margin:0;padding:0;max-width:none;max-height:none;width:100%;height:100dvh;overflow:hidden;background:#182642}
+.rr-village canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:crosshair;outline:none}
+.village-bar{position:absolute;inset:max(12px,env(safe-area-inset-top)) 2vw auto;display:flex;justify-content:space-between;pointer-events:none}
+.village-bar button{pointer-events:auto}
+.rr-village .village-door,.rr-village output{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
+.rr-village .village-door:before{content:'✦ ';color:#ffcc61}
+.rr-village button:is(:focus-visible,:hover,.near){outline:3px solid #97fff5;outline-offset:2px}
+.rr-village output{left:50%;bottom:max(0px,env(safe-area-inset-bottom));background:#141635df;color:#fff4cf;border-radius:22px;font:bold clamp(12px,1.9vmin,17px) system-ui;padding:8px 15px;pointer-events:none}
+.village-hero{position:absolute;pointer-events:none;transform:translate(-50%,-94%);filter:drop-shadow(0 3px 2px #29183977)}
+.village-hero>svg{display:block;width:100%}
+.village-hero.west>svg{transform:scaleX(-1)}
+.village-hero:before{content:'';position:absolute;inset:86% 9% 0;border:2px solid #ffea89;border-radius:50%;background:#48354d66;box-shadow:0 0 9px #f9ff86;z-index:-1}
+.rr-village.flat[open]{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.rr-village.flat :is(canvas,.village-hero,[data-zoom]){display:none}
+.rr-village.flat .village-door{position:static;transform:none}
+@media(max-width:620px),(max-height:480px){
+ .rr-village button{font-size:13px;padding:4px 9px}
+ .rr-village .village-door:before{display:none}
+ .rr-village output{font-size:11px}
+}

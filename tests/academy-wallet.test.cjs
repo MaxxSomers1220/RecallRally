@@ -160,3 +160,23 @@ const temporary=load(true);
 temporary.fountain();temporary.fountain();
 assert.equal(temporary.current.coins,200);assert.equal(load().current.coins,135);
 console.log('PASS repeatable fountain, unrelated progress, spending, reload, profile and session isolation');
+
+id='angler';
+const angler=load();
+assert(!angler.stockFood('apple',0));
+assert(!angler.stockFood('unknown',0));
+assert(angler.stockFood('trout'));
+angler.round();
+assert(angler.stockFood('cake',10));
+assert(!angler.stockFood('apple',10)); // stale confirmation
+assert(angler.stockFood('apple',4));
+assert.equal(load().current.coins,2);
+assert(!angler.current.owned.includes('apple')); // the orchard tree is separate
+assert(angler.serveFood('trout'));
+assert(!angler.serveFood('trout'));
+assert.deepEqual({...load().current.fridge},{cake:1,apple:1});
+const dayTrip=load(true);
+assert(dayTrip.stockFood('sunfin'));
+assert.equal(dayTrip.current.fridge.sunfin,1);
+assert.equal(load().current.fridge.sunfin,undefined);
+console.log('PASS catches, serving, stale prices, groceries and session-only storage');

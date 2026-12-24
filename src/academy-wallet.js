@@ -100,7 +100,26 @@ const RallyWallet=(()=>{
   const fits=(item,room)=>!item?.unlock&&(item?.rooms?.includes(room)||extension(room)&&item?.rooms?.includes('House'));
 
   const items=new Map(catalog.map(item=>[item.id,item]));
-  const empty=()=>({coins:0,owned:[],wear:{},placed:{},salvage:[],wins:[],wish:null,favorites:[],plan:[],shades:{},welcome:false,rounds:0,planted:{},lights:{}});
+  // Consumables stack independently of permanent shop unlocks.
+  const food=[
+    ['apple','Honeycrisp apple',2],['pear','Golden pear',2],['berries','Moon berries',3],
+    ['milk','Meadow milk',3],['bread','Sunrise loaf',4],['cake','Starberry cake',6],
+    ['sunfin','Sunfin',0],['trout','Rainbow trout',0],['sapphire','Sapphire bass',0]
+  ].map(([id,name,price])=>({id,name,price}));
+  function stockFood(id,balance){
+    const purse=init(),item=food.find(f=>f.id===id);
+    if(!item||purse.coins<item.price||(item.price&&balance!==purse.coins))return false;
+    const count=purse.fridge[id]||0;
+    if(!Number.isSafeInteger(count+1))return false;
+    purse.fridge[id]=count+1;purse.coins-=item.price;save();return true;
+  }
+  function serveFood(id){
+    const fridge=init().fridge;
+    if(!Object.hasOwn(fridge,id))return false;
+    if(!--fridge[id])delete fridge[id];
+    save();return true;
+  }
+  const empty=()=>({coins:0,fridge:{},owned:[],wear:{},placed:{},salvage:[],wins:[],wish:null,favorites:[],plan:[],shades:{},welcome:false,rounds:0,planted:{},lights:{}});
   const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
   function position(item,room,x,y){
     if(!fits(item,room)||!Number.isFinite(x)||!Number.isFinite(y))return null;
@@ -112,6 +131,10 @@ const RallyWallet=(()=>{
     if(!source)return data;
     if(Number.isSafeInteger(source.coins)&&source.coins>=0)data.coins=source.coins;
     const valid=(list,allowed)=>[...new Set(Array.isArray(list)?list.filter(allowed):[])];
+    for(const {id} of food){
+      const count=source.fridge?.[id];
+      if(Number.isSafeInteger(count)&&count>0)data.fridge[id]=count;
+    }
     data.owned=valid(source.owned,id=>items.has(id));
     if(items.has(source.wish)&&!data.owned.includes(source.wish))data.wish=source.wish;
     data.favorites=valid(source.favorites,id=>items.has(id)&&!data.owned.includes(id));
@@ -303,7 +326,7 @@ const RallyWallet=(()=>{
     data.placed[id]=pos;save();
   }
   function pack(id){if(init().owned.includes(id)){delete data.placed[id];save();}}
-  return {catalog,items,fits,extension,plan,shade,favorite,init,answer,round,fountain,schoolActivity,beginFlight,buy,wish,welcome,toggleLight,equip,place,pack,position,placement,
+  return {food,stockFood,serveFood,catalog,items,fits,extension,plan,shade,favorite,init,answer,round,fountain,schoolActivity,beginFlight,buy,wish,welcome,toggleLight,equip,place,pack,position,placement,
     get current(){return owner===RallyLearning.activeProfile().id?data:init();},
     get session(){return session;}};
 })();

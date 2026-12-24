@@ -10,7 +10,7 @@ const AcademyStore=(()=>{
     const style=document.createElement('style');
     const sheets={
       'rr-sprite.sm-bots':'bots','rr-sprite.sm-goods':'goods','rr-scene.sm-suite,.sm-room':'suites',
-      'sm-stage,.rr-canvas0':'marketMap','sm-stage.tall':'marketTall','sm-merchant':'keepers','sm-counter,.sm-postcard':'shops',
+      'sm-stage,.rr-canvas0':'marketMap','sm-stage.tall':'marketTall','sm-merchant':'keepers','sm-counter,.sm-postcard,.hero-preview-panel':'shops',
       'rr-building':'village','rr-sprite':'market','rr-night':'nights','rr-scene':'cottage','rr-peaks':'court','rr-moon':'moon'
     };
     for(const it of catalog)if(it.paint&&it.paint!=='marketMap')sheets['rr-'+it.id]=it.paint;
@@ -568,7 +568,7 @@ const AcademyStore=(()=>{
       dialog.classList.toggle('sm-journal',book);
       const greeting=group==='Moon Nights'?'Tap a treasure to try it in your room.':
         'Tap ☆ to pin a goal or ♡ Save to add a favorite.';
-      const back=marketVisit?'Market':onReturn?'Results':'Courtyard';
+      const back=marketVisit?'Market':opener.closest('.rr-village')?'Village':onReturn?'Results':'Courtyard';
       const last=trail.at(-1);
       const scroll=find('.rr-grid')?.scrollTop||0;
       const nav=find('nav')?.scrollLeft||0;
@@ -801,6 +801,7 @@ const AcademyStore=(()=>{
       return `${tabs([...rooms,...additions.map(i=>i.unlock)],room)}
         <div class="rr-stage"><div class="rr-scene ${roomClass(room)} ${editing?'editing':''}" tabindex="0" aria-label="${room}. ${hint}" style="${roomImage(room)}">
           ${placed(room)}${hero(wallet.current.wear,'house-hero')}
+          ${room==='House'&&!editing?Lakeside.fridgeButton:''}
           ${room==='Yard'&&!editing?'<button data-act="door" class="rr-door" aria-label="Enter the house">⌂</button>':''}
           ${room==='Yard'&&!editing?`<div class="sm-portals">${additions.map(a=>`<button data-tab="${a.unlock}" title="${a.name}" aria-label="Visit ${a.name}">${icon(a)}</button>`).join('')}</div>`:''}
           ${it?`<div aria-hidden="true" class="rr-zone ${it.wall?'wall':''}"></div>`:''}
@@ -903,6 +904,7 @@ const AcademyStore=(()=>{
       }
       if(act==='door'){enterRoom('House');return;}
       if(act==='decorate'){enterRoom(room,!editing);return;}
+      if(act==='fridge'){Lakeside.open(button,'fridge');return;}
       if(act==='shelf'){keepsakes();return;}
       if(act==='browse'){browse({House:'Furniture',Yard:'Garden',Garden:'Garden',Garage:'Cars'}[room]||'Furniture');return;}
       if(act==='undo'&&undo){

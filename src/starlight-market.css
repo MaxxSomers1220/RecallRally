@@ -99,7 +99,7 @@ dialog.sm-map[open]{
  .sm-map button[data-shop] span{transition:filter .2s}
  .sm-water i{animation:sm-spray 1.32s ease-in-out infinite}
  .sm-lights i{animation:sm-glow 3s ease-in-out infinite alternate}
- .sm-hero.stepping>svg,.sm-walker>svg{animation:rr-step .31s ease-in-out infinite}
+ .sm-walker>svg{animation:rr-step .31s ease-in-out infinite}
  .sm-walker.west{animation:sm-wander 21s linear infinite}
  .sm-walker.east{animation:sm-wander 24s -11s linear infinite reverse}
  .sm-display{animation:rr-bob 2.6s ease-in-out infinite alternate}

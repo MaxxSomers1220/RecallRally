@@ -12,7 +12,6 @@ body{padding-top:var(--rally-safe-top);padding-bottom:var(--rally-safe-bottom);p
  #learning-dialog .learning-body{max-height:calc(var(--rally-vh,100dvh) - 100px - var(--rally-safe-top) - var(--rally-safe-bottom))}
 }
 @media(max-width:850px){
- #hero-creator .hero-builder-body{grid-template-rows:160px minmax(0,1fr)}
  #hero-creator .hero-customization{display:block;min-height:0;overflow-y:auto;overscroll-behavior:contain}
  #hero-creator .hero-options-scroll{overflow:visible;max-height:none}
  #hero-creator .hero-category-tabs{position:sticky;top:0;z-index:3}
